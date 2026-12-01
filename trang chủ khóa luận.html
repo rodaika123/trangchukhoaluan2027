@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinh Học 10 - Phần Hai: Vi Sinh Vật & Virus</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#f0fdf9',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        skysoft: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        sunny: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4fbf9;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(45, 212, 191, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(251, 191, 36, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(13, 148, 136, 0.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #99f6e4;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2dd4bf;
+        }
+        /* Fullscreen simulation helper */
+        .sim-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-mint-200/70 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-mint-400 to-skysoft-500 flex items-center justify-center text-white shadow-md shadow-mint-500/20">
+                        <i data-lucide="microscope" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mint-100 text-mint-700">Sinh học 10</span>
+                            <span class="hidden sm:inline-block text-xs font-medium text-slate-500">Kết nối tri thức</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">
+                            Vi Sinh Vật & Virus <span class="text-mint-600">Lab</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Sync Status + Role Switcher -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Cloud Sync Indicator -->
+                    <div id="syncBadge" onclick="syncFromCloud(true)" title="Bấm để tải lại dữ liệu mới nhất từ Google Apps Script"
+                        class="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-mint-400 transition">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="syncText" class="hidden md:inline">Đã đồng bộ đám mây</span>
+                        <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 text-slate-400"></i>
+                    </div>
+
+                    <!-- Student Mode Badge (Default) -->
+                    <div id="studentControls" class="flex items-center gap-2">
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-skysoft-100 text-skysoft-600">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                            Chế độ Học sinh
+                        </span>
+                        <button onclick="openLoginModal()"
+                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-sm shadow-orange-500/25 transition active:scale-95">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            <span>Đăng nhập Admin</span>
+                        </button>
+                    </div>
+
+                    <!-- Admin Mode Controls (Hidden by default) -->
+                    <div id="adminControls" class="hidden flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                            <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-600"></i>
+                            Admin: xuanloc
+                        </span>
+                        <button onclick="openSimModal()"
+                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mint-600 hover:bg-mint-700 text-white shadow-sm transition active:scale-95">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Thêm mô phỏng</span>
+                        </button>
+                        <button onclick="logoutAdmin()" title="Thoát chế độ Admin"
+                            class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- HOME VIEW: Chapters & Lessons Dashboard -->
+        <div id="homeView" class="space-y-8">
+            <!-- Hero Banner -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-mint-500 via-teal-500 to-skysoft-500 text-white p-6 sm:p-8 lg:p-10 shadow-lg shadow-mint-500/15">
+                <div class="relative z-10 max-w-3xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-semibold">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-yellow-200"></i>
+                        <span>PHẦN HAI: SINH HỌC VI SINH VẬT VÀ VIRUS (Trang 116 – 155)</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+                        Khám phá thế giới Vi sinh vật & Virus qua Mô phỏng tương tác
+                    </h2>
+                    <p class="text-mint-50 text-sm sm:text-base leading-relaxed">
+                        Chọn bài học thuộc <strong>Chương 6</strong> hoặc <strong>Chương 7</strong> bên dưới để thực hành thí nghiệm ảo, quan sát mô hình trực quan và củng cố kiến thức sinh học.
+                    </p>
+                </div>
+
+                <!-- Decorative Background Icons -->
+                <div class="hidden md:flex items-center justify-center absolute right-8 top-1/2 -translate-y-1/2 opacity-20 pointer-events-none">
+                    <i data-lucide="dna" class="w-44 h-44 text-white"></i>
+                </div>
+            </section>
+
+            <!-- Admin Quick Backup Toolbar (Only visible when Admin is logged in) -->
+            <section id="adminBackupBar" class="hidden rounded-2xl bg-amber-50/90 border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-amber-900">Bảng điều khiển Quản trị & Sao lưu Google Apps Script</h3>
+                        <p class="text-xs text-amber-700">Mọi thay đổi được tự động sao lưu lên đám mây. Bạn cũng có thể sao lưu thủ công hoặc xuất file JSON.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="backupToCloud(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Sao lưu lên Cloud ngay</span>
+                    </button>
+                    <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Tải file JSON</span>
+                    </button>
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Khôi phục JSON</span>
+                        <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </section>
+
+            <!-- Search & Chapter Filter Bar -->
+            <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <!-- Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setChapterFilter('all')" id="filter-all"
+                        class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mint-600 text-white transition whitespace-nowrap">
+                        Tất cả (7 bài)
+                    </button>
+                    <button onclick="setChapterFilter('6')" id="filter-6"
+                        class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700 transition whitespace-nowrap">
+                        Chương 6: Vi sinh vật
+                    </button>
+                    <button onclick="setChapterFilter('7')" id="filter-7"
+                        class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-skysoft-50 hover:text-skysoft-700 transition whitespace-nowrap">
+                        Chương 7: Virus
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative flex-1 sm:max-w-xs">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="renderLessons()" placeholder="Tìm bài học, trang, mô phỏng..."
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-400 focus:bg-white transition">
+                </div>
+            </section>
+
+            <!-- Chapters Container -->
+            <div id="chaptersContainer" class="space-y-10">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </div>
+
+        <!-- LESSON DETAIL & SIMULATION VIEW (Hidden by default) -->
+        <div id="lessonView" class="hidden space-y-6">
+            <!-- Breadcrumb & Back Button -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-mint-50 text-slate-700 hover:text-mint-700 font-bold text-sm border border-slate-200 shadow-sm transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Quay lại Danh sách bài học</span>
+                </button>
+
+                <div id="lessonAdminAction" class="hidden">
+                    <button onclick="openSimModal(currentLessonId)"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-bold text-sm shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Thêm mô phỏng vào bài này</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lesson Header Card -->
+            <div id="lessonHeaderCard" class="rounded-3xl bg-white p-6 sm:p-8 border border-mint-200/80 shadow-sm">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Simulations List in this Lesson -->
+            <div id="lessonSimulationsContainer" class="space-y-8">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-mint-200/60 bg-white/70 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-mint-500"></span>
+                <span>Học liệu số Sinh học 10 – Phần Hai: Sinh học vi sinh vật và virus</span>
+            </div>
+            <div>
+                <span>Đồng bộ tự động qua Google Apps Script • Dành cho Học sinh & Giáo viên</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Admin Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 animate-[fadeIn_0.2s_ease-out]">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800">Đăng nhập Admin</h3>
+                        <p class="text-xs text-slate-500">Nhập mật khẩu để thêm & quản lý mô phỏng</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu quản trị</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" required placeholder="Nhập mật khẩu Admin..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-medium">
+                    </div>
+                    <p id="loginErrorMsg" class="hidden mt-1.5 text-xs font-semibold text-rose-600 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        <span>Mật khẩu không chính xác! Vui lòng thử lại.</span>
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Hủy
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-orange-500/20 transition">
+                        Xác nhận đăng nhập
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Add / Edit Simulation Modal (Admin Only) -->
+    <div id="simModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-mint-100 text-mint-600 flex items-center justify-center">
+                        <i data-lucide="code-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="simModalTitle" class="text-lg sm:text-xl font-extrabold text-slate-800">Thêm Mô Phỏng Mới</h3>
+                        <p class="text-xs text-slate-500">Nhúng mã HTML tương tác hoặc liên kết mô phỏng cho học sinh</p>
+                    </div>
+                </div>
+                <button onclick="closeSimModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveSimulation(event)" class="mt-5 space-y-4">
+                <input type="hidden" id="editSimId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Lesson Selection -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Chọn Bài học *</label>
+                        <select id="simLessonSelect" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-400 text-sm font-medium">
+                            <!-- Options populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Simulation Title -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tên mô phỏng *</label>
+                        <input type="text" id="simTitleInput" required placeholder="VD: Đường cong sinh trưởng vi khuẩn..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-mint-400 text-sm">
+                    </div>
+                </div>
+
+                <!-- Description / Instructions -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Hướng dẫn thao tác cho học sinh</label>
+                    <input type="text" id="simDescInput" placeholder="VD: Kéo thanh trượt nhiệt độ và dinh dưỡng để quan sát 4 pha sinh trưởng..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-mint-400 text-sm">
+                </div>
+
+                <!-- Embed Type Switcher -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Hình thức nhúng mô phỏng</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                        <button type="button" id="tabTypeHtml" onclick="switchEmbedType('html')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-mint-700 shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-code" class="w-4 h-4"></i>
+                            <span>Dán mã HTML / JS</span>
+                        </button>
+                        <button type="button" id="tabTypeUrl" onclick="switchEmbedType('url')"
+                            class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                            <span>Dán Link URL nhúng</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HTML Code Input Area -->
+                <div id="htmlInputContainer">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Mã nguồn HTML hoàn chỉnh *</label>
+                        <span class="text-[11px] text-mint-600 font-medium">Hỗ trợ HTML5, CSS, JS, Canvas, Three.js...</span>
+                    </div>
+                    <textarea id="simHtmlInput" rows="8" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body>&#10;    <!-- Dán toàn bộ code mô phỏng HTML tại đây -->&#10;  </body>&#10;</html>"
+                        class="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-900 text-emerald-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-mint-400"></textarea>
+                </div>
+
+                <!-- URL Input Area -->
+                <div id="urlInputContainer" class="hidden">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Đường dẫn URL nhúng (Embed Link) *</label>
+                    <input type="url" id="simUrlInput" placeholder="https://..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-mint-400 text-sm">
+                    <p class="mt-1 text-xs text-slate-500">Hỗ trợ link PhET, H5P, Sketchfab, GeoGebra, hoặc trang web mô phỏng của bạn.</p>
+                </div>
+
+                <!-- Frame Height Setting -->
+                <div class="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70">
+                    <span class="text-xs font-semibold text-slate-600">Chiều cao khung hiển thị mặc định:</span>
+                    <select id="simHeightSelect" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">
+                        <option value="450">Vừa (450px)</option>
+                        <option value="560" selected>Tiêu chuẩn (560px)</option>
+                        <option value="680">Lớn (680px)</option>
+                    </select>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeSimModal()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit"
+                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-mint-600 hover:bg-mint-700 text-white shadow-md shadow-mint-600/20 transition">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Lưu & Sao lưu Cloud</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Custom Confirm Delete Modal (No browser confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-800">Xóa mô phỏng này?</h3>
+                <p id="deleteSimName" class="text-xs text-slate-500 mt-1">Hành động này sẽ cập nhật lại dữ liệu trên đám mây.</p>
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Giữ lại
+                </button>
+                <button onclick="confirmDeleteSimulation()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+                    Xóa ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // Google Apps Script Web App Endpoint for Auto Backup & Sync
+        const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzFOrNKLdtFUmUuINvy5bETO5KvlW6A1RleVio7e6q1WrY_SNbcShXlEu34liIEqL4hRw/exec";
+        const ADMIN_PASSWORD = "xuanloc";
+        const STORAGE_KEY = "bio10_part2_simulations_v1";
+        const ADMIN_SESSION_KEY = "bio10_admin_logged_in";
+
+        // Complete Curriculum Structure from Textbook Table of Contents (Part 2: Chapters 6 & 7)
+        const CURRICULUM = [
+            {
+                chapter: "6",
+                title: "CHƯƠNG 6: SINH HỌC VI SINH VẬT",
+                pageStart: 116,
+                theme: "mint",
+                description: "Tìm hiểu sự đa dạng, quá trình trao đổi chất, sinh trưởng, sinh sản và ứng dụng thực tiễn của vi sinh vật trong đời sống.",
+                lessons: [
+                    {
+                        id: "bai-20",
+                        number: "Bài 20",
+                        title: "Sự đa dạng và phương pháp nghiên cứu vi sinh vật",
+                        page: 116,
+                        icon: "microscope",
+                        tags: ["Khái niệm VSV", "Kiểu dinh dưỡng", "Phương pháp nghiên cứu"]
+                    },
+                    {
+                        id: "bai-21",
+                        number: "Bài 21",
+                        title: "Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật",
+                        page: 122,
+                        icon: "trending-up",
+                        tags: ["Tổng hợp & Phân giải", "4 pha sinh trưởng", "Hình thức sinh sản"]
+                    },
+                    {
+                        id: "bai-22",
+                        number: "Bài 22",
+                        title: "Vai trò và ứng dụng của vi sinh vật",
+                        page: 131,
+                        icon: "sprout",
+                        tags: ["Vai trò tự nhiên", "Công nghệ vi sinh", "Bảo vệ môi trường"]
+                    },
+                    {
+                        id: "bai-23",
+                        number: "Bài 23",
+                        title: "Thực hành: Một số phương pháp nghiên cứu vi sinh vật thông dụng, tìm hiểu về các sản phẩm công nghệ vi sinh vật và làm một số sản phẩm lên men từ vi sinh vật",
+                        page: 138,
+                        icon: "flask-conical",
+                        isPractice: true,
+                        tags: ["Thực hành", "Lên men lactic/etanol", "Quan sát tiêu bản"]
+                    }
+                ]
+            },
+            {
+                chapter: "7",
+                title: "CHƯƠNG 7: VIRUS",
+                pageStart: 141,
+                theme: "sky",
+                description: "Khám phá cấu tạo đặc biệt của virus, chu trình nhân lên trong tế bào chủ, các bệnh do virus và thành tựu y học.",
+                lessons: [
+                    {
+                        id: "bai-24",
+                        number: "Bài 24",
+                        title: "Khái quát về virus",
+                        page: 141,
+                        icon: "bug",
+                        tags: ["Cấu tạo virus", "Chu trình nhân lên", "Sinh tan & Tiềm tan"]
+                    },
+                    {
+                        id: "bai-25",
+                        number: "Bài 25",
+                        title: "Một số bệnh do virus và các thành tựu nghiên cứu ứng dụng virus",
+                        page: 145,
+                        icon: "shield-plus",
+                        tags: ["Bệnh ở người/động/thực vật", "Vaccine", "Chế phẩm sinh học"]
+                    },
+                    {
+                        id: "bai-26",
+                        number: "Bài 26",
+                        title: "Thực hành: Điều tra một số bệnh do virus và tuyên truyền phòng chống bệnh",
+                        page: 155,
+                        icon: "clipboard-check",
+                        isPractice: true,
+                        tags: ["Thực hành", "Điều tra dịch tễ", "Tuyên truyền phòng bệnh"]
+                    }
+                ]
+            }
+        ];
+
+        // Default Built-in Interactive Simulations (So the app feels alive immediately)
+        const DEFAULT_SIMULATIONS = [
+            {
+                id: "sim-default-growth-curve",
+                lessonId: "bai-21",
+                title: "Mô phỏng: Đường cong sinh trưởng của quần thể vi khuẩn (Nuôi cấy không liên tục)",
+                description: "Học sinh nhấn 'Bắt đầu nuôi cấy' hoặc điều chỉnh nhiệt độ, nguồn dinh dưỡng để quan sát 4 pha: Tiềm phát (Lag), Lũy thừa (Log), Cân bằng và Suy vong.",
+                type: "html",
+                height: 520,
+                createdAt: "2026-01-01T00:00:00.000Z",
+                htmlCode: `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; padding: 16px; background: #f8fafc; color: #1e293b; display: flex; flex-direction: column; gap: 14px; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #fff; padding: 12px 16px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  label { font-size: 13px; font-weight: 600; color: #475569; display: flex; flex-direction: column; gap: 4px; }
+  button { padding: 9px 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.2s; }
+  .btn-start { background: #0d9488; color: white; }
+  .btn-start:hover { background: #0f766e; }
+  .btn-reset { background: #e2e8f0; color: #334155; }
+  .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } }
+  .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; }
+  canvas { width: 100%; height: 270px; display: block; border-radius: 10px; background: #f0fdf9; }
+  .phase-box { padding: 12px; border-radius: 12px; background: #ecfeff; border-left: 4px solid #06b6d4; margin-top: 10px; }
+  .phase-title { font-weight: 800; font-size: 15px; color: #0e7490; }
+  .phase-desc { font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.4; }
+  .stats { display: flex; gap: 10px; margin-top: 10px; }
+  .stat { flex: 1; background: #f8fafc; padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .stat span { display: block; font-size: 11px; color: #64748b; }
+  .stat strong { font-size: 15px; color: #0f172a; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="controls">
+      <label>Nhiệt độ (°C): <span id="tempVal">37°C (Tối ưu)</span>
+        <input type="range" id="tempRange" min="15" max="60" value="37">
+      </label>
+      <label>Dinh dưỡng ban đầu: <span id="nutrVal">100%</span>
+        <input type="range" id="nutrRange" min="40" max="150" value="100">
+      </label>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-start" id="toggleBtn">▶ Bắt đầu nuôi cấy</button>
+      <button class="btn-reset" id="resetBtn">↺ Làm lại</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="card">
+      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Đồ thị log số lượng tế bào theo thời gian</div>
+      <canvas id="chartCanvas" width="520" height="270"></canvas>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Ống nghiệm quan sát mật độ vi khuẩn</div>
+      <canvas id="petriCanvas" width="320" height="170" style="height:170px; background:#fefce8;"></canvas>
+      <div class="stats">
+        <div class="stat"><span>Thời gian</span><strong id="timeStat">0.0 giờ</strong></div>
+        <div class="stat"><span>Mật độ TB</span><strong id="popStat">10² TB/ml</strong></div>
+      </div>
+      <div class="phase-box">
+        <div class="phase-title" id="phaseTitle">Sẵn sàng thí nghiệm</div>
+        <div class="phase-desc" id="phaseDesc">Nhấn "Bắt đầu nuôi cấy" để theo dõi sự thay đổi số lượng vi khuẩn qua 4 pha.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const chart = document.getElementById('chartCanvas');
+  const ctx = chart.getContext('2d');
+  const petri = document.getElementById('petriCanvas');
+  const pCtx = petri.getContext('2d');
+
+  let running = false;
+  let t = 0;
+  let points = [];
+  let bacteria = [];
+
+  const tempRange = document.getElementById('tempRange');
+  const nutrRange = document.getElementById('nutrRange');
+
+  tempRange.oninput = () => {
+    const v = tempRange.value;
+    document.getElementById('tempVal').textContent = v + '°C' + (v >= 32 && v <= 42 ? ' (Tối ưu)' : v > 48 ? ' (Quá nóng)' : ' (Chậm)');
+  };
+  nutrRange.oninput = () => {
+    document.getElementById('nutrVal').textContent = nutrRange.value + '%';
+  };
+
+  function calcLogPop(time) {
+    const temp = Number(tempRange.value);
+    const nutr = Number(nutrRange.value) / 100;
+    const tempFactor = Math.max(0.2, 1 - Math.abs(temp - 37) / 35);
+    const lagEnd = 3 / tempFactor;
+    const logEnd = lagEnd + 7 * nutr / tempFactor;
+    const statEnd = logEnd + 5 * nutr;
+
+    if (time < lagEnd) {
+      return 2 + 0.15 * (time / lagEnd);
+    } else if (time < logEnd) {
+      const p = (time - lagEnd) / (logEnd - lagEnd);
+      return 2.15 + p * (6.2 * Math.min(1.2, nutr + 0.2));
+    } else if (time < statEnd) {
+      return 2.15 + (6.2 * Math.min(1.2, nutr + 0.2)) + Math.sin((time - logEnd)*2)*0.05;
+    } else {
+      const decay = (time - statEnd) * 0.45 * (temp > 45 ? 1.5 : 1);
+      return Math.max(1.5, 2.15 + (6.2 * Math.min(1.2, nutr + 0.2)) - decay);
+    }
+  }
+
+  function updatePhaseInfo(time) {
+    const temp = Number(tempRange.value);
+    const nutr = Number(nutrRange.value) / 100;
+    const tempFactor = Math.max(0.2, 1 - Math.abs(temp - 37) / 35);
+    const lagEnd = 3 / tempFactor;
+    const logEnd = lagEnd + 7 * nutr / tempFactor;
+    const statEnd = logEnd + 5 * nutr;
+
+    const titleEl = document.getElementById('phaseTitle');
+    const descEl = document.getElementById('phaseDesc');
+    if (time < lagEnd) {
+      titleEl.textContent = "1. Pha tiềm phát (Pha Lag)";
+      descEl.textContent = "Vi khuẩn thích nghi với môi trường mới, tổng hợp mạnh mẽ enzyme trao đổi chất. Số lượng tế bào chưa tăng.";
+    } else if (time < logEnd) {
+      titleEl.textContent = "2. Pha lũy thừa (Pha Log)";
+      descEl.textContent = "Vi khuẩn phân chia với tốc độ lớn nhất và không đổi, số lượng tế bào tăng theo cấp số nhân.";
+    } else if (time < statEnd) {
+      titleEl.textContent = "3. Pha cân bằng";
+      descEl.textContent = "Chất dinh dưỡng giảm dần, chất độc tích lũy. Số tế bào sinh ra tương đương số tế bào chết đi.";
+    } else {
+      titleEl.textContent = "4. Pha suy vong";
+      descEl.textContent = "Dinh dưỡng cạn kiệt, chất độc hại tích lũy nhiều làm số tế bào chết vượt quá số tế bào mới sinh ra.";
+    }
+  }
+
+  function drawChart() {
+    ctx.clearRect(0, 0, chart.width, chart.height);
+    // Grid
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    for (let x = 45; x < chart.width - 15; x += 45) {
+      ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, chart.height - 30); ctx.stroke();
+    }
+    for (let y = 25; y < chart.height - 30; y += 35) {
+      ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(chart.width - 15, y); ctx.stroke();
+    }
+    // Axes
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(45, 15);
+    ctx.lineTo(45, chart.height - 30);
+    ctx.lineTo(chart.width - 15, chart.height - 30);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('Log N', 8, 22);
+    ctx.fillText('Thời gian (giờ)', chart.width - 85, chart.height - 10);
+
+    if (points.length > 1) {
+      ctx.strokeStyle = '#0d9488';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        const px = 45 + (pt.t / 24) * (chart.width - 70);
+        const py = (chart.height - 30) - ((pt.pop - 1) / 8.5) * (chart.height - 50);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+  }
+
+  function drawBacteria(popLog) {
+    pCtx.clearRect(0, 0, petri.width, petri.height);
+    const targetCount = Math.min(140, Math.max(4, Math.floor(Math.pow(1.95, popLog))));
+    while (bacteria.length < targetCount) {
+      bacteria.push({
+        x: Math.random() * (petri.width - 20) + 10,
+        y: Math.random() * (petri.height - 20) + 10,
+        ang: Math.random() * Math.PI * 2
+      });
+    }
+    if (bacteria.length > targetCount) bacteria.length = targetCount;
+
+    bacteria.forEach(b => {
+      b.x += Math.cos(b.ang) * 0.7;
+      b.y += Math.sin(b.ang) * 0.7;
+      b.ang += (Math.random() - 0.5) * 0.3;
+      if (b.x < 8 || b.x > petri.width - 8) b.ang = Math.PI - b.ang;
+      if (b.y < 8 || b.y > petri.height - 8) b.ang = -b.ang;
+
+      pCtx.save();
+      pCtx.translate(b.x, b.y);
+      pCtx.rotate(b.ang);
+      pCtx.fillStyle = '#10b981';
+      pCtx.beginPath();
+      pCtx.roundRect(-6, -2.5, 12, 5, 2.5);
+      pCtx.fill();
+      pCtx.restore();
+    });
+  }
+
+  function loop() {
+    if (running) {
+      t += 0.08;
+      if (t >= 24) {
+        t = 24;
+        running = false;
+        document.getElementById('toggleBtn').textContent = '▶ Tiếp tục / Chạy lại';
+      }
+      const pop = calcLogPop(t);
+      points.push({ t, pop });
+      document.getElementById('timeStat').textContent = t.toFixed(1) + ' giờ';
+      document.getElementById('popStat').textContent = '10^' + pop.toFixed(1) + ' TB/ml';
+      updatePhaseInfo(t);
+    }
+    const currentPop = points.length ? points[points.length - 1].pop : 2;
+    drawChart();
+    drawBacteria(currentPop);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById('toggleBtn').onclick = () => {
+    if (t >= 24) { t = 0; points = []; }
+    running = !running;
+    document.getElementById('toggleBtn').textContent = running ? '⏸ Tạm dừng' : '▶ Tiếp tục nuôi cấy';
+  };
+
+  document.getElementById('resetBtn').onclick = () => {
+    running = false;
+    t = 0;
+    points = [];
+    document.getElementById('toggleBtn').textContent = '▶ Bắt đầu nuôi cấy';
+    document.getElementById('timeStat').textContent = '0.0 giờ';
+    document.getElementById('popStat').textContent = '10² TB/ml';
+    document.getElementById('phaseTitle').textContent = 'Sẵn sàng thí nghiệm';
+    document.getElementById('phaseDesc').textContent = 'Nhấn "Bắt đầu nuôi cấy" để theo dõi sự thay đổi số lượng vi khuẩn qua 4 pha.';
+  };
+
+  loop();
+<\/script>
+</body>
+</html>`
+            },
+            {
+                id: "sim-default-virus-structure",
+                lessonId: "bai-24",
+                title: "Mô phỏng: Khám phá cấu tạo Virus Trần, Virus Có Màng Bọc & Thực khuẩn thể (Phage T4)",
+                description: "Chọn loại virus bên dưới và bấm vào từng bộ phận để xem chức năng chi tiết của lõi nucleic acid, vỏ capsid, gai glycoprotein...",
+                type: "html",
+                height: 500,
+                createdAt: "2026-01-01T00:00:00.000Z",
+                htmlCode: `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; padding: 16px; background: #f0f9ff; color: #0f172a; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 16px; border-radius: 12px; border: 1px solid #bae6fd; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; color: #0369a1; transition: 0.2s; }
+  .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+  .viewer { background: #fff; border-radius: 16px; border: 1px solid #bae6fd; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; min-height: 330px; }
+  .info-panel { background: #fff; border-radius: 16px; border: 1px solid #bae6fd; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .part-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
+  .part-btn:hover, .part-btn.selected { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+  .detail-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin-top: 8px; }
+  svg { max-width: 280px; width: 100%; height: auto; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <button class="tab active" onclick="selectVirus('enveloped', this)">1. Virus có màng bọc (HIV / SARS-CoV-2)</button>
+    <button class="tab" onclick="selectVirus('phage', this)">2. Thực khuẩn thể (Phage T4)</button>
+    <button class="tab" onclick="selectVirus('naked', this)">3. Virus trần (Adenovirus)</button>
+  </div>
+
+  <div class="layout">
+    <div class="viewer" id="svgContainer"></div>
+    <div class="info-panel">
+      <div>
+        <h3 id="virusName" style="margin:0 0 10px 0; font-size:17px; color:#0369a1;"></h3>
+        <div id="partButtons"></div>
+      </div>
+      <div class="detail-box">
+        <div id="partTitle" style="font-weight:800; color:#15803d; font-size:14px;">Chọn một thành phần cấu tạo</div>
+        <div id="partDesc" style="font-size:13px; color:#334155; margin-top:5px; line-height:1.45;">Bấm vào các nút bên trên để tìm hiểu đặc điểm và chức năng của từng bộ phận virus.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DATA = {
+    enveloped: {
+      name: "Virus có màng bọc ngoài (Cấu trúc khối cầu)",
+      parts: [
+        { name: "Gai Glycoprotein", desc: "Nằm trên lớp màng bọc, làm nhiệm vụ kháng nguyên và giúp virus bám đặc hiệu lên thụ thể bề mặt của tế bào chủ." },
+        { name: "Màng bọc (Lớp kép phospholipid)", desc: "Có nguồn gốc từ màng sinh chất của tế bào chủ, bảo vệ virus và hỗ trợ quá trình xâm nhập." },
+        { name: "Vỏ Capsid", desc: "Cấu tạo từ các đơn vị protein gọi là capsomer, bao bọc và bảo vệ lõi nucleic acid bên trong." },
+        { name: "Lõi Nucleic acid (RNA/DNA)", desc: "Chứa hệ gene của virus (chỉ gồm DNA hoặc RNA, mạch đơn hoặc mạch kép), mang thông tin di truyền." }
+      ],
+      svg: \`<svg viewBox="0 0 260 260">
+        <circle cx="130" cy="130" r="90" fill="#bae6fd" stroke="#0284c7" stroke-width="5" stroke-dasharray="10 4"/>
+        <polygon points="130,62 188,96 188,164 130,198 72,164 72,96" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
+        <path d="M105,115 Q130,90 155,115 T105,145 T155,155" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+        <g fill="#f97316">
+          <circle cx="130" cy="24" r="9"/><rect x="127" y="30" width="6" height="12"/>
+          <circle cx="130" cy="236" r="9"/><rect x="127" y="218" width="6" height="12"/>
+          <circle cx="24" cy="130" r="9"/><rect x="30" y="127" width="12" height="6"/>
+          <circle cx="236" cy="130" r="9"/><rect x="218" y="127" width="12" height="6"/>
+          <circle cx="55" cy="55" r="8"/><circle cx="205" cy="55" r="8"/>
+          <circle cx="55" cy="205" r="8"/><circle cx="205" cy="205" r="8"/>
+        </g>
+      </svg>\`
+    },
+    phage: {
+      name: "Thực khuẩn thể Phage T4 (Cấu trúc hỗn hợp)",
+      parts: [
+        { name: "Đầu (Vỏ Capsid khối đa diện)", desc: "Chứa lõi DNA mạch kép bên trong, bảo vệ vật chất di truyền của Phage." },
+        { name: "Bao đuôi (Trụ rỗng co rút)", desc: "Có khả năng co rút để bơm lõi DNA từ đầu qua ống trụ vào bên trong tế bào vi khuẩn." },
+        { name: "Đĩa gốc & Lông đuôi", desc: "Giúp Phage nhận diện và bám chặt vào thụ thể đặc hiệu trên thành tế bào vi khuẩn." }
+      ],
+      svg: \`<svg viewBox="0 0 260 260">
+        <polygon points="130,20 175,48 175,98 130,126 85,98 85,48" fill="#a7f3d0" stroke="#059669" stroke-width="4"/>
+        <path d="M115,55 C135,45 120,85 145,75 C125,95 140,105 120,100" fill="none" stroke="#dc2626" stroke-width="4"/>
+        <rect x="118" y="126" width="24" height="65" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="3"/>
+        <line x1="118" y1="142" x2="142" y2="142" stroke="#2563eb" stroke-width="2"/>
+        <line x1="118" y1="158" x2="142" y2="158" stroke="#2563eb" stroke-width="2"/>
+        <line x1="118" y1="174" x2="142" y2="174" stroke="#2563eb" stroke-width="2"/>
+        <rect x="108" y="191" width="44" height="8" rx="3" fill="#f59e0b"/>
+        <polyline points="110,197 75,215 60,245" fill="none" stroke="#475569" stroke-width="3.5"/>
+        <polyline points="150,197 185,215 200,245" fill="none" stroke="#475569" stroke-width="3.5"/>
+        <polyline points="120,199 95,222 88,248" fill="none" stroke="#475569" stroke-width="3"/>
+        <polyline points="140,199 165,222 172,248" fill="none" stroke="#475569" stroke-width="3"/>
+      </svg>\`
+    },
+    naked: {
+      name: "Virus trần (Không có màng bọc ngoài)",
+      parts: [
+        { name: "Vỏ Capsid khối đa diện (20 mặt)", desc: "Virus trần không có lớp màng lipid bên ngoài, các protein trên vỏ capsid trực tiếp gắn vào thụ thể tế bào chủ." },
+        { name: "Lõi Nucleic acid", desc: "Nằm gọn bên trong vỏ capsid, quy định toàn bộ đặc tính di truyền của virus." }
+      ],
+      svg: \`<svg viewBox="0 0 260 260">
+        <polygon points="130,30 215,80 215,180 130,230 45,180 45,80" fill="#fde68a" stroke="#d97706" stroke-width="5"/>
+        <polygon points="130,30 175,115 85,115" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <polygon points="130,230 175,145 85,145" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M100,120 Q130,95 160,120 T100,145" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+      </svg>\`
+    }
+  };
+
+  function selectVirus(key, btnEl) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    const v = DATA[key];
+    document.getElementById('svgContainer').innerHTML = v.svg;
+    document.getElementById('virusName').textContent = v.name;
+    const btnsHtml = v.parts.map((p, idx) =>
+      \`<button class="part-btn \${idx===0?'selected':''}" onclick="showPart('\${key}', \${idx}, this)">• \${p.name}</button>\`
+    ).join('');
+    document.getElementById('partButtons').innerHTML = btnsHtml;
+    showPart(key, 0);
+  }
+
+  function showPart(key, idx, el) {
+    if (el) {
+      document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    const part = DATA[key].parts[idx];
+    document.getElementById('partTitle').textContent = part.name;
+    document.getElementById('partDesc').textContent = part.desc;
+  }
+
+  selectVirus('enveloped');
+<\/script>
+</body>
+</html>`
+            }
+        ];
+
+        // Application State
+        let simulations = [];
+        let isAdmin = false;
+        let currentFilter = "all";
+        let currentLessonId = null;
+        let currentEmbedType = "html";
+        let pendingDeleteId = null;
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener("DOMContentLoaded", () => {
+            // Restore Admin session if previously logged in
+            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "true") {
+                setAdminMode(true, false);
+            }
+
+            // Populate lesson dropdown in Add/Edit modal
+            populateLessonSelect();
+
+            // Load cached simulations immediately for instant UI
+            loadLocalSimulations();
+            renderLessons();
+            lucide.createIcons();
+
+            // Automatically fetch latest data from Google Apps Script Cloud
+            syncFromCloud(false);
+        });
+
+        // ==================== STORAGE & GOOGLE APPS SCRIPT SYNC ====================
+        function loadLocalSimulations() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        simulations = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("LocalStorage read error:", e);
+            }
+            // First time visit: initialize with default interactive simulations
+            simulations = [...DEFAULT_SIMULATIONS];
+            saveLocalSimulations();
+        }
+
+        function saveLocalSimulations() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(simulations));
+            } catch (e) {
+                showToast("Cảnh báo: Bộ nhớ trình duyệt gần đầy, hãy sao lưu lên Cloud!", "warning");
+            }
+        }
+
+        function setSyncStatus(state, label) {
+            const dot = document.getElementById("syncDot");
+            const text = document.getElementById("syncText");
+            const icon = document.getElementById("syncIcon");
+
+            text.textContent = label;
+            icon.classList.remove("animate-spin");
+
+            if (state === "syncing") {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+                icon.classList.add("animate-spin");
+            } else if (state === "success") {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+            } else if (state === "error") {
+                dot.className = "w-2 h-2 rounded-full bg-rose-500";
+            }
+        }
+
+        // Fetch latest simulations from Google Apps Script (GET)
+        async function syncFromCloud(manual = false) {
+            setSyncStatus("syncing", "Đang tải từ Cloud...");
+            try {
+                const url = `${GAS_ENDPOINT}?action=get&t=${Date.now()}`;
+                const response = await fetch(url, {
+                    method: "GET",
+                    redirect: "follow"
+                });
+
+                if (!response.ok) throw new Error("HTTP " + response.status);
+
+                const data = await response.json();
+                // Support flexible GAS response formats: { simulations: [...] } or { data: [...] } or direct array [...]
+                let cloudSims = null;
+                if (Array.isArray(data)) {
+                    cloudSims = data;
+                } else if (data && Array.isArray(data.simulations)) {
+                    cloudSims = data.simulations;
+                } else if (data && Array.isArray(data.data)) {
+                    cloudSims = data.data;
+                } else if (data && typeof data.payload === "string") {
+                    const parsedPayload = JSON.parse(data.payload);
+                    if (Array.isArray(parsedPayload)) cloudSims = parsedPayload;
+                }
+
+                if (cloudSims && cloudSims.length > 0) {
+                    simulations = cloudSims;
+                    saveLocalSimulations();
+                    renderLessons();
+                    if (currentLessonId) renderLessonDetail(currentLessonId);
+                    lucide.createIcons();
+                }
+
+                setSyncStatus("success", "Đã đồng bộ đám mây");
+                if (manual) showToast("Đã cập nhật dữ liệu mới nhất từ Google Apps Script!", "success");
+            } catch (err) {
+                console.warn("Cloud sync GET info:", err);
+                setSyncStatus("success", "Sẵn sàng (Lưu cục bộ)");
+                if (manual) {
+                    showToast("Đang dùng dữ liệu đã lưu trên máy. Bấm 'Sao lưu lên Cloud ngay' để đẩy dữ liệu lên server.", "info");
+                }
+            }
+        }
+
+        // Backup simulations to Google Apps Script (POST)
+        async function backupToCloud(manual = false) {
+            setSyncStatus("syncing", "Đang sao lưu Cloud...");
+            const payload = {
+                action: "save",
+                updatedAt: new Date().toISOString(),
+                simulations: simulations
+            };
+
+            try {
+                // Using text/plain avoids CORS preflight issues with Google Apps Script Web Apps
+                const response = await fetch(GAS_ENDPOINT, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    setSyncStatus("success", "Đã sao lưu đám mây");
+                    if (manual) showToast("Đã sao lưu toàn bộ mô phỏng lên Google Apps Script thành công!", "success");
+                } else {
+                    throw new Error("Server returned " + response.status);
+                }
+            } catch (err) {
+                console.error("Cloud backup POST error:", err);
+                // Fallback no-cors fire-and-forget in case GAS doesn't return CORS headers on POST
+                try {
+                    await fetch(GAS_ENDPOINT, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    setSyncStatus("success", "Đã gửi sao lưu Cloud");
+                    if (manual) showToast("Đã gửi dữ liệu sao lưu lên Google Apps Script!", "success");
+                } catch (fallbackErr) {
+                    setSyncStatus("error", "Lỗi sao lưu Cloud");
+                    showToast("Không thể kết nối máy chủ sao lưu. Dữ liệu vẫn an toàn trên trình duyệt.", "error");
+                }
+            }
+        }
+
+        // Export / Import JSON File Backup for Teachers
+        function exportJsonBackup() {
+            const dataStr = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                subject: "Sinh học 10 - Phần Hai (Chương 6 & 7)",
+                simulations: simulations
+            }, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `sao-luu-mo-phong-sinh10-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Đã tải xuống tệp sao lưu JSON!", "success");
+        }
+
+        function importJsonBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedSims = Array.isArray(parsed) ? parsed : parsed.simulations;
+                    if (!Array.isArray(importedSims)) throw new Error("Định dạng không hợp lệ");
+                    simulations = importedSims;
+                    saveLocalSimulations();
+                    renderLessons();
+                    if (currentLessonId) renderLessonDetail(currentLessonId);
+                    lucide.createIcons();
+                    backupToCloud(false);
+                    showToast(`Đã khôi phục ${simulations.length} mô phỏng và đồng bộ lên Cloud!`, "success");
+                } catch (err) {
+                    showToast("Tệp JSON không hợp lệ, vui lòng kiểm tra lại!", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        // ==================== ADMIN AUTHENTICATION ====================
+        function openLoginModal() {
+            document.getElementById("adminPasswordInput").value = "";
+            document.getElementById("loginErrorMsg").classList.add("hidden");
+            const modal = document.getElementById("loginModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById("loginModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const input = document.getElementById("adminPasswordInput").value.trim();
+            if (input === ADMIN_PASSWORD) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+                closeLoginModal();
+                setAdminMode(true, true);
+            } else {
+                document.getElementById("loginErrorMsg").classList.remove("hidden");
+                document.getElementById("adminPasswordInput").focus();
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            setAdminMode(false, true);
+        }
+
+        function setAdminMode(active, notify = true) {
+            isAdmin = active;
+            const studentControls = document.getElementById("studentControls");
+            const adminControls = document.getElementById("adminControls");
+            const adminBackupBar = document.getElementById("adminBackupBar");
+            const lessonAdminAction = document.getElementById("lessonAdminAction");
+
+            if (active) {
+                studentControls.classList.add("hidden");
+                adminControls.classList.remove("hidden");
+                adminBackupBar.classList.remove("hidden");
+                lessonAdminAction.classList.remove("hidden");
+                if (notify) showToast("Đăng nhập Admin thành công! Bạn có thể thêm và quản lý mô phỏng.", "success");
+            } else {
+                studentControls.classList.remove("hidden");
+                adminControls.classList.add("hidden");
+                adminBackupBar.classList.add("hidden");
+                lessonAdminAction.classList.add("hidden");
+                if (notify) showToast("Đã chuyển về Chế độ Học sinh.", "info");
+            }
+
+            renderLessons();
+            if (currentLessonId) renderLessonDetail(currentLessonId);
+            lucide.createIcons();
+        }
+
+        // ==================== RENDERING HOME & LESSONS ====================
+        function setChapterFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.className = "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700 transition whitespace-nowrap";
+            });
+            const activeBtn = document.getElementById(`filter-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mint-600 text-white shadow-sm transition whitespace-nowrap";
+            }
+            renderLessons();
+        }
+
+        function renderLessons() {
+            const container = document.getElementById("chaptersContainer");
+            const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+            container.innerHTML = "";
+
+            let totalMatched = 0;
+
+            CURRICULUM.forEach(chap => {
+                if (currentFilter !== "all" && currentFilter !== chap.chapter) return;
+
+                const filteredLessons = chap.lessons.filter(lesson => {
+                    if (!query) return true;
+                    const lessonSims = simulations.filter(s => s.lessonId === lesson.id);
+                    const matchLesson =
+                        lesson.number.toLowerCase().includes(query) ||
+                        lesson.title.toLowerCase().includes(query) ||
+                        String(lesson.page).includes(query) ||
+                        lesson.tags.some(t => t.toLowerCase().includes(query));
+                    const matchSim = lessonSims.some(s =>
+                        s.title.toLowerCase().includes(query) ||
+                        (s.description && s.description.toLowerCase().includes(query))
+                    );
+                    return matchLesson || matchSim;
+                });
+
+                if (filteredLessons.length === 0) return;
+                totalMatched += filteredLessons.length;
+
+                const isMint = chap.theme === "mint";
+                const badgeBg = isMint ? "bg-mint-100 text-mint-800 border-mint-200" : "bg-skysoft-100 text-skysoft-700 border-skysoft-200";
+                const accentBar = isMint ? "from-mint-500 to-teal-400" : "from-skysoft-500 to-cyan-400";
+
+                const chapterSection = document.createElement("section");
+                chapterSection.className = "space-y-4";
+                chapterSection.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b-2 ${isMint ? 'border-mint-200' : 'border-skysoft-200'}">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold border ${badgeBg} mb-1.5">
+                                <span>TRANG ${chap.pageStart}</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800">${chap.title}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${chap.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${filteredLessons.map(lesson => renderLessonCard(lesson, chap.theme, accentBar)).join("")}
+                    </div>
+                `;
+                container.appendChild(chapterSection);
+            });
+
+            if (totalMatched === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-14 bg-white rounded-3xl border border-slate-200">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="search-x" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-700">Không tìm thấy bài học hoặc mô phỏng phù hợp</h4>
+                        <p class="text-xs text-slate-500 mt-1">Thử tìm với từ khóa khác như "Bài 21", "virus", "lên men"...</p>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderLessonCard(lesson, theme, accentBar) {
+            const lessonSims = simulations.filter(s => s.lessonId === lesson.id);
+            const simCount = lessonSims.length;
+            const isMint = theme === "mint";
+
+            return `
+                <div class="card-hover bg-white rounded-3xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-sm">
+                    <div>
+                        <!-- Top Color Strip -->
+                        <div class="h-2 w-full bg-gradient-to-r ${accentBar}"></div>
+                        <div class="p-5 sm:p-6">
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-11 h-11 rounded-2xl ${isMint ? 'bg-mint-50 text-mint-600' : 'bg-skysoft-50 text-skysoft-600'} flex items-center justify-center shrink-0">
+                                        <i data-lucide="${lesson.icon}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-sm font-extrabold ${isMint ? 'text-mint-700' : 'text-skysoft-600'}">${lesson.number}</span>
+                                            ${lesson.isPractice ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">Thực hành</span>` : ''}
+                                        </div>
+                                        <span class="text-xs font-medium text-slate-400">SGK Trang ${lesson.page}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Simulation Counter Pill -->
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${simCount > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                                    <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                                    <span>${simCount} mô phỏng</span>
+                                </span>
+                            </div>
+
+                            <h4 onclick="openLesson('${lesson.id}')" class="cursor-pointer text-base sm:text-lg font-bold text-slate-800 hover:text-mint-600 transition leading-snug mb-3">
+                                ${lesson.title}
+                            </h4>
+
+                            <!-- Tags -->
+                            <div class="flex flex-wrap gap-1.5">
+                                ${lesson.tags.map(tag => `
+                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200/70">
+                                        ${tag}
+                                    </span>
+                                `).join("")}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Actions Footer -->
+                    <div class="px-5 sm:px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button onclick="openLesson('${lesson.id}')"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold ${isMint ? 'bg-mint-600 hover:bg-mint-700' : 'bg-skysoft-600 hover:bg-skysoft-500'} text-white shadow-sm transition active:scale-98">
+                            <i data-lucide="monitor-play" class="w-4 h-4"></i>
+                            <span>Vào học & Thao tác mô phỏng</span>
+                        </button>
+
+                        ${isAdmin ? `
+                            <button onclick="openSimModal('${lesson.id}')" title="Thêm mô phỏng vào ${lesson.number}"
+                                class="p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== LESSON DETAIL VIEW ====================
+        function findLessonById(lessonId) {
+            for (const chap of CURRICULUM) {
+                const found = chap.lessons.find(l => l.id === lessonId);
+                if (found) return { lesson: found, chapter: chap };
+            }
+            return null;
+        }
+
+        function goHome() {
+            currentLessonId = null;
+            document.getElementById("lessonView").classList.add("hidden");
+            document.getElementById("homeView").classList.remove("hidden");
+            renderLessons();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function openLesson(lessonId) {
+            currentLessonId = lessonId;
+            document.getElementById("homeView").classList.add("hidden");
+            document.getElementById("lessonView").classList.remove("hidden");
+            renderLessonDetail(lessonId);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderLessonDetail(lessonId) {
+            const info = findLessonById(lessonId);
+            if (!info) return goHome();
+
+            const { lesson, chapter } = info;
+            const isMint = chapter.theme === "mint";
+            const lessonSims = simulations.filter(s => s.lessonId === lessonId);
+
+            // Header Card
+            document.getElementById("lessonHeaderCard").innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isMint ? 'bg-mint-100 text-mint-800' : 'bg-skysoft-100 text-skysoft-700'}">
+                                ${chapter.title}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                                SGK Trang ${lesson.page}
+                            </span>
+                            ${lesson.isPractice ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Bài Thực Hành</span>` : ''}
+                        </div>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-800 leading-snug">
+                            <span class="${isMint ? 'text-mint-600' : 'text-skysoft-600'}">${lesson.number}:</span> ${lesson.title}
+                        </h2>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <i data-lucide="layers" class="w-5 h-5 text-mint-600"></i>
+                        <div>
+                            <div class="text-xs text-slate-500">Học liệu tương tác</div>
+                            <div class="text-sm font-extrabold text-slate-800">${lessonSims.length} mô phỏng</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Simulations List
+            const simContainer = document.getElementById("lessonSimulationsContainer");
+            if (lessonSims.length === 0) {
+                simContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl border-2 border-dashed border-slate-200 p-10 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-3xl bg-mint-50 text-mint-500 flex items-center justify-center mx-auto">
+                            <i data-lucide="sparkles" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-700">Chưa có mô phỏng nào trong ${lesson.number}</h3>
+                        <p class="text-sm text-slate-500 max-w-md mx-auto">
+                            ${isAdmin
+                                ? 'Bấm nút "Thêm mô phỏng vào bài này" để nhúng mã HTML tương tác hoặc liên kết thí nghiệm ảo cho học sinh.'
+                                : 'Giáo viên chưa cập nhật mô phỏng cho bài học này. Học sinh vui lòng quay lại sau hoặc chọn bài học khác!'}
+                        </p>
+                        ${isAdmin ? `
+                            <div class="pt-2">
+                                <button onclick="openSimModal('${lesson.id}')"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-bold text-sm shadow-sm transition">
+                                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                    <span>Thêm mô phỏng đầu tiên</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                simContainer.innerHTML = lessonSims.map((sim, idx) => renderSimulationCard(sim, idx)).join("");
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderSimulationCard(sim, index) {
+            const frameId = `sim-frame-wrapper-${sim.id}`;
+            const iframeId = `sim-iframe-${sim.id}`;
+            const height = sim.height || 560;
+
+            return `
+                <article id="${frameId}" class="bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden flex flex-col">
+                    <!-- Simulation Toolbar -->
+                    <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-mint-50/40 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-mint-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                ${index + 1}
+                            </span>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">${escapeHtml(sim.title)}</h3>
+                                ${sim.description ? `<p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(sim.description)}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Student & Admin Action Buttons -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="reloadIframe('${iframeId}')" title="Khởi động lại mô phỏng"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Làm mới</span>
+                            </button>
+
+                            <button onclick="toggleFullscreenSim('${frameId}', this)"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-skysoft-100 hover:bg-skysoft-200 text-skysoft-700 transition">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                                <span>Toàn màn hình</span>
+                            </button>
+
+                            ${isAdmin ? `
+                                <button onclick="openSimModal('${sim.lessonId}', '${sim.id}')" title="Chỉnh sửa mô phỏng"
+                                    class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="promptDeleteSimulation('${sim.id}')" title="Xóa mô phỏng"
+                                    class="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Interactive Simulation Sandbox Iframe -->
+                    <div class="relative w-full flex-1 bg-slate-100" style="min-height: ${height}px;">
+                        ${sim.type === "url"
+                            ? `<iframe id="${iframeId}" src="${escapeAttr(sim.url)}" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen loading="lazy"></iframe>`
+                            : `<iframe id="${iframeId}" srcdoc="${escapeAttr(sim.htmlCode)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen></iframe>`
+                        }
+                    </div>
+                </article>
+            `;
+        }
+
+        function reloadIframe(iframeId) {
+            const iframe = document.getElementById(iframeId);
+            if (!iframe) return;
+            if (iframe.hasAttribute("srcdoc")) {
+                const code = iframe.getAttribute("srcdoc");
+                iframe.setAttribute("srcdoc", "");
+                setTimeout(() => iframe.setAttribute("srcdoc", code), 40);
+            } else if (iframe.src) {
+                iframe.src = iframe.src;
+            }
+            showToast("Đã khởi động lại mô phỏng!", "info");
+        }
+
+        function toggleFullscreenSim(wrapperId, btn) {
+            const wrapper = document.getElementById(wrapperId);
+            const iframe = wrapper.querySelector("iframe");
+            const isFs = wrapper.classList.toggle("sim-fullscreen");
+
+            if (isFs) {
+                iframe.style.height = "calc(100vh - 72px)";
+                btn.innerHTML = `<i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Thu nhỏ</span>`;
+                document.body.style.overflow = "hidden";
+            } else {
+                const originalH = iframe.getAttribute("data-orig-h") || "560px";
+                iframe.style.height = originalH;
+                btn.innerHTML = `<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>Toàn màn hình</span>`;
+                document.body.style.overflow = "";
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== ADMIN ADD / EDIT / DELETE SIMULATIONS ====================
+        function populateLessonSelect() {
+            const select = document.getElementById("simLessonSelect");
+            select.innerHTML = CURRICULUM.map(chap => `
+                <optgroup label="${chap.title}">
+                    ${chap.lessons.map(l => `<option value="${l.id}">${l.number}: ${l.title}</option>`).join("")}
+                </optgroup>
+            `).join("");
+        }
+
+        function switchEmbedType(type) {
+            currentEmbedType = type;
+            const tabHtml = document.getElementById("tabTypeHtml");
+            const tabUrl = document.getElementById("tabTypeUrl");
+            const htmlBox = document.getElementById("htmlInputContainer");
+            const urlBox = document.getElementById("urlInputContainer");
+
+            if (type === "html") {
+                tabHtml.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-mint-700 shadow-sm transition flex items-center justify-center gap-1.5";
+                tabUrl.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5";
+                htmlBox.classList.remove("hidden");
+                urlBox.classList.add("hidden");
+            } else {
+                tabUrl.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-mint-700 shadow-sm transition flex items-center justify-center gap-1.5";
+                tabHtml.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5";
+                urlBox.classList.remove("hidden");
+                htmlBox.classList.add("hidden");
+            }
+        }
+
+        function openSimModal(defaultLessonId = null, editId = null) {
+            if (!isAdmin) return openLoginModal();
+
+            const modal = document.getElementById("simModal");
+            const titleEl = document.getElementById("simModalTitle");
+            document.getElementById("editSimId").value = editId || "";
+
+            if (editId) {
+                const sim = simulations.find(s => s.id === editId);
+                if (!sim) return;
+                titleEl.textContent = "Chỉnh Sửa Mô Phỏng";
+                document.getElementById("simLessonSelect").value = sim.lessonId;
+                document.getElementById("simTitleInput").value = sim.title;
+                document.getElementById("simDescInput").value = sim.description || "";
+                document.getElementById("simHeightSelect").value = String(sim.height || 560);
+                switchEmbedType(sim.type || "html");
+                document.getElementById("simHtmlInput").value = sim.htmlCode || "";
+                document.getElementById("simUrlInput").value = sim.url || "";
+            } else {
+                titleEl.textContent = "Thêm Mô Phỏng Mới";
+                if (defaultLessonId) {
+                    document.getElementById("simLessonSelect").value = defaultLessonId;
+                } else if (currentLessonId) {
+                    document.getElementById("simLessonSelect").value = currentLessonId;
+                }
+                document.getElementById("simTitleInput").value = "";
+                document.getElementById("simDescInput").value = "";
+                document.getElementById("simHtmlInput").value = "";
+                document.getElementById("simUrlInput").value = "";
+                document.getElementById("simHeightSelect").value = "560";
+                switchEmbedType("html");
+            }
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeSimModal() {
+            const modal = document.getElementById("simModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function saveSimulation(event) {
+            event.preventDefault();
+            if (!isAdmin) return;
+
+            const editId = document.getElementById("editSimId").value;
+            const lessonId = document.getElementById("simLessonSelect").value;
+            const title = document.getElementById("simTitleInput").value.trim();
+            const description = document.getElementById("simDescInput").value.trim();
+            const height = Number(document.getElementById("simHeightSelect").value) || 560;
+            const htmlCode = document.getElementById("simHtmlInput").value.trim();
+            const url = document.getElementById("simUrlInput").value.trim();
+
+            if (currentEmbedType === "html" && !htmlCode) {
+                showToast("Vui lòng dán mã nguồn HTML của mô phỏng!", "error");
+                return;
+            }
+            if (currentEmbedType === "url" && !url) {
+                showToast("Vui lòng nhập đường dẫn URL mô phỏng!", "error");
+                return;
+            }
+
+            if (editId) {
+                const idx = simulations.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    simulations[idx] = {
+                        ...simulations[idx],
+                        lessonId,
+                        title,
+                        description,
+                        type: currentEmbedType,
+                        htmlCode: currentEmbedType === "html" ? htmlCode : "",
+                        url: currentEmbedType === "url" ? url : "",
+                        height,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                showToast("Đã cập nhật mô phỏng!", "success");
+            } else {
+                const newSim = {
+                    id: "sim-" + Date.now(),
+                    lessonId,
+                    title,
+                    description,
+                    type: currentEmbedType,
+                    htmlCode: currentEmbedType === "html" ? htmlCode : "",
+                    url: currentEmbedType === "url" ? url : "",
+                    height,
+                    createdAt: new Date().toISOString()
+                };
+                simulations.push(newSim);
+                showToast("Đã thêm mô phỏng mới vào bài học!", "success");
+            }
+
+            saveLocalSimulations();
+            closeSimModal();
+
+            // Navigate to the target lesson so Admin immediately sees the embedded simulation
+            openLesson(lessonId);
+
+            // Auto backup to Google Apps Script
+            backupToCloud(false);
+        }
+
+        function promptDeleteSimulation(simId) {
+            if (!isAdmin) return;
+            const sim = simulations.find(s => s.id === simId);
+            if (!sim) return;
+            pendingDeleteId = simId;
+            document.getElementById("deleteSimName").textContent = `"${sim.title}" sẽ bị xóa khỏi bài học và đồng bộ lên Cloud.`;
+            const modal = document.getElementById("deleteModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById("deleteModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function confirmDeleteSimulation() {
+            if (!isAdmin || !pendingDeleteId) return;
+            simulations = simulations.filter(s => s.id !== pendingDeleteId);
+            saveLocalSimulations();
+            closeDeleteModal();
+
+            if (currentLessonId) renderLessonDetail(currentLessonId);
+            renderLessons();
+            showToast("Đã xóa mô phỏng và tự động sao lưu!", "info");
+            backupToCloud(false);
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeAttr(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+
+            const styles = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                warning: "bg-amber-500 text-white",
+                info: "bg-slate-800 text-white"
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
