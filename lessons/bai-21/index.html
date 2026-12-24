@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint-50: #f0fdf9;
+      --mint-100: #ccfbf1;
+      --mint-200: #99f6e4;
+      --mint-500: #14b8a6;
+      --mint-600: #0d9488;
+      --mint-700: #0f766e;
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-600: #e11d48;
+      --green-100: #dcfce7;
+      --green-700: #15803d;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: #f4fbf9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(45, 212, 191, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%);
+      color: var(--slate-800);
+      line-height: 1.6;
+      padding: 16px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px 28px;
+      box-shadow: 0 12px 30px -10px rgba(13, 148, 136, 0.35);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    }
+    .hero h1 { font-size: clamp(1.3rem, 2.5vw, 1.85rem); font-weight: 800; line-height: 1.25; }
+    .hero p { font-size: 0.92rem; opacity: 0.94; margin-top: 6px; max-width: 680px; }
+    .progress-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      min-width: 210px;
+      backdrop-filter: blur(6px);
+    }
+    .progress-pill .lbl { font-size: 12px; font-weight: 700; opacity: 0.9; display: flex; justify-content: space-between; }
+    .progress-bar { height: 8px; background: rgba(255,255,255,0.28); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .progress-bar > div { height: 100%; background: #fef08a; border-radius: 999px; width: 0%; transition: width 0.35s ease; }
+
+    /* Step Nav */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 760px) { .main-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .main-tab {
+      background: #fff;
+      border: 2px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .main-tab:hover { border-color: var(--mint-500); transform: translateY(-2px); }
+    .main-tab.active {
+      background: linear-gradient(135deg, #f0fdf9, #e0f2fe);
+      border-color: var(--mint-600);
+      box-shadow: 0 8px 20px -8px rgba(13, 148, 136, 0.25);
+    }
+    .main-tab .step-num { font-size: 11px; font-weight: 800; color: var(--mint-700); text-transform: uppercase; letter-spacing: 0.4px; }
+    .main-tab .step-title { font-size: 14px; font-weight: 800; color: var(--slate-800); margin-top: 2px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.08rem; font-weight: 800; color: var(--mint-700);
+      margin-bottom: 12px; display: block; line-height: 1.4;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-sim { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-2, .grid-sim { grid-template-columns: 1fr; } }
+
+    /* Checklist */
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 14px; border-radius: 12px;
+      background: var(--slate-50); border: 1px solid var(--slate-200);
+      cursor: pointer; font-size: 0.92rem; transition: 0.2s;
+    }
+    .check-item:hover { border-color: var(--mint-500); background: var(--mint-50); }
+    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--mint-600); cursor: pointer; }
+    .check-item.checked { background: var(--mint-50); border-color: var(--mint-500); }
+
+    /* Sub-tabs inside Lab */
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sub-tab {
+      padding: 9px 15px; border-radius: 12px; border: 1.5px solid var(--slate-200);
+      background: #fff; font-weight: 700; font-size: 13px; color: var(--slate-600);
+      cursor: pointer; font-family: inherit; transition: 0.2s;
+    }
+    .sub-tab.active { background: var(--mint-600); color: #fff; border-color: var(--mint-600); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Controls */
+    .control-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .ctrl-group label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 700; color: var(--slate-800); margin-bottom: 5px;
+    }
+    .ctrl-group label span.val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--mint-700); background: var(--mint-100);
+      padding: 2px 8px; border-radius: 6px; font-size: 12px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--mint-600); cursor: pointer; }
+    select, input[type="text"] {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px;
+      background: #fff; color: var(--slate-800);
+    }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px;
+      border: 1.5px solid var(--slate-200); background: #fff;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit;
+      color: var(--slate-600); transition: 0.2s;
+    }
+    .pill-btn.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 12px; border: none;
+      font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--mint-600); color: #fff; }
+    .btn-primary:hover { background: var(--mint-700); }
+    .btn-sky { background: var(--sky-600); color: #fff; }
+    .btn-sky:hover { background: #0369a1; }
+    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+    .btn-soft:hover { background: var(--slate-200); }
+
+    canvas {
+      width: 100%; display: block; border-radius: 14px;
+      border: 1px solid var(--slate-200); background: #ffffff;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: var(--slate-50); border: 1px solid var(--slate-200);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .stat-card .k { font-size: 11px; color: var(--slate-600); font-weight: 600; }
+    .stat-card .v { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--slate-800); margin-top: 2px; }
+
+    /* Inquiry Mission Box (Self-Directed Learning) */
+    .mission-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .mission-box h4 { font-size: 13.5px; font-weight: 800; color: var(--amber-700); margin-bottom: 6px; }
+    .mission-box ol { margin-left: 18px; font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
+    .reveal-box {
+      margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+      background: #fff; border-left: 4px solid var(--mint-600);
+      font-size: 13px; color: var(--slate-800); display: none;
+    }
+
+    /* Tables */
+    table.bio-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.bio-table th, table.bio-table td { border: 1px solid var(--slate-200); padding: 10px 12px; text-align: left; }
+    table.bio-table th { background: var(--mint-100); color: var(--mint-700); font-weight: 800; }
+
+    /* Quiz Styling (Consistent with Bài 20) */
+    .student-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+      background: var(--mint-50); border: 1.5px solid var(--mint-200);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .student-bar .f { flex: 1; min-width: 190px; }
+    .student-bar label { display: block; font-size: 12px; font-weight: 700; color: var(--mint-700); margin-bottom: 4px; }
+    .q-block { padding: 15px 0; border-bottom: 1px dashed var(--slate-200); }
+    .q-block:last-child { border-bottom: none; }
+    .q-text { font-weight: 700; font-size: 0.96rem; margin-bottom: 10px; }
+    .opt-grid { display: grid; gap: 8px; }
+    .opt-label {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid var(--slate-200);
+      border-radius: 10px; cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+    }
+    .opt-label:hover { border-color: var(--mint-500); background: var(--mint-50); }
+    .exp-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; }
+    .exp-box.correct { background: var(--green-100); border-left: 4px solid var(--green-700); color: #14532d; }
+    .exp-box.wrong { background: var(--rose-100); border-left: 4px solid var(--rose-600); color: #881337; }
+
+    .word-bank {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: var(--slate-100); border: 2px dashed var(--slate-400);
+      border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 52px;
+    }
+    .drag-chip {
+      background: #fff; color: var(--mint-700); border: 2px solid var(--mint-600);
+      padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 13px;
+      cursor: pointer; user-select: none; transition: 0.15s;
+    }
+    .drag-chip.selected { background: var(--mint-600); color: #fff; }
+    .drop-zone {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 150px; min-height: 34px; padding: 4px 10px; margin: 2px 4px;
+      border: 2px dashed var(--sky-600); border-radius: 8px;
+      background: var(--sky-50); color: var(--sky-600); font-weight: 700; font-size: 13px;
+      cursor: pointer; vertical-align: middle;
+    }
+    .drop-zone.filled { background: #fff; border-style: solid; border-color: var(--mint-600); color: var(--mint-700); }
+
+    #result-panel {
+      display: none; background: #fff; border: 2px solid var(--mint-600);
+      border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 18px;
+    }
+    .score-ring {
+      width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 12px;
+      background: var(--mint-50); border: 5px solid var(--mint-600);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-ring .num { font-size: 2rem; font-weight: 800; color: var(--mint-700); line-height: 1; }
+    .score-ring .sub { font-size: 12px; font-weight: 700; color: var(--slate-600); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div>
+        <div class="hero-badge">🧬 SINH HỌC 10 • CHƯƠNG 6 • SGK TRANG 122–130</div>
+        <h1>Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật</h1>
+        <p>Tự thao tác biến số thí nghiệm để khám phá 4 pha sinh trưởng, các yếu tố vật lí – hoá học, cơ chế kháng kháng sinh và các hình thức sinh sản ở vi sinh vật.</p>
+      </div>
+      <div class="progress-pill">
+        <div class="lbl"><span>Tiến độ tự học</span><span id="progressText">0%</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+    </header>
+
+    <!-- 4 Main Self-Study Navigation Tabs -->
+    <nav class="main-tabs">
+      <button class="main-tab active" onclick="switchMainTab('goals', this)">
+        <div class="step-num">Bước 1 • Định hướng</div>
+        <div class="step-title">🎯 Mục tiêu tự học</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('lab', this)">
+        <div class="step-num">Bước 2 • Khám phá</div>
+        <div class="step-title">🧪 Mô phỏng biến số (3 TN)</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('summary', this)">
+        <div class="step-num">Bước 3 • Hệ thống hoá</div>
+        <div class="step-title">📘 Kiến thức cốt lõi</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('quiz', this)">
+        <div class="step-num">Bước 4 • Tự đánh giá</div>
+        <div class="step-title">✅ Trắc nghiệm & Gửi điểm</div>
+      </button>
+    </nav>
+
+    <!-- TAB 1: MỤC TIÊU TỰ HỌC -->
+    <section id="tab-goals" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎯 Yêu cầu cần đạt & Tự theo dõi mục tiêu (SGK tr.122)</div>
+          <p style="font-size:13px; color:var(--slate-600); margin-bottom:12px;">Đánh dấu những mục tiêu em đã tự khám phá và nắm vững trong quá trình học:</p>
+          <div class="checklist" id="goalChecklist">
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Nêu được một số ví dụ về quá trình tổng hợp và phân giải các chất ở vi sinh vật.</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Nêu được khái niệm sinh trưởng ở VSV và trình bày đặc điểm 4 pha sinh trưởng của quần thể vi khuẩn (nuôi cấy không liên tục vs liên tục).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày được ảnh hưởng của các yếu tố vật lí (nhiệt độ, độ ẩm, pH, ánh sáng, áp suất thẩm thấu) và hoá học đến sinh trưởng của VSV.</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày ý nghĩa của kháng sinh và tác hại của việc lạm dụng thuốc kháng sinh trong chữa bệnh cho người và động vật.</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Phân biệt được các hình thức sinh sản ở VSV nhân sơ và VSV nhân thực (phân đôi, bào tử, nảy chồi; hiểu rõ nội bào tử không phải hình thức sinh sản).</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💡 Tình huống khởi động tự học (SGK tr.122)</div>
+          <div style="background:var(--sky-50); border:1.5px solid #bae6fd; border-radius:14px; padding:14px; font-size:13.5px;">
+            <p><strong>Bài toán mở đầu:</strong> Vi khuẩn <em>Escherichia coli</em> sống trong đường tiêu hoá của người và động vật, sinh sản bằng cách <strong>phân đôi</strong> cứ sau <strong>20 phút</strong> (ở điều kiện tối ưu).</p>
+            <p style="margin-top:8px;">Ban đầu (<code>00:00</code>) có <strong>1</strong> tế bào. Các mốc chụp ảnh qua kính hiển vi: <code>00:20</code> (2 TB) → <code>00:40</code> (4 TB) → <code>01:00</code> (8 TB) → <code>01:20</code> (16 TB).</p>
+            <p style="margin-top:8px;">👉 Theo em, sau <strong>2 giờ (120 phút)</strong> từ 1 tế bào <em>E. coli</em> ban đầu sẽ tạo ra bao nhiêu tế bào theo công thức <strong>N<sub>t</sub> = N<sub>0</sub> × 2<sup>t/g</sup></strong>?</p>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <input type="text" id="warmupAnswer" placeholder="Nhập con số dự đoán của em..." style="flex:1; min-width:160px;">
+              <button class="btn btn-sky" type="button" onclick="checkWarmup()">Kiểm tra dự đoán</button>
+            </div>
+            <div id="warmupFeedback" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="switchMainTab('lab', document.querySelectorAll('.main-tab')[1])">Bắt đầu Thí nghiệm tương tác →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PHÒNG THÍ NGHIỆM MÔ PHỎNG BIẾN SỐ -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('exp1', this)">📈 TN 1: Sinh trưởng quần thể &amp; Nuôi cấy</button>
+        <button class="sub-tab" onclick="switchSubTab('exp2', this)">🌡️ TN 2: Yếu tố ảnh hưởng &amp; Kháng kháng sinh</button>
+        <button class="sub-tab" onclick="switchSubTab('exp3', this)">🔬 TN 3: Tổng hợp – Phân giải &amp; Sinh sản VSV</button>
+      </div>
+
+      <!-- EXP 1: GROWTH CURVE & CONTINUOUS VS BATCH CULTURE -->
+      <div id="sub-exp1" class="sub-panel active">
+        <div class="card">
+          <div class="card-title">📈 Thí nghiệm 1: Đường cong sinh trưởng (Nuôi cấy không liên tục vs Nuôi cấy liên tục)</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Hình thức nuôi cấy</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="modeBatch" onclick="setCultureMode('batch')">Không liên tục</button>
+                  <button class="pill-btn" id="modeCont" onclick="setCultureMode('continuous')">Liên tục (Bể lên men)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Loài VSV (Thời gian thế hệ g)</label>
+                <select id="speciesSelect" onchange="resetExp1()">
+                  <option value="20" selected>Vi khuẩn E. coli (g = 20 phút)</option>
+                  <option value="120">Nấm men S. cerevisiae (g = 120 phút)</option>
+                  <option value="720">Vi khuẩn lao (g = 12 giờ = 720 phút)</option>
+                </select>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Số tế bào ban đầu N₀ <span class="val" id="n0Val">100 TB</span></label>
+                <input type="range" id="n0Range" min="1" max="4" step="1" value="2" oninput="updateExp1Labels()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Nguồn dinh dưỡng ban đầu <span class="val" id="nutr1Val">100%</span></label>
+                <input type="range" id="nutr1Range" min="40" max="150" step="10" value="100" oninput="updateExp1Labels()">
+              </div>
+
+              <div class="ctrl-group" id="flowGroup" style="display:none;">
+                <label>Tốc độ bổ sung dinh dưỡng &amp; xả dịch <span class="val" id="flowVal">Tối ưu (60%)</span></label>
+                <input type="range" id="flowRange" min="20" max="100" step="10" value="60" oninput="updateExp1Labels()">
+              </div>
+
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" id="btnRunExp1" style="flex:1;" onclick="toggleExp1()">▶ Bắt đầu nuôi cấy</button>
+                <button class="btn btn-soft" onclick="resetExp1()">↺ Đặt lại</button>
+              </div>
+
+              <div style="background:#fff; border:1px solid var(--slate-200); border-radius:12px; padding:10px 12px; font-size:12.5px;">
+                <strong>Công thức SGK (tr.124):</strong><br>
+                <code>Nₜ = N₀ × 2^(t/g) = N₀ × 2ⁿ</code><br>
+                <span id="formulaCalc" style="color:var(--mint-700); font-weight:700;">Chưa bắt đầu (t = 0)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="grid-2" style="gap:12px;">
+                <div>
+                  <div style="font-size:12.5px; font-weight:700; color:var(--slate-600); margin-bottom:6px;">Đồ thị log₁₀(số lượng TB) theo thời gian</div>
+                  <canvas id="growthCanvas" width="480" height="270" style="height:270px;"></canvas>
+                </div>
+                <div>
+                  <div style="font-size:12.5px; font-weight:700; color:var(--slate-600); margin-bottom:6px;">Bình nuôi cấy trực quan</div>
+                  <canvas id="flaskCanvas" width="320" height="270" style="height:270px;"></canvas>
+                </div>
+              </div>
+
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k">Thời gian nuôi cấy</div><div class="v" id="exp1Time">0.0 giờ</div></div>
+                <div class="stat-card"><div class="k">Mật độ quần thể</div><div class="v" id="exp1Pop">10² TB/mL</div></div>
+                <div class="stat-card"><div class="k">Giai đoạn hiện tại</div><div class="v" id="exp1Phase" style="font-size:13px; color:var(--mint-700);">Sẵn sàng</div></div>
+              </div>
+
+              <div id="exp1PhaseDesc" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;">
+                Hãy chọn hình thức nuôi cấy và bấm <strong>Bắt đầu nuôi cấy</strong> để quan sát sự biến thiên mật độ tế bào.
+              </div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Thao tác biến số rút ra kiến thức:</h4>
+                <ol>
+                  <li>Chạy chế độ <strong>Không liên tục</strong> với <em>E. coli</em> và giảm Dinh dưỡng xuống <code>50%</code>: Nhận xét sự thay đổi độ dài pha lũy thừa và thời điểm bước vào pha suy vong.</li>
+                  <li>Chuyển sang chế độ <strong>Liên tục</strong>: Vì sao trong công nghệ vi sinh sản xuất sinh khối, enzyme, vitamin, kháng sinh người ta dùng nuôi cấy liên tục thay vì không liên tục?</li>
+                </ol>
+                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev1')">👀 Đối chiếu kết luận chuẩn SGK</button>
+                <div class="reveal-box" id="rev1">
+                  <strong>Kết luận chuẩn (SGK tr.125):</strong> Trong nuôi cấy <em>không liên tục</em> (không bổ sung dinh dưỡng, không lấy đi sản phẩm trao đổi chất), quần thể trải qua 4 pha: <strong>Tiềm phát → Lũy thừa → Cân bằng → Suy vong</strong>. Trong nuôi cấy <em>liên tục</em>, dinh dưỡng được bổ sung thường xuyên và chất thải được loại bỏ liên tục nên không xảy ra pha suy vong, mật độ vi khuẩn duy trì ổn định ở mức cân bằng cho năng suất sản phẩm cao nhất.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 2: PHYSICAL, CHEMICAL FACTORS & ANTIBIOTIC RESISTANCE -->
+      <div id="sub-exp2" class="sub-panel">
+        <div class="card">
+          <div class="card-title">🌡️ Thí nghiệm 2: Các yếu tố vật lí, hoá học &amp; Tác hại lạm dụng kháng sinh</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Nhóm VSV theo nhiệt độ (Bảng 21.1)</label>
+                <select id="thermoGroup" onchange="updateExp2()">
+                  <option value="cold">VSV ưa lạnh (&lt; 15°C)</option>
+                  <option value="meso" selected>VSV ưa ấm (20°C – 40°C)</option>
+                  <option value="thermo">VSV ưa nhiệt (55°C – 65°C)</option>
+                  <option value="hyper">VSV siêu ưa nhiệt (75°C – 100°C)</option>
+                </select>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Nhiệt độ môi trường <span class="val" id="temp2Val">35°C</span></label>
+                <input type="range" id="temp2Range" min="0" max="100" value="35" oninput="updateExp2()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Độ pH môi trường (Nhóm trung tính) <span class="val" id="ph2Val">pH 7.0</span></label>
+                <input type="range" id="ph2Range" min="1" max="13" step="0.5" value="7" oninput="updateExp2()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Độ ẩm môi trường <span class="val" id="hum2Val">85%</span></label>
+                <input type="range" id="hum2Range" min="5" max="100" value="85" oninput="updateExp2()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Áp suất thẩm thấu (Nồng độ muối/đường) <span class="val" id="osm2Val">1%</span></label>
+                <input type="range" id="osm2Range" min="0" max="40" value="1" oninput="updateExp2()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Chất ức chế hoá học / Kháng sinh (Bảng 21.2)</label>
+                <select id="chemSelect" onchange="updateExp2()">
+                  <option value="none" selected>Không dùng chất ức chế</option>
+                  <option value="alcohol">Cồn ethanol / izopropanol 70–80%</option>
+                  <option value="iodine">Iodine / rượu Iodine 2%</option>
+                  <option value="chlorine">Clo (cloramin, natri hypoclorid)</option>
+                  <option value="abx_proper">Kháng sinh — Đúng liều, đủ liệu trình bác sĩ</option>
+                  <option value="abx_abuse">Kháng sinh — Lạm dụng / Tự ý ngừng thuốc sớm</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <canvas id="factorCanvas" width="700" height="310" style="height:310px;"></canvas>
+
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k">Tốc độ sinh trưởng</div><div class="v" id="exp2Rate">96%</div></div>
+                <div class="stat-card"><div class="k">Trạng thái tế bào</div><div class="v" id="exp2State" style="font-size:13px;">Phân chia mạnh</div></div>
+                <div class="stat-card"><div class="k">Nguy cơ kháng thuốc</div><div class="v" id="exp2Resist" style="font-size:13px;">Thấp (0%)</div></div>
+              </div>
+
+              <div id="exp2Explain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13.5px;"></div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Giải thích ứng dụng thực tế:</h4>
+                <ol>
+                  <li>Kéo <strong>Áp suất thẩm thấu (muối/đường)</strong> lên trên <code>25%</code> hoặc kéo <strong>Độ ẩm</strong> xuống dưới <code>20%</code>: Quan sát tế bào bị <em>co nguyên sinh</em> / ngừng sinh trưởng — liên hệ cách bảo quản thực phẩm (ướp muối, làm mứt, phơi khô).</li>
+                  <li>So sánh 2 lựa chọn: <strong>Kháng sinh đúng liệu trình</strong> vs <strong>Lạm dụng / ngừng thuốc sớm</strong>: Điều gì xảy ra với các chủng vi khuẩn đột biến kháng thuốc (màu đỏ)?</li>
+                </ol>
+                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev2')">👀 Đối chiếu kết luận chuẩn SGK</button>
+                <div class="reveal-box" id="rev2">
+                  <strong>Kết luận chuẩn (SGK tr.126–128):</strong> Áp suất thẩm thấu cao gây <strong>co nguyên sinh</strong> khiến VSV không phân chia được; độ ẩm thấp làm thiếu dung môi hoà tan chất dinh dưỡng. Kháng sinh có tác dụng diệt khuẩn chọn lọc (ức chế tổng hợp thành tế bào, protein, nucleic acid), nhưng <strong>tự ý dùng thuốc, dùng không đúng chỉ định hoặc lạm dụng trong chăn nuôi</strong> sẽ chọn lọc các chủng <strong>vi khuẩn kháng thuốc / đa kháng thuốc</strong>, làm giảm hiệu quả điều trị và truyền gene kháng thuốc sang vi khuẩn gây bệnh ở người.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 3: METABOLISM & REPRODUCTION MICROSCOPE -->
+      <div id="sub-exp3" class="sub-panel">
+        <div class="grid-2">
+          <!-- Metabolism interactive simulator -->
+          <div class="card">
+            <div class="card-title">⚗️ Mô phỏng A: Quá trình tổng hợp &amp; phân giải (SGK tr.122–124)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Chọn quá trình trao đổi chất</label>
+                <select id="metaSelect" onchange="renderMetabolism()">
+                  <option value="carb">Tổng hợp Carbohydrate từ Glucose + ATP (H 21.1)</option>
+                  <option value="nitrogen">Cố định Nitrogen: N₂ → 2 NH₃ ở vi khuẩn lam, Rhizobium (H 21.2)</option>
+                  <option value="protein">Tổng hợp Protein, Lipid &amp; Nucleic acid</option>
+                  <option value="breakdown">Phân giải ngoại bào &amp; tạo năng lượng (H 21.3)</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label>Mức cung cấp năng lượng ATP / Enzyme <span class="val" id="atpVal">Đủ (100%)</span></label>
+                <input type="range" id="atpRange" min="0" max="100" value="100" oninput="renderMetabolism()">
+              </div>
+            </div>
+            <div id="metaDiagram" style="background:var(--mint-50); border:1.5px solid var(--mint-200); border-radius:14px; padding:14px; font-size:13.5px; min-height:210px;"></div>
+          </div>
+
+          <!-- Reproduction interactive simulator -->
+          <div class="card">
+            <div class="card-title">🔬 Mô phỏng B: Các hình thức sinh sản ở VSV (SGK tr.128–129)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Chọn nhóm VSV &amp; hình thức quan sát</label>
+                <select id="reproSelect" onchange="resetRepro()">
+                  <option value="fission_pro">Phân đôi vô tính — Vi khuẩn (VSV nhân sơ)</option>
+                  <option value="fission_euk">Phân đôi hữu tính (Tiếp hợp) — Trùng giày Paramecium (Nhân thực)</option>
+                  <option value="spore">Sinh sản bằng bào tử — Bào tử đốt (Xạ khuẩn) / Bào tử đính (Vi nấm)</option>
+                  <option value="budding">Nảy chồi — Nấm men S. cerevisiae &amp; Vi khuẩn quang dưỡng tía</option>
+                  <option value="endospore">Tạo Nội bào tử — Vi khuẩn Bacillus / Clostridium</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label>Điều kiện môi trường</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="envGood" onclick="setReproEnv('good')">Thuận lợi</button>
+                  <button class="pill-btn" id="envStress" onclick="setReproEnv('stress')">Khắc nghiệt (Stress)</button>
+                </div>
+              </div>
+            </div>
+            <canvas id="reproCanvas" width="460" height="215" style="height:215px;"></canvas>
+            <div id="reproNote" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--amber-50); border-left:4px solid var(--amber-500); font-size:13px;"></div>
+          </div>
+        </div>
+
+        <div class="mission-box">
+          <h4>🧭 Nhiệm vụ tự học — Phân biệt điểm dễ nhầm lẫn:</h4>
+          <ol>
+            <li>Chọn <strong>Tạo Nội bào tử (Bacillus / Clostridium)</strong> và bật môi trường <strong>Khắc nghiệt (Stress)</strong>: Nội bào tử chứa hợp chất nào ở lớp vỏ dày, và tại sao SGK khẳng định nội bào tử <strong>không phải</strong> là hình thức sinh sản?</li>
+            <li>So sánh số tế bào con tạo ra trong một lần sinh sản ở <strong>Phân đôi</strong> vs <strong>Nảy chồi</strong>.</li>
+          </ol>
+          <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev3')">👀 Đối chiếu kết luận chuẩn SGK</button>
+          <div class="reveal-box" id="rev3">
+            <strong>Kết luận chuẩn (SGK tr.128–129):</strong> Nội bào tử có lớp vỏ dày chứa <strong>calcium dipicolinate</strong> giúp vi khuẩn sống tiềm sinh vượt qua điều kiện bất lợi (1 tế bào mẹ chỉ tạo 1 nội bào tử, không tăng số lượng cá thể → <strong>không phải hình thức sinh sản</strong>). Khác với phân đôi (1 tế bào mẹ → 2 tế bào con giống nhau), ở hình thức <strong>nảy chồi</strong>, một cá thể mẹ có thể nảy chồi ra nhiều cá thể con.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KIẾN THỨC CỐT LÕI -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📘 Kiến thức cốt lõi Bài 21 (Bám sát SGK tr.122–130)</div>
+        <div class="grid-2">
+          <div style="background:var(--mint-50); padding:14px; border-radius:14px; border:1px solid var(--mint-200);">
+            <h4 style="color:var(--mint-700); margin-bottom:6px;">I. Tổng hợp &amp; Phân giải các chất</h4>
+            <ul style="margin-left:18px; font-size:13.5px; display:flex; flex-direction:column; gap:5px;">
+              <li><strong>Tổng hợp (đồng hoá):</strong> VSV tự tổng hợp được carbohydrate (tinh bột, cellulose ở tảo lục, chitin ở nấm, peptidoglycan ở vi khuẩn), cả <strong>20 loại amino acid</strong> (người chỉ tự tổng hợp 11), lipid (acid béo + glycerol), nucleic acid. Vi khuẩn lam &amp; <em>Rhizobium</em> cố định <strong>N<sub>2</sub> → 2 NH<sub>3</sub></strong> (tốn 16 ATP).</li>
+              <li><strong>Phân giải:</strong> VSV dị dưỡng hoại sinh tiết <strong>enzyme ngoại bào</strong> phân giải protein, đường đa, lipid, nucleic acid thành chất đơn giản rồi hấp thụ vào tế bào để hô hấp hiếu khí, kị khí hoặc lên men.</li>
+            </ul>
+          </div>
+          <div style="background:var(--sky-50); padding:14px; border-radius:14px; border:1px solid #bae6fd;">
+            <h4 style="color:var(--sky-600); margin-bottom:6px;">II. Sinh trưởng của quần thể vi khuẩn</h4>
+            <ul style="margin-left:18px; font-size:13.5px; display:flex; flex-direction:column; gap:5px;">
+              <li><strong>Khái niệm:</strong> Sự tăng lên về <strong>số lượng tế bào</strong> trong quần thể. Thời gian thế hệ <em>g</em> là thời gian tế bào tăng gấp đôi (<strong>N<sub>t</sub> = N<sub>0</sub> × 2<sup>t/g</sup></strong>).</li>
+              <li><strong>Nuôi cấy không liên tục:</strong> 4 pha (Tiềm phát → Lũy thừa → Cân bằng → Suy vong).</li>
+              <li><strong>Nuôi cấy liên tục:</strong> Thường xuyên bổ sung dinh dưỡng và loại bỏ chất trao đổi chất → duy trì mật độ cân bằng, thu sinh khối/sản phẩm năng suất cao nhất.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; overflow-x:auto;">
+          <table class="bio-table">
+            <thead>
+              <tr>
+                <th>Nhóm kiến thức</th>
+                <th>Nội dung trọng tâm theo SGK</th>
+                <th>Ví dụ / Ứng dụng thực tiễn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Yếu tố vật lí</strong></td>
+                <td>Nhiệt độ (ưa lạnh &lt;15°C, ưa ấm 20–40°C, ưa nhiệt 55–65°C, siêu ưa nhiệt 75–100°C), độ ẩm, pH (ưa acid, ưa kiềm, trung tính), ánh sáng, áp suất thẩm thấu (cao gây co nguyên sinh).</td>
+                <td>Thanh trùng nhiệt cao, bảo quản lạnh, phơi sấy khô, ướp muối/đường, bức xạ diệt khuẩn.</td>
+              </tr>
+              <tr>
+                <td><strong>Yếu tố hoá học &amp; Kháng sinh</strong></td>
+                <td>Chất dinh dưỡng, nhân tố sinh trưởng (VSV khuyết dưỡng vs nguyên dưỡng). Chất ức chế (phenol, cồn 70–80%, iodine 2%, clo, kim loại nặng, aldehyde, ethylene oxide, kháng sinh).</td>
+                <td>Kháng sinh diệt khuẩn chọn lọc; <strong>không tự ý dùng thuốc</strong> và hạn chế lạm dụng trong chăn nuôi để tránh kháng thuốc.</td>
+              </tr>
+              <tr>
+                <td><strong>Sinh sản ở VSV</strong></td>
+                <td>3 hình thức chính ở cả nhân sơ và nhân thực: <strong>Phân đôi</strong> (nhân sơ chỉ vô tính; trùng giày có tiếp hợp hữu tính), <strong>Bào tử</strong> (vô tính/hữu tính, ngoại bào tử không có calcium dipicolinate), <strong>Nảy chồi</strong>.</td>
+                <td><em>E. coli</em> (phân đôi), <em>Paramecium</em> (tiếp hợp), Xạ khuẩn (bào tử đốt), Nấm men (nảy chồi). <em>Nội bào tử ở Bacillus/Clostridium không phải sinh sản.</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="switchMainTab('quiz', document.querySelectorAll('.main-tab')[3])">Chuyển sang Tự đánh giá &amp; Nộp điểm →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TỰ ĐÁNH GIÁ & GỬI ĐIỂM VỀ EMAIL -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-title">✅ Tự đánh giá Bài 21 (Tự động chấm điểm &amp; gửi kết quả về Email giáo viên)</div>
+
+        <div class="student-bar">
+          <div class="f">
+            <label for="student-name">Họ và tên học sinh *</label>
+            <input type="text" id="student-name" placeholder="VD: Nguyễn Văn An">
+          </div>
+          <div class="f">
+            <label for="student-class">Lớp *</label>
+            <input type="text" id="student-class" placeholder="VD: 10A1">
+          </div>
+          <div style="font-size:12px; color:var(--slate-600); max-width:260px;">
+            Hệ thống sẽ tự động gửi điểm + chi tiết câu sai về Gmail giáo viên ngay khi em bấm <strong>Nộp bài</strong>.
+          </div>
+        </div>
+
+        <div id="result-panel">
+          <h3 style="color:var(--mint-700); margin-bottom:10px;">🎉 KẾT QUẢ TỰ ĐÁNH GIÁ BÀI 21</h3>
+          <div class="score-ring">
+            <span class="num" id="final-score">0/10</span>
+            <span class="sub" id="correct-count">0/16 ý</span>
+          </div>
+          <p id="feedback-message" style="font-weight:700; margin-bottom:10px;"></p>
+          <div id="wrong-questions" style="display:none; text-align:left; max-width:620px; margin:0 auto 12px; padding:12px 14px; border-radius:10px; background:var(--rose-100); color:#881337; font-size:13.5px;"></div>
+          <p id="status-message" style="font-size:13.5px; font-weight:700; color:var(--green-700); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+            <button type="button" class="btn btn-sky" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
+            <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
+          </div>
+        </div>
+
+        <form id="quiz-form">
+          <h4 style="color:var(--mint-700); margin-bottom:8px;">PHẦN 1 (6 điểm): Trắc nghiệm nhiều lựa chọn (8 câu × 0,75 điểm)</h4>
+          <div id="mcq-container"></div>
+
+          <h4 style="color:var(--mint-700); margin:20px 0 8px;">PHẦN 2 (4 điểm): Kéo/chạm thẻ từ khóa hoàn thành kiến thức chuẩn SGK (8 ô × 0,5 điểm)</h4>
+          <p style="font-size:13px; color:var(--slate-600); margin-bottom:10px;">💡 Chạm vào thẻ từ khóa trong khung rồi chạm vào ô trống tương ứng (chạm lại ô đã điền để trả thẻ về khung).</p>
+          <div class="word-bank" id="word-bank"></div>
+
+          <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:14px; padding:16px; line-height:2.35; font-size:14px;">
+            1. Trong nuôi cấy không liên tục, quần thể vi khuẩn phân chia mạnh nhất theo tiềm năng ở <span class="drop-zone" data-label="Ô 1 (Pha lũy thừa)" data-answer="pha lũy thừa">Chọn từ</span> và số tế bào giảm dần do dinh dưỡng cạn kiệt, chất độc tích lũy ở <span class="drop-zone" data-label="Ô 2 (Pha suy vong)" data-answer="pha suy vong">Chọn từ</span>.<br>
+            2. Vi sinh vật có khả năng tự tổng hợp nhân tố sinh trưởng gọi là <span class="drop-zone" data-label="Ô 3 (VSV nguyên dưỡng)" data-answer="VSV nguyên dưỡng">Chọn từ</span>; không tự tổng hợp được gọi là <span class="drop-zone" data-label="Ô 4 (VSV khuyết dưỡng)" data-answer="VSV khuyết dưỡng">Chọn từ</span>.<br>
+            3. Áp suất thẩm thấu cao gây hiện tượng <span class="drop-zone" data-label="Ô 5 (Co nguyên sinh)" data-answer="co nguyên sinh">Chọn từ</span> khiến vi sinh vật không phân chia được.<br>
+            4. Thành tế bào ở vi khuẩn được cấu tạo từ <span class="drop-zone" data-label="Ô 6 (Peptidoglycan)" data-answer="peptidoglycan">Chọn từ</span>, còn ở nấm được cấu tạo từ <span class="drop-zone" data-label="Ô 7 (Chitin)" data-answer="chitin">Chọn từ</span>.<br>
+            5. Nội bào tử ở vi khuẩn <em>Bacillus</em> có lớp vỏ dày chứa hợp chất <span class="drop-zone" data-label="Ô 8 (Calcium dipicolinate)" data-answer="calcium dipicolinate">Chọn từ</span> giúp sống tiềm sinh khi gặp bất lợi.
+          </div>
+          <div class="exp-box" id="exp-drag"></div>
+
+          <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:14px; font-size:15px;">✅ Nộp bài, Xem giải thích &amp; Gửi điểm về Email giáo viên</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==================== NAVIGATION & SELF-STUDY PROGRESS ====================
+    const visitedTabs = new Set(["goals"]);
+    const visitedExps = new Set(["exp1"]);
+    let quizCompleted = false;
+
+    function switchMainTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      visitedTabs.add(tabId);
+      updateProgress();
+      if (tabId === "lab") {
+        drawExp1();
+        updateExp2();
+        renderMetabolism();
+      }
+    }
+
+    function switchSubTab(subId, btnEl) {
+      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("sub-" + subId).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      visitedExps.add(subId);
+      updateProgress();
+      if (subId === "exp2") updateExp2();
+      if (subId === "exp3") renderMetabolism();
+    }
+
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function updateProgress() {
+      const checks = document.querySelectorAll("#goalChecklist input[type='checkbox']");
+      let checkedCount = 0;
+      checks.forEach(c => {
+        c.closest(".check-item").classList.toggle("checked", c.checked);
+        if (c.checked) checkedCount++;
+      });
+      const goalScore = (checkedCount / checks.length) * 35;
+      const expScore = (visitedExps.size / 3) * 35;
+      const quizScore = quizCompleted ? 30 : 0;
+      const total = Math.round(goalScore + expScore + quizScore);
+      document.getElementById("progressText").textContent = total + "%";
+      document.getElementById("progressFill").style.width = total + "%";
+    }
+
+    function checkWarmup() {
+      const raw = document.getElementById("warmupAnswer").value.trim().replace(/\s+/g, "");
+      const fb = document.getElementById("warmupFeedback");
+      if (raw === "64") {
+        fb.style.color = "#15803d";
+        fb.textContent = "✅ Chính xác! Sau 120 phút (2 giờ), n = 120 / 20 = 6 lần phân chia → Nₜ = 1 × 2⁶ = 64 tế bào E. coli!";
+      } else {
+        fb.style.color = "#b45309";
+        fb.textContent = "💡 Gợi ý: 2 giờ = 120 phút; g = 20 phút → số lần phân chia n = 120/20 = 6. Tính Nₜ = 1 × 2⁶ = 64 tế bào.";
+      }
+    }
+
+    // ==================== EXP 1: GROWTH CURVE & CONTINUOUS CULTURE ====================
+    let cultureMode = "batch";
+    let exp1Running = false;
+    let exp1Timer = null;
+    let exp1T = 0; // hours
+    let exp1Points = [];
+    let exp1Cells = [];
+
+    function setCultureMode(mode) {
+      cultureMode = mode;
+      document.getElementById("modeBatch").classList.toggle("active", mode === "batch");
+      document.getElementById("modeCont").classList.toggle("active", mode === "continuous");
+      document.getElementById("flowGroup").style.display = mode === "continuous" ? "block" : "none";
+      resetExp1();
+    }
+
+    function updateExp1Labels() {
+      const n0Exp = Number(document.getElementById("n0Range").value);
+      document.getElementById("n0Val").textContent = `10^${n0Exp} TB`;
+      document.getElementById("nutr1Val").textContent = document.getElementById("nutr1Range").value + "%";
+      const fl = Number(document.getElementById("flowRange").value);
+      document.getElementById("flowVal").textContent = fl >= 50 && fl <= 70 ? `Tối ưu (${fl}%)` : fl < 50 ? `Chậm (${fl}%)` : `Quá nhanh (${fl}%)`;
+      if (!exp1Running) drawExp1();
+    }
+
+    function calcGrowth(tHours) {
+      const gMin = Number(document.getElementById("speciesSelect").value);
+      const n0Log = Number(document.getElementById("n0Range").value);
+      const nutr = Number(document.getElementById("nutr1Range").value) / 100;
+      const flow = Number(document.getElementById("flowRange").value) / 100;
+      const speedFactor = 20 / gMin; // E. coli = 1, Yeast = 0.167, TB = 0.028
+      const scaledSpeed = Math.pow(speedFactor, 0.42); // scaled so all species are clearly observable in 24h window
+
+      const lagEnd = 2.5 / scaledSpeed;
+      const logDur = (6.5 * nutr) / scaledSpeed;
+      const logEnd = lagEnd + logDur;
+      const maxGain = 5.2 * Math.min(1.2, 0.35 + nutr * 0.65);
+
+      if (cultureMode === "continuous") {
+        const steadyLevel = n0Log + maxGain * (flow > 0.85 ? 0.72 : (0.78 + flow * 0.25));
+        if (tHours < lagEnd) {
+          return { logN: n0Log + 0.12 * (tHours / lagEnd), phase: "Pha tiềm phát (Lag)", desc: "Vi khuẩn thích nghi môi trường, tổng hợp enzyme chuẩn bị phân chia.", toxic: 0.05 };
+        } else if (tHours < logEnd * 0.85) {
+          const p = (tHours - lagEnd) / (logEnd * 0.85 - lagEnd);
+          return { logN: n0Log + 0.12 + p * (steadyLevel - n0Log - 0.12), phase: "Pha lũy thừa (Log)", desc: "Tế bào phân chia mạnh mẽ theo cấp số nhân, mật độ tăng vọt.", toxic: 0.1 };
+        } else {
+          return {
+            logN: steadyLevel + Math.sin(tHours * 2.5) * 0.04,
+            phase: "Cân bằng liên tục",
+            desc: "Dinh dưỡng được bổ sung liên tục và chất thải được lấy ra thường xuyên → Không có pha suy vong, mật độ duy trì tối ưu để thu sinh khối / enzyme / kháng sinh!",
+            toxic: 0.12
+          };
+        }
+      } else {
+        const statEnd = logEnd + 4.5 * nutr;
+        if (tHours < lagEnd) {
+          return { logN: n0Log + 0.12 * (tHours / lagEnd), phase: "1. Pha tiềm phát (Lag)", desc: "Vi khuẩn dần thích nghi với môi trường mới, tổng hợp vật chất chuẩn bị cho sự phân chia. Số lượng TB chưa tăng đáng kể.", toxic: 0.05 };
+        } else if (tHours < logEnd) {
+          const p = (tHours - lagEnd) / (logEnd - lagEnd);
+          return { logN: n0Log + 0.12 + p * maxGain, phase: "2. Pha lũy thừa (Log)", desc: "Vi sinh vật phân chia mạnh mẽ theo tiềm năng, số lượng tế bào tăng theo lũy thừa (Nₜ = N₀ × 2ⁿ) và đạt cực đại ở cuối pha.", toxic: 0.2 * p };
+        } else if (tHours < statEnd) {
+          return { logN: n0Log + 0.12 + maxGain + Math.sin((tHours - logEnd) * 3) * 0.04, phase: "3. Pha cân bằng", desc: "Dinh dưỡng giảm, chất độc hại tăng. Tốc độ sinh trưởng giảm dần; lượng tế bào sinh ra bằng lượng tế bào chết đi.", toxic: 0.55 };
+        } else {
+          const decay = (tHours - statEnd) * 0.42;
+          return { logN: Math.max(n0Log - 0.3, n0Log + 0.12 + maxGain - decay), phase: "4. Pha suy vong", desc: "Số lượng tế bào ngày càng giảm do chất dinh dưỡng cạn kiệt và chất độc hại tích lũy ngày càng nhiều.", toxic: Math.min(1, 0.6 + (tHours - statEnd) * 0.08) };
+        }
+      }
+    }
+
+    function drawExp1() {
+      const c = document.getElementById("growthCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Grid
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+      for (let x = 50; x < c.width - 15; x += 45) { ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x, c.height - 34); ctx.stroke(); }
+      for (let y = 24; y < c.height - 34; y += 35) { ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(c.width - 15, y); ctx.stroke(); }
+
+      // Axes
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(50, 16); ctx.lineTo(50, c.height - 34); ctx.lineTo(c.width - 15, c.height - 34); ctx.stroke();
+      ctx.fillStyle = "#475569"; ctx.font = "bold 11px Be Vietnam Pro, sans-serif";
+      ctx.fillText("Log₁₀(N)", 6, 22);
+      ctx.fillText("Thời gian (giờ)", c.width - 96, c.height - 10);
+
+      for (let h = 0; h <= 24; h += 6) {
+        const px = 50 + (h / 24) * (c.width - 72);
+        ctx.fillText(h + "h", px - 8, c.height - 18);
+      }
+
+      if (exp1Points.length > 1) {
+        ctx.strokeStyle = cultureMode === "continuous" ? "#0284c7" : "#0d9488";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        exp1Points.forEach((pt, i) => {
+          const px = 50 + (pt.t / 24) * (c.width - 72);
+          const py = (c.height - 34) - Math.min(1, Math.max(0, (pt.logN - 0.5) / 9.5)) * (c.height - 58);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        const last = exp1Points[exp1Points.length - 1];
+        const lx = 50 + (last.t / 24) * (c.width - 72);
+        const ly = (c.height - 34) - Math.min(1, Math.max(0, (last.logN - 0.5) / 9.5)) * (c.height - 58);
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Flask Canvas
+      const fc = document.getElementById("flaskCanvas");
+      const fctx = fc.getContext("2d");
+      fctx.clearRect(0, 0, fc.width, fc.height);
+      const cur = exp1Points.length ? exp1Points[exp1Points.length - 1] : { logN: Number(document.getElementById("n0Range").value), toxic: 0.05 };
+
+      // Continuous pipes
+      if (cultureMode === "continuous") {
+        fctx.strokeStyle = "#0ea5e9"; fctx.lineWidth = 6;
+        fctx.beginPath(); fctx.moveTo(20, 48); fctx.lineTo(130, 48); fctx.lineTo(130, 82); fctx.stroke();
+        fctx.fillStyle = "#0284c7"; fctx.font = "bold 11px sans-serif"; fctx.fillText("Bổ sung dinh dưỡng", 14, 38);
+        fctx.strokeStyle = "#f59e0b"; fctx.lineWidth = 6;
+        fctx.beginPath(); fctx.moveTo(235, 195); fctx.lineTo(300, 195); fctx.stroke();
+        fctx.fillStyle = "#b45309"; fctx.fillText("Lấy dịch nuôi", 228, 184);
+      }
+
+      // Flask liquid color shifts with turbidity & toxic waste
+      const r = Math.round(236 + cur.toxic * 15);
+      const g = Math.round(253 - cur.toxic * 40);
+      const b = Math.round(245 - cur.toxic * 90);
+      fctx.fillStyle = `rgb(${r},${g},${b})`;
+      fctx.beginPath();
+      fctx.roundRect(75, 80, 170, 165, 22);
+      fctx.fill();
+      fctx.strokeStyle = "#0f766e"; fctx.lineWidth = 3;
+      fctx.stroke();
+
+      // Bacteria cells
+      const targetCount = Math.min(90, Math.max(4, Math.round((cur.logN - 0.5) * 11)));
+      while (exp1Cells.length < targetCount) {
+        exp1Cells.push({ x: 88 + Math.random() * 144, y: 94 + Math.random() * 136, a: Math.random() * Math.PI, dead: Math.random() < cur.toxic * 0.65 });
+      }
+      if (exp1Cells.length > targetCount) exp1Cells.length = targetCount;
+
+      exp1Cells.forEach(cell => {
+        fctx.save();
+        fctx.translate(cell.x, cell.y);
+        fctx.rotate(cell.a);
+        fctx.fillStyle = cell.dead ? "#94a3b8" : "#0d9488";
+        fctx.beginPath();
+        fctx.roundRect(-6, -2.5, 12, 5, 2.5);
+        fctx.fill();
+        fctx.restore();
+      });
+
+      fctx.fillStyle = "#334155"; fctx.font = "bold 11px Be Vietnam Pro, sans-serif";
+      fctx.fillText(cultureMode === "continuous" ? "Bể lên men liên tục" : "Bình nuôi cấy kín", 104, 262);
+    }
+
+    function stepExp1() {
+      exp1T += 0.25;
+      if (exp1T > 24) {
+        stopExp1();
+        return;
+      }
+      const res = calcGrowth(exp1T);
+      exp1Points.push({ t: exp1T, logN: res.logN, toxic: res.toxic });
+
+      document.getElementById("exp1Time").textContent = exp1T.toFixed(1) + " giờ";
+      document.getElementById("exp1Pop").textContent = "10^" + res.logN.toFixed(1) + " TB/mL";
+      document.getElementById("exp1Phase").textContent = res.phase;
+      document.getElementById("exp1PhaseDesc").innerHTML = `<strong>${res.phase}:</strong> ${res.desc}`;
+
+      const gMin = Number(document.getElementById("speciesSelect").value);
+      const nDiv = ((exp1T * 60) / gMin).toFixed(1);
+      const n0Exp = Number(document.getElementById("n0Range").value);
+      document.getElementById("formulaCalc").textContent = `t = ${exp1T.toFixed(1)}h, g = ${gMin} phút → n ≈ ${nDiv} thế hệ (lí tưởng: 10^${n0Exp} × 2^${nDiv})`;
+
+      drawExp1();
+    }
+
+    function toggleExp1() {
+      if (exp1Running) {
+        stopExp1();
+      } else {
+        if (exp1T >= 24) resetExp1();
+        exp1Running = true;
+        document.getElementById("btnRunExp1").textContent = "⏸ Tạm dừng";
+        exp1Timer = setInterval(stepExp1, 140);
+      }
+    }
+    function stopExp1() {
+      exp1Running = false;
+      clearInterval(exp1Timer);
+      document.getElementById("btnRunExp1").textContent = "▶ Tiếp tục nuôi cấy";
+    }
+    function resetExp1() {
+      stopExp1();
+      exp1T = 0;
+      exp1Points = [{ t: 0, logN: Number(document.getElementById("n0Range").value), toxic: 0.05 }];
+      exp1Cells = [];
+      document.getElementById("btnRunExp1").textContent = "▶ Bắt đầu nuôi cấy";
+      document.getElementById("exp1Time").textContent = "0.0 giờ";
+      document.getElementById("exp1Pop").textContent = `10^${document.getElementById("n0Range").value} TB/mL`;
+      document.getElementById("exp1Phase").textContent = "Sẵn sàng";
+      document.getElementById("formulaCalc").textContent = "Chưa bắt đầu (t = 0)";
+      drawExp1();
+    }
+
+    // ==================== EXP 2: PHYSICAL/CHEMICAL FACTORS & ANTIBIOTICS ====================
+    function updateExp2() {
+      const grp = document.getElementById("thermoGroup").value;
+      const temp = Number(document.getElementById("temp2Range").value);
+      const ph = Number(document.getElementById("ph2Range").value);
+      const hum = Number(document.getElementById("hum2Range").value);
+      const osm = Number(document.getElementById("osm2Range").value);
+      const chem = document.getElementById("chemSelect").value;
+
+      document.getElementById("temp2Val").textContent = temp + "°C";
+      document.getElementById("ph2Val").textContent = "pH " + ph.toFixed(1);
+      document.getElementById("hum2Val").textContent = hum + "%";
+      document.getElementById("osm2Val").textContent = osm + "%";
+
+      const optRanges = { cold: [2, 14, 8], meso: [20, 40, 34], thermo: [55, 65, 60], hyper: [75, 100, 88] };
+      const [tmin, tmax, topt] = optRanges[grp];
+      let tempScore = (temp >= tmin && temp <= tmax) ? 1 : Math.max(0, 1 - Math.abs(temp - topt) / 30);
+      if (temp > tmax + 22) tempScore = 0; // denatured
+
+      const phScore = Math.max(0, 1 - Math.abs(ph - 7) / 4.2);
+      const humScore = hum < 20 ? 0.05 : Math.min(1, (hum - 15) / 60);
+      const osmScore = osm > 22 ? 0.05 : osm > 12 ? 0.45 : 1;
+
+      let chemMult = 1;
+      let resistPct = 0;
+      let explain = "";
+      let stateText = "Phân chia mạnh";
+
+      if (chem === "alcohol") { chemMult = 0.06; stateText = "Biến tính protein"; explain = "<strong>Cồn 70–80%:</strong> Làm biến tính protein, ngăn cản các chất qua màng tế bào → Dùng thanh trùng trong y tế và phòng thí nghiệm (Bảng 21.2)."; }
+      else if (chem === "iodine") { chemMult = 0.04; stateText = "Bị oxy hoá mạnh"; explain = "<strong>Iodine / rượu Iodine 2%:</strong> Oxy hoá các thành phần tế bào → Dùng diệt khuẩn trên da, tẩy trùng trong bệnh viện (Bảng 21.2)."; }
+      else if (chem === "chlorine") { chemMult = 0.05; stateText = "Bị oxy hoá mạnh"; explain = "<strong>Clo (cloramin, natri hypoclorid):</strong> Oxy hoá mạnh các thành phần tế bào → Thanh trùng nước máy, bể bơi, công nghiệp thực phẩm (Bảng 21.2)."; }
+      else if (chem === "abx_proper") { chemMult = 0.03; resistPct = 4; stateText = "Diệt khuẩn chọn lọc"; explain = "<strong>Dùng kháng sinh đúng liều &amp; đủ liệu trình:</strong> Ức chế tổng hợp thành tế bào, protein hoặc nucleic acid, tiêu diệt triệt để vi khuẩn gây bệnh và hạn chế tối đa vi khuẩn kháng thuốc."; }
+      else if (chem === "abx_abuse") { chemMult = 0.52; resistPct = 82; stateText = "Bùng phát kháng thuốc!"; explain = "<strong>⚠️ Lạm dụng kháng sinh / tự ý ngừng thuốc sớm:</strong> Vi khuẩn nhạy cảm chết bớt nhưng các vi khuẩn đột biến kháng thuốc sống sót và nhân lên chiếm ưu thế (82%), gây nguy cơ đa kháng thuốc (SGK tr.127–128)!"; }
+
+      let rate = Math.round(tempScore * phScore * humScore * osmScore * chemMult * 100);
+      if (chem === "none") {
+        if (osm > 22) { stateText = "Co nguyên sinh!"; explain = "<strong>Áp suất thẩm thấu cao (" + osm + "% muối/đường):</strong> Gây <em>co nguyên sinh</em> ở tế bào VSV khiến chúng không phân chia được → Ứng dụng ướp muối, ướp đường bảo quản thực phẩm (Bảng 21.1)."; }
+        else if (hum < 25) { stateText = "Thiếu nước (Ngừng chia)"; explain = "<strong>Độ ẩm quá thấp (" + hum + "%):</strong> Thiếu nước làm dung môi hoà tan chất dinh dưỡng → Ứng dụng phơi khô, sấy khô bảo quản lương thực, thực phẩm (Bảng 21.1)."; }
+        else if (temp > tmax + 18) { stateText = "Chết do nhiệt cao"; explain = "<strong>Nhiệt độ vượt ngưỡng chịu đựng (" + temp + "°C):</strong> Biến tính enzyme &amp; protein → Con người dùng nhiệt độ cao để thanh trùng chất lỏng, thực phẩm, dụng cụ."; }
+        else if (temp < tmin - 5) { stateText = "Bị kìm hãm (Lạnh)"; explain = "<strong>Nhiệt độ thấp (" + temp + "°C):</strong> Kìm hãm tốc độ phản ứng enzyme → Ứng dụng bảo quản lạnh thực phẩm trong tủ lạnh."; }
+        else if (ph < 4.5 || ph > 9.5) { stateText = "Ức chế do pH khắc nghiệt"; explain = "<strong>Độ pH = " + ph.toFixed(1) + ":</strong> Ảnh hưởng tính thấm màng, hoạt hoá enzyme, tạo ATP → Ứng dụng điều chỉnh pH (như muối chua tạo pH acid) để ức chế VSV gây thối."; }
+        else { stateText = rate > 65 ? "Sinh trưởng tối ưu" : "Sinh trưởng chậm"; explain = "<strong>Điều kiện thích hợp:</strong> Các yếu tố vật lí đang nằm trong giới hạn thuận lợi cho nhóm VSV đã chọn (Bảng 21.1 SGK tr.126)."; }
+      }
+
+      document.getElementById("exp2Rate").textContent = rate + "%";
+      document.getElementById("exp2State").textContent = stateText;
+      document.getElementById("exp2Resist").textContent = resistPct > 30 ? `Rất cao (${resistPct}%)` : `Thấp (${resistPct}%)`;
+      document.getElementById("exp2Resist").style.color = resistPct > 30 ? "#e11d48" : "#0f766e";
+      document.getElementById("exp2Explain").innerHTML = explain;
+
+      // Draw Petri Dish + Bar Chart
+      const c = document.getElementById("factorCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Left: Petri dish visual
+      const cx = 175, cy = 155, rad = 115;
+      ctx.fillStyle = "#f0fdf9";
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 4; ctx.stroke();
+
+      const totalDots = Math.max(4, Math.round(rate * 0.75) + (chem === "abx_abuse" ? 28 : 0));
+      const redCount = Math.round(totalDots * (resistPct / 100));
+      for (let i = 0; i < totalDots; i++) {
+        const ang = (i * 137.5) * Math.PI / 180;
+        const dist = Math.sqrt((i + 1) / (totalDots + 2)) * (rad - 18);
+        const dx = cx + Math.cos(ang) * dist;
+        const dy = cy + Math.sin(ang) * dist;
+        const isRes = i < redCount;
+        ctx.fillStyle = isRes ? "#e11d48" : (osm > 22 ? "#f59e0b" : "#0d9488");
+        ctx.beginPath();
+        if (osm > 22) {
+          // Plasmolyzed shrunken shape
+          ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          ctx.ellipse(dx, dy, 7, 3.5, ang, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+      ctx.fillStyle = "#334155"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Đĩa thạch quan sát quần thể VSV", cx, 292);
+
+      // Right: Bar chart comparing normal vs resistant + factor bars
+      ctx.textAlign = "left";
+      const bx = 340;
+      ctx.fillStyle = "#1e293b"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
+      ctx.fillText("Phân tích tác động từng yếu tố (%)", bx, 36);
+
+      const bars = [
+        { label: "Nhiệt độ", val: Math.round(tempScore * 100), color: "#0ea5e9" },
+        { label: "Độ pH", val: Math.round(phScore * 100), color: "#8b5cf6" },
+        { label: "Độ ẩm", val: Math.round(humScore * 100), color: "#14b8a6" },
+        { label: "Áp suất thẩm thấu", val: Math.round(osmScore * 100), color: "#f59e0b" },
+        { label: "Sống sót trước chất ức chế", val: Math.round(chemMult * 100), color: "#0d9488" },
+        { label: "Tỉ lệ VK kháng kháng sinh", val: resistPct, color: "#e11d48" }
+      ];
+      bars.forEach((b, idx) => {
+        const y = 58 + idx * 38;
+        ctx.fillStyle = "#475569"; ctx.font = "600 12px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`${b.label}: ${b.val}%`, bx, y);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.roundRect(bx, y + 6, 320, 12, 6); ctx.fill();
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.roundRect(bx, y + 6, Math.max(4, 3.2 * b.val), 12, 6); ctx.fill();
+      });
+    }
+
+    // ==================== EXP 3: METABOLISM & REPRODUCTION ====================
+    function renderMetabolism() {
+      const m = document.getElementById("metaSelect").value;
+      const atp = Number(document.getElementById("atpRange").value);
+      document.getElementById("atpVal").textContent = atp < 25 ? `Thiếu (${atp}%)` : `Đủ (${atp}%)`;
+      const box = document.getElementById("metaDiagram");
+
+      if (atp < 25) {
+        box.innerHTML = `<div style="color:#b45309; font-weight:700;">⚠️ Năng lượng ATP / Enzyme quá thấp (${atp}%)!</div><p style="margin-top:6px;">Các phản ứng sinh tổng hợp (đồng hoá) đòi hỏi năng lượng ATP (ví dụ cố định N₂ tốn 16 ATP) hoặc enzyme phân giải ngoại bào sẽ bị đình trệ. Hãy kéo thanh ATP / Enzyme lên cao để quan sát phản ứng.</p>`;
+        return;
+      }
+
+      const content = {
+        carb: `<strong>Hình 21.1 – Sinh tổng hợp Carbohydrate (SGK tr.123):</strong>
+          <div style="margin-top:8px; padding:10px; background:#fff; border-radius:10px; border:1px solid #99f6e4;">
+            CO₂ (Chu trình Calvin) ──(ATP)──▶ <strong>Glucose</strong><br>
+            • Glucose + ATP ──▶ <strong>Tinh bột</strong> (dự trữ năng lượng)<br>
+            • Glucose + ATP ──▶ <strong>Cellulose</strong> (thành tế bào ở tảo lục)<br>
+            • Glucose + ATP ──▶ N-acetylglucosamine + ATP ──▶ <strong>Chitin</strong> (thành tế bào nấm) hoặc <strong>Peptidoglycan</strong> (thành tế bào vi khuẩn).
+          </div>`,
+        nitrogen: `<strong>Hình 21.2 – Quá trình cố định Nitrogen ở vi khuẩn lam, <em>Rhizobium</em> (SGK tr.123):</strong>
+          <div style="margin-top:8px; padding:10px; background:#fff; border-radius:10px; border:1px solid #99f6e4; font-family:'JetBrains Mono', monospace; font-size:12.5px;">
+            N≡N ──(4H, -H₂)──▶ HN=NH ──(2H)──▶ H₂N-NH₂ ──(2H)──▶ <strong>2 NH₃</strong><br>
+            <span style="color:#e11d48;">Năng lượng tiêu tốn: 16 ATP → 16 ADP + 16 Pᵢ</span>
+          </div>
+          <p style="margin-top:8px;">Cung cấp nguồn nitrogen (NH₃) để tổng hợp 20 loại amino acid và có vai trò to lớn về sinh thái &amp; nông nghiệp.</p>`,
+        protein: `<strong>Tổng hợp Protein, Lipid &amp; Nucleic acid (SGK tr.123):</strong>
+          <ul style="margin:8px 0 0 18px;">
+            <li><strong>Protein:</strong> Phần lớn VSV tự tổng hợp được toàn bộ <strong>20 loại amino acid</strong> (trong khi con người chỉ tổng hợp được 11 loại).</li>
+            <li><strong>Lipid:</strong> Tổng hợp từ <strong>acid béo và glycerol</strong> (cấu tạo màng tế bào, màng ngoài vi khuẩn Gram âm, dự trữ năng lượng).</li>
+            <li><strong>Nucleic acid:</strong> Nucleotide tổng hợp từ đường 5C + amino acid (glutamine, glycine, aspartate) + phosphoric acid (dùng ATP).</li>
+          </ul>`,
+        breakdown: `<strong>Hình 21.3 – Quá trình phân giải các chất ở VSV (SGK tr.124):</strong>
+          <div style="margin-top:8px; padding:10px; background:#fff; border-radius:10px; border:1px solid #99f6e4;">
+            <strong>Chất hữu cơ phức tạp</strong> (Protein, Đường đa, Lipid, Nucleic acid)<br>
+            ⬇ <em>VSV tiết enzyme phân giải ngoại bào</em><br>
+            <strong>Chất hữu cơ đơn giản</strong> (Amino acid, Đường đơn, Acid béo + glycerol, Nucleotide)<br>
+            ⬇ <em>Hấp thụ vào tế bào VSV → Phân giải tiếp (Hô hấp hiếu khí / kị khí / Lên men)</em><br>
+            <strong>Năng lượng + Các chất trung gian</strong> cho hoạt động sống.
+          </div>`
+      };
+      box.innerHTML = content[m];
+    }
+
+    let reproEnv = "good";
+    let reproPhase = 0;
+    function setReproEnv(env) {
+      reproEnv = env;
+      document.getElementById("envGood").classList.toggle("active", env === "good");
+      document.getElementById("envStress").classList.toggle("active", env === "stress");
+      updateReproNote();
+    }
+    function resetRepro() { reproPhase = 0; updateReproNote(); }
+    function updateReproNote() {
+      const mode = document.getElementById("reproSelect").value;
+      const notes = {
+        fission_pro: "<strong>Phân đôi vô tính (Vi khuẩn):</strong> 1 tế bào mẹ kéo dài, nhân đôi DNA rồi thắt eo thành 2 tế bào con giống hệt nhau. (VSV nhân sơ chỉ phân đôi vô tính).",
+        fission_euk: "<strong>Phân đôi hữu tính – Tiếp hợp (Trùng giày Paramecium):</strong> Hai trùng giày áp sát trao đổi/kết hợp vật chất di truyền giữa hai nhân con đơn bội rồi mới phân đôi.",
+        spore: "<strong>Sinh sản bằng bào tử:</strong> Xạ khuẩn tạo bào tử đốt (ngoại bào tử), vi nấm tạo bào tử đính/bào tử tiếp hợp. Tất cả bào tử sinh sản ở vi khuẩn <em>không có vỏ dày và không chứa calcium dipicolinate</em>.",
+        budding: "<strong>Nảy chồi (Nấm men S. cerevisiae, VK quang dưỡng tía):</strong> Cá thể con hình thành ở một phía cá thể mẹ rồi tách ra. Một cá thể mẹ có thể nảy chồi ra nhiều cá thể con.",
+        endospore: reproEnv === "stress"
+          ? "<strong>⚠️ Nội bào tử (Bacillus / Clostridium khi gặp Stress):</strong> Hình thành lớp vỏ dày chứa <strong>calcium dipicolinate</strong> bên trong tế bào giúp sống tiềm sinh. <strong>LƯU Ý: Không phải hình thức sinh sản!</strong>"
+          : "<strong>Trạng thái sinh dưỡng bình thường:</strong> Ở điều kiện thuận lợi, vi khuẩn <em>Bacillus</em> phân đôi bình thường. Hãy chuyển sang <strong>Khắc nghiệt (Stress)</strong> để quan sát tạo nội bào tử!"
+      };
+      document.getElementById("reproNote").innerHTML = notes[mode];
+    }
+
+    function animateRepro() {
+      reproPhase = (reproPhase + 0.015) % 1;
+      const c = document.getElementById("reproCanvas");
+      if (c && c.offsetParent !== null) {
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+        const mode = document.getElementById("reproSelect").value;
+        ctx.fillStyle = reproEnv === "stress" ? "#fff1f2" : "#f0fdf9";
+        ctx.fillRect(0, 0, c.width, c.height);
+        const cx = c.width / 2, cy = c.height / 2;
+
+        if (mode === "fission_pro") {
+          const sep = reproEnv === "stress" ? 4 : Math.sin(reproPhase * Math.PI) * 58;
+          ctx.fillStyle = "#14b8a6"; ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(cx - sep, cy, 42, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cx + sep, cy, 42, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(cx - sep, cy, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + sep, cy, 9, 0, Math.PI * 2); ctx.fill();
+        } else if (mode === "fission_euk") {
+          const gap = 36 + Math.abs(Math.cos(reproPhase * Math.PI)) * 32;
+          ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#0369a1"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(cx - gap, cy, 34, 58, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cx + gap, cy, 34, 58, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Exchange micronuclei
+          const ex = Math.sin(reproPhase * Math.PI * 2) * 28;
+          ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(cx + ex, cy - 8, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(cx - ex, cy + 8, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (mode === "spore") {
+          // Conidiophore stalk + releasing spores
+          ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(cx, cy + 85); ctx.lineTo(cx, cy - 10); ctx.stroke();
+          for (let i = -3; i <= 3; i++) {
+            const ang = -Math.PI / 2 + i * 0.32;
+            for (let k = 1; k <= 3; k++) {
+              const drift = k === 3 ? reproPhase * 32 : 0;
+              const sx = cx + Math.cos(ang) * (24 + k * 18 + drift);
+              const sy = cy - 10 + Math.sin(ang) * (24 + k * 18 + drift);
+              ctx.fillStyle = k === 3 ? "#f59e0b" : "#14b8a6";
+              ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        } else if (mode === "budding") {
+          ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#0369a1"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(cx - 20, cy + 10, 46, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Multiple buds growing
+          const r1 = 8 + reproPhase * 22;
+          const r2 = 6 + ((reproPhase + 0.4) % 1) * 18;
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath(); ctx.arc(cx + 32 + reproPhase * 25, cy - 14, r1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx - 24, cy - 34 - ((reproPhase + 0.4) % 1) * 14, r2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (mode === "endospore") {
+          ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(cx - 66, cy - 28, 132, 56, 28); ctx.fill(); ctx.stroke();
+          if (reproEnv === "stress") {
+            const coat = 4 + Math.sin(reproPhase * Math.PI) * 5;
+            ctx.fillStyle = "#9333ea"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = coat;
+            ctx.beginPath(); ctx.ellipse(cx + 16, cy, 24, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#7e22ce"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif";
+            ctx.fillText("Lớp vỏ dày calcium dipicolinate", cx - 95, cy + 56);
+          } else {
+            ctx.fillStyle = "#0d9488";
+            ctx.beginPath(); ctx.roundRect(cx - 66, cy - 28, 132, 56, 28); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif";
+            ctx.fillText("Tế bào sinh dưỡng bình thường", cx - 88, cy + 56);
+          }
+        }
+      }
+      requestAnimationFrame(animateRepro);
+    }
+
+    // ==================== QUIZ + EMAIL WEBHOOK (IDENTICAL TO BÀI 20) ====================
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
+    const LESSON_LABEL = "Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở VSV";
+    let isSubmitted = false;
+    let lastReportData = null;
+
+    const mcqData = [
+      { id: "q1", question: "Câu 1: Trong môi trường nuôi cấy không liên tục, số lượng tế bào vi khuẩn tăng nhanh nhất ở pha nào?", options: ["Pha lũy thừa (pha log).", "Pha cân bằng.", "Pha suy vong.", "Pha tiềm phát (pha lag)."], correct: 0, explanation: "Ở pha lũy thừa (log), vi sinh vật phân chia mạnh mẽ theo tiềm năng, số lượng tế bào tăng theo lũy thừa (SGK tr.125, 130)." },
+      { id: "q2", question: "Câu 2: Sinh trưởng của quần thể vi sinh vật được hiểu là sự tăng lên về:", options: ["Kích thước của từng tế bào.", "Số lượng tế bào trong quần thể.", "Độ dày thành tế bào.", "Số lượng bào quan trong tế bào."], correct: 1, explanation: "Khác với thực vật và động vật, sinh trưởng của quần thể VSV là sự tăng lên về mặt số lượng tế bào trong quần thể (SGK tr.124)." },
+      { id: "q3", question: "Câu 3: Ở điều kiện tối ưu, vi khuẩn E. coli có thời gian thế hệ g = 20 phút. Từ 10 tế bào ban đầu, sau 1 giờ (60 phút) tạo ra bao nhiêu tế bào?", options: ["30 tế bào.", "60 tế bào.", "80 tế bào.", "160 tế bào."], correct: 2, explanation: "n = t/g = 60/20 = 3 lần phân chia → Nₜ = 10 × 2³ = 80 tế bào (SGK tr.124)." },
+      { id: "q4", question: "Câu 4: Nhóm vi sinh vật ưa ấm sinh trưởng tốt trong khoảng nhiệt độ nào theo Bảng 21.1?", options: ["Dưới 15°C.", "Từ 20°C đến 40°C.", "Từ 55°C đến 65°C.", "Từ 75°C đến 100°C."], correct: 1, explanation: "Theo Bảng 21.1 (SGK tr.126): Ưa lạnh (<15°C), Ưa ấm (20–40°C), Ưa nhiệt (55–65°C), Siêu ưa nhiệt (75–100°C)." },
+      { id: "q5", question: "Câu 5: Nguyên nhân chính dẫn đến hiện tượng vi khuẩn kháng thuốc kháng sinh hiện nay là:", options: ["Chỉ do vi khuẩn sống ở nhiệt độ quá cao.", "Do sử dụng kháng sinh không đúng chỉ định của bác sĩ, tự ý dùng thuốc hoặc lạm dụng trong chăn nuôi.", "Do người bệnh uống nhiều nước lọc.", "Do bảo quản thực phẩm trong tủ lạnh."], correct: 1, explanation: "Sử dụng kháng sinh sai chỉ định, tự ý dùng thuốc và lạm dụng trong chăn nuôi chọn lọc các chủng vi khuẩn kháng thuốc (SGK tr.127–128)." },
+      { id: "q6", question: "Câu 6: Trong công nghệ vi sinh, nuôi cấy vi sinh vật thu sinh khối sản xuất vitamin, enzyme, kháng sinh được thực hiện bằng hình thức nào?", options: ["Nuôi cấy không liên tục.", "Nuôi cấy liên tục.", "Nuôi cấy trong môi trường không có nước.", "Nuôi cấy ở pha suy vong."], correct: 1, explanation: "Nuôi cấy liên tục thường xuyên bổ sung dinh dưỡng và loại bỏ sản phẩm trao đổi chất, giữ mật độ tối ưu cho năng suất cao nhất (SGK tr.125)." },
+      { id: "q7", question: "Câu 7: Loài vi sinh vật nào sau đây có khả năng cố định N₂ khí quyển thành NH₃?", options: ["Vi khuẩn lam và vi khuẩn Rhizobium.", "Nấm men Saccharomyces cerevisiae.", "Trùng giày Paramecium.", "Trùng amip Amoeba."], correct: 0, explanation: "Vi khuẩn lam và vi khuẩn Rhizobium có khả năng cố định N₂ thành ammonia (NH₃) tiêu tốn 16 ATP (SGK tr.123)." },
+      { id: "q8", question: "Câu 8: Nhận định nào sau đây ĐÚNG về nội bào tử ở vi khuẩn Bacillus và Clostridium?", options: ["Là hình thức sinh sản hữu tính tạo nhiều tế bào con.", "Là hình thức nảy chồi đặc trưng ở vi khuẩn.", "Không phải hình thức sinh sản mà là cách thức sống tiềm sinh chống chịu bất lợi.", "Không có lớp vỏ dày và không chứa calcium dipicolinate."], correct: 2, explanation: "Nội bào tử có vỏ dày chứa calcium dipicolinate giúp vi khuẩn sống tiềm sinh khi gặp môi trường bất lợi, không phải hình thức sinh sản (SGK tr.129)." }
+    ];
+
+    const dragWords = ["pha lũy thừa", "pha suy vong", "VSV nguyên dưỡng", "VSV khuyết dưỡng", "co nguyên sinh", "peptidoglycan", "chitin", "calcium dipicolinate"];
+    let selectedChip = null;
+
+    function initQuiz() {
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
+        <div class="q-block">
+          <div class="q-text">${item.question}</div>
+          <div class="opt-grid">
+            ${item.options.map((opt, idx) => `
+              <label class="opt-label" id="lbl-${item.id}-${idx}">
+                <input type="radio" name="${item.id}" value="${idx}">
+                <span><strong>${letters[idx]}.</strong> ${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="exp-box" id="exp-${item.id}"></div>
+        </div>
+      `).join("");
+
+      const bank = document.getElementById("word-bank");
+      [...dragWords].sort(() => Math.random() - 0.5).forEach((w, i) => {
+        const chip = document.createElement("div");
+        chip.className = "drag-chip";
+        chip.textContent = w;
+        chip.dataset.word = w;
+        chip.id = "chip-" + i;
+        chip.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip === chip) { chip.classList.remove("selected"); selectedChip = null; }
+          else {
+            document.querySelectorAll(".drag-chip").forEach(c => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            selectedChip = chip;
+          }
+        };
+        bank.appendChild(chip);
+      });
+
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        zone.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip) {
+            if (zone.dataset.chipId) {
+              const old = document.getElementById(zone.dataset.chipId);
+              if (old) old.style.display = "inline-block";
+            }
+            zone.textContent = selectedChip.dataset.word;
+            zone.dataset.value = selectedChip.dataset.word;
+            zone.dataset.chipId = selectedChip.id;
+            zone.classList.add("filled");
+            selectedChip.style.display = "none";
+            selectedChip.classList.remove("selected");
+            selectedChip = null;
+          } else if (zone.dataset.chipId) {
+            const old = document.getElementById(zone.dataset.chipId);
+            if (old) old.style.display = "inline-block";
+            zone.textContent = "Chọn từ";
+            delete zone.dataset.value;
+            delete zone.dataset.chipId;
+            zone.classList.remove("filled");
+          }
+        };
+      });
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isSubmitted) return;
+      const name = document.getElementById("student-name").value.trim();
+      const className = document.getElementById("student-class").value.trim();
+      if (!name || !className) {
+        alert("Em hãy nhập đầy đủ Họ và tên và Lớp trước khi nộp bài nhé!");
+        document.getElementById("student-name").focus();
+        return;
+      }
+
+      isSubmitted = true;
+      quizCompleted = true;
+      updateProgress();
+
+      let totalScore = 0, correctItems = 0;
+      const wrongList = [];
+      const letters = ["A", "B", "C", "D"];
+
+      mcqData.forEach((item, idx) => {
+        const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+        const userVal = sel ? parseInt(sel.value, 10) : -1;
+        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
+        const exp = document.getElementById("exp-" + item.id);
+
+        if (userVal === item.correct) {
+          totalScore += 0.75; correctItems++;
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box correct";
+          exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
+        } else {
+          wrongList.push(`Câu ${idx + 1}`);
+          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--rose-100)";
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box wrong";
+          exp.innerHTML = `<strong>❌ Chưa đúng (Đáp án ${letters[item.correct]}):</strong> ${item.explanation}`;
+        }
+        exp.style.display = "block";
+      });
+
+      let dragWrong = 0;
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        const u = zone.dataset.value || "";
+        const ans = zone.dataset.answer;
+        if (u === ans) {
+          totalScore += 0.5; correctItems++;
+          zone.style.background = "var(--green-100)";
+        } else {
+          dragWrong++;
+          zone.style.background = "var(--rose-100)";
+          wrongList.push(zone.dataset.label);
+        }
+      });
+
+      const expDrag = document.getElementById("exp-drag");
+      expDrag.className = `exp-box ${dragWrong === 0 ? "correct" : "wrong"}`;
+      expDrag.innerHTML = `<strong>${dragWrong === 0 ? "✅ Hoàn hảo Phần 2!" : "📘 Đáp án chuẩn Phần 2:"}</strong> (1) pha lũy thừa – pha suy vong; (2) VSV nguyên dưỡng – VSV khuyết dưỡng; (3) co nguyên sinh; (4) peptidoglycan – chitin; (5) calcium dipicolinate.`;
+      expDrag.style.display = "block";
+
+      const finalScore = Math.round(totalScore * 10) / 10;
+      document.getElementById("final-score").textContent = `${finalScore}/10`;
+      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
+      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã làm chủ kiến thức Bài 21!" : "👍 Em đã hoàn thành bài tự đánh giá — hãy xem giải thích chi tiết bên dưới nhé!";
+
+      const wrongEl = document.getElementById("wrong-questions");
+      if (wrongList.length) {
+        wrongEl.innerHTML = `<strong>❌ Các câu/ô cần ôn lại:</strong><br>${wrongList.join(", ")}`;
+      } else {
+        wrongEl.style.background = "var(--green-100)"; wrongEl.style.color = "#14532d";
+        wrongEl.innerHTML = "<strong>✅ Em đã trả lời đúng toàn bộ 16/16 ý!</strong>";
+      }
+      wrongEl.style.display = "block";
+
+      document.getElementById("submitQuizBtn").style.display = "none";
+      const resPanel = document.getElementById("result-panel");
+      resPanel.style.display = "block";
+      resPanel.scrollIntoView({ behavior: "smooth" });
+
+      lastReportData = {
+        timestamp: new Date().toLocaleString("vi-VN"),
+        name: name,
+        className: className,
+        lesson: LESSON_LABEL,
+        score: finalScore,
+        correctCount: `${correctItems}/16`,
+        wrongDetails: `[Bài 21] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+      };
+
+      fetch(WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(lastReportData)
+      }).then(() => {
+        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 21 tự động về Gmail giáo viên thành công! (Có thể tải thêm file CSV dự phòng bên dưới)";
+      }).catch(() => {
+        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động do kết nối mạng. Em hãy tải file CSV dự phòng gửi cho giáo viên nhé!";
+      });
+    });
+
+    function exportReportCSV() {
+      if (!lastReportData) return;
+      const BOM = "\uFEFF";
+      const csv = BOM + "Thời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
+        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KetQua_Bai21_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      updateExp1Labels();
+      resetExp1();
+      updateExp2();
+      renderMetabolism();
+      updateReproNote();
+      initQuiz();
+      updateProgress();
+      animateRepro();
+    });
+  </script>
+</body>
+</html>

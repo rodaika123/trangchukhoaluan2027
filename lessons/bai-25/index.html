@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 25: Một số bệnh do virus và các thành tựu nghiên cứu ứng dụng virus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint-50: #f0fdf9; --mint-100: #ccfbf1; --mint-200: #99f6e4;
+      --mint-500: #14b8a6; --mint-600: #0d9488; --mint-700: #0f766e;
+      --sky-50: #f0f9ff; --sky-100: #e0f2fe; --sky-200: #bae6fd;
+      --sky-500: #0ea5e9; --sky-600: #0284c7; --sky-700: #0369a1;
+      --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-500: #f59e0b; --amber-700: #b45309;
+      --rose-100: #ffe4e6; --rose-600: #e11d48;
+      --green-100: #dcfce7; --green-700: #15803d;
+      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0;
+      --slate-400: #94a3b8; --slate-600: #475569; --slate-800: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #f2f9ff;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(45, 212, 191, 0.14) 0px, transparent 50%);
+      color: var(--slate-800); line-height: 1.6; padding: 16px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0369a1, #0284c7 55%, #0d9488);
+      color: #fff; border-radius: 24px; padding: 24px 28px;
+      box-shadow: 0 12px 30px -10px rgba(3, 105, 161, 0.35);
+      margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .hero-badge { display: inline-flex; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .hero h1 { font-size: clamp(1.25rem, 2.4vw, 1.8rem); font-weight: 800; line-height: 1.25; }
+    .hero p { font-size: 0.92rem; opacity: 0.95; margin-top: 6px; max-width: 690px; }
+    .progress-pill { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 12px 16px; min-width: 210px; }
+    .progress-pill .lbl { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .progress-bar { height: 8px; background: rgba(255,255,255,0.28); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .progress-bar > div { height: 100%; background: #fef08a; border-radius: 999px; width: 0%; transition: width 0.35s; }
+
+    .main-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    @media (max-width: 760px) { .main-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .main-tab { background: #fff; border: 2px solid var(--slate-200); border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .main-tab:hover { border-color: var(--sky-500); transform: translateY(-2px); }
+    .main-tab.active { background: linear-gradient(135deg, #f0f9ff, #f0fdf9); border-color: var(--sky-600); box-shadow: 0 8px 20px -8px rgba(2,132,199,0.25); }
+    .main-tab .step-num { font-size: 11px; font-weight: 800; color: var(--sky-700); text-transform: uppercase; }
+    .main-tab .step-title { font-size: 14px; font-weight: 800; color: var(--slate-800); margin-top: 2px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); margin-bottom: 16px; }
+    .card-title { font-size: 1.08rem; font-weight: 800; color: var(--sky-700); margin-bottom: 12px; display: block; line-height: 1.4; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-sim { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-2, .grid-sim { grid-template-columns: 1fr; } }
+
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); cursor: pointer; font-size: 0.92rem; }
+    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--sky-600); }
+    .check-item.checked { background: var(--sky-50); border-color: var(--sky-500); }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sub-tab { padding: 9px 15px; border-radius: 12px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 13px; color: var(--slate-600); cursor: pointer; font-family: inherit; }
+    .sub-tab.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .control-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 13px; }
+    .ctrl-group label { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-800); margin-bottom: 5px; }
+    .ctrl-group label span.val { font-family: 'JetBrains Mono', monospace; color: var(--sky-700); background: var(--sky-100); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--sky-600); cursor: pointer; }
+    select, input[type="text"] { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px; background: #fff; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn { flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; color: var(--slate-600); }
+    .pill-btn.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--sky-600); color: #fff; }
+    .btn-primary:hover { background: var(--sky-700); }
+    .btn-mint { background: var(--mint-600); color: #fff; }
+    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+
+    canvas { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--slate-200); background: #fff; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat-card { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px; }
+    .stat-card .k { font-size: 11px; color: var(--slate-600); font-weight: 600; }
+    .stat-card .v { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--slate-800); margin-top: 2px; }
+
+    .mission-box { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+    .mission-box h4 { font-size: 13.5px; font-weight: 800; color: var(--amber-700); margin-bottom: 6px; }
+    .mission-box ol { margin-left: 18px; font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
+    .reveal-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #fff; border-left: 4px solid var(--sky-600); font-size: 13px; display: none; }
+
+    table.bio-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.bio-table th, table.bio-table td { border: 1px solid var(--slate-200); padding: 10px 12px; text-align: left; }
+    table.bio-table th { background: var(--sky-100); color: var(--sky-700); font-weight: 800; }
+
+    .student-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: var(--sky-50); border: 1.5px solid var(--sky-200); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+    .student-bar .f { flex: 1; min-width: 190px; }
+    .student-bar label { display: block; font-size: 12px; font-weight: 700; color: var(--sky-700); margin-bottom: 4px; }
+    .q-block { padding: 15px 0; border-bottom: 1px dashed var(--slate-200); }
+    .q-text { font-weight: 700; font-size: 0.96rem; margin-bottom: 10px; }
+    .opt-grid { display: grid; gap: 8px; }
+    .opt-label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
+    .opt-label:hover { border-color: var(--sky-500); background: var(--sky-50); }
+    .exp-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; }
+    .exp-box.correct { background: var(--green-100); border-left: 4px solid var(--green-700); color: #14532d; }
+    .exp-box.wrong { background: var(--rose-100); border-left: 4px solid var(--rose-600); color: #881337; }
+
+    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; background: var(--slate-100); border: 2px dashed var(--slate-400); border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 52px; }
+    .drag-chip { background: #fff; color: var(--sky-700); border: 2px solid var(--sky-600); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; user-select: none; }
+    .drag-chip.selected { background: var(--sky-600); color: #fff; }
+    .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 145px; min-height: 34px; padding: 4px 10px; margin: 2px 4px; border: 2px dashed var(--mint-600); border-radius: 8px; background: var(--mint-50); color: var(--mint-700); font-weight: 700; font-size: 13px; cursor: pointer; vertical-align: middle; }
+    .drop-zone.filled { background: #fff; border-style: solid; border-color: var(--sky-600); color: var(--sky-700); }
+
+    #result-panel { display: none; background: #fff; border: 2px solid var(--sky-600); border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 18px; }
+    .score-ring { width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 12px; background: var(--sky-50); border: 5px solid var(--sky-600); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .score-ring .num { font-size: 2rem; font-weight: 800; color: var(--sky-700); line-height: 1; }
+    .score-ring .sub { font-size: 12px; font-weight: 700; color: var(--slate-600); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div class="hero-badge">🛡️ SINH HỌC 10 • CHƯƠNG 7: VIRUS • SGK TRANG 145–154</div>
+        <h1>Bài 25: Một số bệnh do virus và thành tựu nghiên cứu ứng dụng virus</h1>
+        <p>Tự điều chỉnh biến số để khám phá nguyên nhân virus RNA dễ đột biến, tiến triển HIV/AIDS &amp; hiệu quả vaccine phòng dịch cúm, liệu pháp gene (vector virus) và thuốc trừ sâu sinh học từ virus.</p>
+      </div>
+      <div class="progress-pill">
+        <div class="lbl"><span>Tiến độ tự học</span><span id="progressText">0%</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+    </header>
+
+    <nav class="main-tabs">
+      <button class="main-tab active" onclick="switchMainTab('goals', this)">
+        <div class="step-num">Bước 1 • Định hướng</div>
+        <div class="step-title">🎯 Mục tiêu tự học</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('lab', this)">
+        <div class="step-num">Bước 2 • Khám phá</div>
+        <div class="step-title">🧪 Mô phỏng biến số (3 TN)</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('summary', this)">
+        <div class="step-num">Bước 3 • Hệ thống hoá</div>
+        <div class="step-title">📘 Kiến thức cốt lõi</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('quiz', this)">
+        <div class="step-num">Bước 4 • Tự đánh giá</div>
+        <div class="step-title">✅ Trắc nghiệm &amp; Gửi điểm</div>
+      </button>
+    </nav>
+
+    <!-- TAB 1: GOALS -->
+    <section id="tab-goals" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎯 Yêu cầu cần đạt &amp; Tự theo dõi mục tiêu (SGK tr.145)</div>
+          <div class="checklist" id="goalChecklist">
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Giải thích được cơ chế gây bệnh chung do virus (phá huỷ tế bào/mô, độc tố, đột biến gây ung thư; sốt &amp; đau nhức là đáp ứng miễn dịch).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Giải thích được vì sao bệnh do virus thường lây lan nhanh, rộng và có nhiều biến thể (70% là virus RNA ít sửa sai + tái tổ hợp vật chất di truyền).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày được cấu tạo, chu trình nhân lên, phương thức lây truyền và cách phòng chống HIV/AIDS, bệnh cúm A và bệnh virus ở thực vật.</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Kể tên và nêu nguyên lí các thành tựu ứng dụng virus: chế tạo vaccine, thuốc trừ sâu sinh học (<em>Nucleo pohedrosis</em>), vector chuyển gene / liệu pháp gene.</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💬 Câu hỏi vận dụng mở đầu (SGK tr.154)</div>
+          <div style="background:var(--sky-50); border:1.5px solid var(--sky-200); border-radius:14px; padding:14px; font-size:13.5px;">
+            <p><strong>Tình huống thực tế:</strong> Bạn B bị cảm cúm do virus cúm A gây ra. Có thể sử dụng <strong>thuốc kháng sinh</strong> để chữa trị bệnh cúm hay không?</p>
+            <div class="pill-row" style="margin-top:10px;">
+              <button class="pill-btn" type="button" onclick="checkWarmup(false)">Có — kháng sinh diệt cả virus</button>
+              <button class="pill-btn" type="button" onclick="checkWarmup(true)">Không — kháng sinh chỉ tác động lên vi khuẩn</button>
+            </div>
+            <div id="warmupFb" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
+          </div>
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="switchMainTab('lab', document.querySelectorAll('.main-tab')[1])">Khám phá 3 Thí nghiệm biến số →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE LAB -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('mut', this)">🧬 TN 1: Đột biến RNA &amp; Tái tổ hợp Cúm A (H 25.1)</button>
+        <button class="sub-tab" onclick="switchSubTab('hiv', this)">🩺 TN 2: Tiến triển HIV/AIDS &amp; Vaccine Phòng Cúm</button>
+        <button class="sub-tab" onclick="switchSubTab('app', this)">💉 TN 3: Liệu pháp Gene (H 25.6) &amp; Thuốc trừ sâu Virus</button>
+      </div>
+
+      <!-- EXP 1: RNA MUTATION & REASSORTMENT -->
+      <div id="sub-mut" class="sub-panel active">
+        <div class="card">
+          <div class="card-title">🧬 Thí nghiệm 1: Vì sao Virus dễ tạo biến thể mới? (Hình 25.1 &amp; 25.4, SGK tr.146, 149)</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Loại vật chất di truyền của virus</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="genRna" onclick="setGenome('rna')">Virus RNA (~70% loài)</button>
+                  <button class="pill-btn" id="genDna" onclick="setGenome('dna')">Virus DNA (Sửa sai tốt)</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Số chu kì nhân lên liên tiếp <span class="val" id="genCycleVal">10 chu kì</span></label>
+                <input type="range" id="genCycleRange" min="1" max="20" value="10" oninput="updateMut()">
+              </div>
+              <div class="ctrl-group">
+                <label>Đồng nhiễm tế bào lợn (Virus người + Virus vịt)</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="reasOff" onclick="setReassort(false)">Nhiễm đơn lẻ</button>
+                  <button class="pill-btn" id="reasOn" onclick="setReassort(true)">Đồng nhiễm tái tổ hợp</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Tổ hợp gai Virus Cúm A: H<span id="hVal">1</span>N<span id="nVal">1</span></label>
+                <div style="display:flex; gap:8px;">
+                  <input type="range" id="hRange" min="1" max="16" value="1" oninput="updateMut()">
+                  <input type="range" id="nRange" min="1" max="9" value="1" oninput="updateMut()">
+                </div>
+                <span style="font-size:11.5px; color:var(--slate-600);">Gai H (1–16): nhận biết thụ thể | Gai N (1–9): enzyme phá TB chủ giải phóng virus.</span>
+              </div>
+            </div>
+
+            <div>
+              <canvas id="mutCanvas" width="680" height="295" style="height:295px;"></canvas>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k">Số đột biến tích lũy</div><div class="v" id="mutCount">28 đột biến</div></div>
+                <div class="stat-card"><div class="k">Phân nhóm Cúm A</div><div class="v" id="fluSub">H1N1 (144 tổ hợp)</div></div>
+                <div class="stat-card"><div class="k">Khả năng né vaccine cũ</div><div class="v" id="escapeRisk" style="font-size:13px; color:var(--rose-600);">Rất cao</div></div>
+              </div>
+              <div id="mutExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13.5px;"></div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Trả lời câu hỏi SGK tr.146 &amp; 153:</h4>
+                <ol>
+                  <li>So sánh số đột biến giữa <strong>Virus RNA</strong> và <strong>Virus DNA</strong> sau 15 chu kì: Vì sao cần tiêm chủng <strong>vaccine cúm mùa mỗi năm</strong> trong khi vaccine quai bị chỉ cần tiêm một lần?</li>
+                  <li>Bật chế độ <strong>Đồng nhiễm tái tổ hợp ở tế bào lợn</strong>: Giải thích cơ chế hình thành chủng virus cúm mới có khả năng truyền từ động vật sang người (Hình 25.1b).</li>
+                </ol>
+                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev25a')">👀 Đối chiếu kết luận chuẩn SGK</button>
+                <div class="reveal-box" id="rev25a">
+                  <strong>Kết luận chuẩn (SGK tr.146, 149):</strong> Khoảng <strong>70% virus có vật chất di truyền là RNA</strong>; enzyme nhân bản RNA sao chép thiếu chính xác và ít/không có khả năng sửa sai nên phát sinh rất nhiều đột biến biến đổi gai kháng nguyên H, N (16 loại H × 9 loại N). Ngoài ra khi 2 virus khác nhau cùng nhiễm 1 tế bào (như tế bào lợn), vật chất di truyền của chúng <strong>tái tổ hợp</strong> tạo chủng mới, vì vậy cần cập nhật tiêm vaccine cúm hằng năm.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 2: HIV PROGRESSION & FLU EPIDEMIC CONTROL -->
+      <div id="sub-hiv" class="sub-panel">
+        <div class="card">
+          <div class="card-title">🩺 Thí nghiệm 2: Tiến triển HIV/AIDS (SGK tr.147–148) &amp; Phòng dịch Cúm cộng đồng</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Chọn mô hình theo dõi</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="mHiv" onclick="setMedMode('hiv')">HIV/AIDS (Tế bào T4)</button>
+                  <button class="pill-btn" id="mFlu" onclick="setMedMode('flu')">Phòng dịch Cúm A</button>
+                </div>
+              </div>
+
+              <div id="hivCtrls" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="ctrl-group">
+                  <label>Thời gian sau khi nhiễm HIV <span class="val" id="hivYearVal">5.0 năm</span></label>
+                  <input type="range" id="hivYearRange" min="0" max="12" step="0.5" value="5" oninput="updateMed()">
+                </div>
+                <div class="ctrl-group">
+                  <label>Điều trị thuốc kháng virus (ức chế enzyme HIV)</label>
+                  <div class="pill-row">
+                    <button class="pill-btn active" id="artNo" onclick="setArt(false)">Chưa điều trị</button>
+                    <button class="pill-btn" id="artYes" onclick="setArt(true)">Điều trị sớm &amp; tuân thủ</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="fluCtrls" style="display:none; flex-direction:column; gap:12px;">
+                <div class="ctrl-group">
+                  <label>Tỉ lệ cộng đồng tiêm Vaccine cúm <span class="val" id="vacVal">50%</span></label>
+                  <input type="range" id="vacRange" min="0" max="95" step="5" value="50" oninput="updateMed()">
+                </div>
+                <div class="ctrl-group">
+                  <label>Đeo khẩu trang, rửa tay xà phòng &amp; giữ khoảng cách <span class="val" id="maskVal">60%</span></label>
+                  <input type="range" id="maskRange" min="0" max="100" step="10" value="60" oninput="updateMed()">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <canvas id="medCanvas" width="680" height="295" style="height:295px;"></canvas>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k" id="medS1K">Giai đoạn nhiễm HIV</div><div class="v" id="medS1V" style="font-size:13px;">Không triệu chứng</div></div>
+                <div class="stat-card"><div class="k" id="medS2K">Bạch cầu T4 (tế bào/mm³)</div><div class="v" id="medS2V">480 TB</div></div>
+                <div class="stat-card"><div class="k" id="medS3K">Nguy cơ bệnh cơ hội</div><div class="v" id="medS3V" style="font-size:13px;">Trung bình</div></div>
+              </div>
+              <div id="medExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;"></div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Phân tích lâm sàng chuẩn SGK:</h4>
+                <ol>
+                  <li>Kéo thanh thời gian HIV qua cả 3 giai đoạn: <code>0–0.25 năm</code> (Sơ nhiễm/Cửa sổ), <code>1–9 năm</code> (Không triệu chứng), <code>&gt;10 năm</code> (AIDS) khi <em>Chưa điều trị</em> vs <em>Điều trị sớm</em>. Nguyên nhân tử vong thực chất ở giai đoạn AIDS là gì?</li>
+                  <li>Chuyển sang <strong>Phòng dịch Cúm A</strong> và tăng đồng thời <strong>Tiêm vaccine</strong> + <strong>Đeo khẩu trang/rửa tay</strong>: Quan sát đỉnh dịch giảm xuống mức kiểm soát.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 3: GENE THERAPY & VIRAL BIOPESTICIDE -->
+      <div id="sub-app" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🧬 Mô phỏng Liệu pháp Gene bằng Vector Virus (Hình 25.6, SGK tr.152–153)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Bước 1: Cắt bỏ gene có hại của Vector Adenovirus?</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="cutYes" onclick="setCutHarmful(true)">Đã cắt bỏ gene hại</button>
+                  <button class="pill-btn" id="cutNo" onclick="setCutHarmful(false)">Chưa cắt bỏ</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Bước 2: Tiến trình chuyển gene lành vào TB gốc tuỷ xương <span class="val" id="gtStepVal">Bước 3 / 4</span></label>
+                <input type="range" id="gtStepRange" min="1" max="4" value="3" oninput="updateGeneTherapy()">
+              </div>
+            </div>
+            <canvas id="gtCanvas" width="460" height="215" style="height:215px;"></canvas>
+            <div id="gtExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🐛 So sánh Thuốc trừ sâu Virus (<em>Nucleo pohedrosis</em>) vs Hoá học (tr.152)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Chọn phương pháp phòng trừ sâu khoang trên rau muống nước</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="pestBio" onclick="setPest('bio')">Chế phẩm Virus Nucleo pohedrosis</button>
+                  <button class="pill-btn" id="pestChem" onclick="setPest('chem')">Thuốc trừ sâu hoá học</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Liều lượng phun trên ruộng rau <span class="val" id="pestDoseVal">Chuẩn (80%)</span></label>
+                <input type="range" id="pestDoseRange" min="10" max="100" value="80" oninput="updatePest()">
+              </div>
+            </div>
+            <canvas id="pestCanvas" width="460" height="215" style="height:215px;"></canvas>
+            <div id="pestExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUMMARY -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📘 Hệ thống hoá kiến thức cốt lõi Bài 25 (SGK tr.145–154)</div>
+        <div style="overflow-x:auto;">
+          <table class="bio-table">
+            <thead><tr><th>Nội dung</th><th>Kiến thức chuẩn SGK</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Cơ chế gây bệnh &amp; Biến thể</strong></td>
+                <td>(1) Phá huỷ TB &amp; mô (sinh tan); (2) Sản sinh độc tố / protein vỏ ngoài; (3) Tiềm tan gây đột biến dẫn đến ung thư (~10% ca ung thư: Viêm gan B → ung thư gan; HPV → ung thư cổ tử cung). 70% virus là RNA → dễ đột biến; 2 virus cùng nhiễm 1 TB có thể tái tổ hợp tạo chủng mới.</td>
+              </tr>
+              <tr>
+                <td><strong>HIV/AIDS (H 25.2–25.3)</strong></td>
+                <td>Virus RNA (2 mạch RNA + 2 enzyme phiên mã ngược + integrase + enzyme phân giải protein), phá huỷ <strong>bạch cầu T4 &amp; đại thực bào</strong>. Lây qua <strong>3 đường: máu, tình dục, mẹ sang con</strong>. 3 giai đoạn: cửa sổ (2 tuần–3 tháng), không triệu chứng (1–10 năm), AIDS (tử vong do <strong>bệnh cơ hội</strong>).</td>
+              </tr>
+              <tr>
+                <td><strong>Cúm A (H 25.4) &amp; Virus thực vật</strong></td>
+                <td><strong>Cúm A:</strong> 7–8 đoạn RNA, gai <strong>H (16 nhóm)</strong> nhận biết thụ thể, gai <strong>N (9 nhóm)</strong> giải phóng virus; chỉ theo <strong>chu kì sinh tan</strong>; lây qua giọt bắn.<br><strong>Virus thực vật:</strong> Chỉ có vỏ capsid, không có vỏ ngoài; truyền <strong>hàng ngang</strong> (côn trùng như rầy nâu truyền RSV, vết thương, cầu sinh chất) và <strong>hàng dọc</strong> (cây mẹ sang con). Phòng bằng diệt côn trùng, tiêu huỷ cây bệnh, chọn giống kháng.</td>
+              </tr>
+              <tr>
+                <td><strong>Thành tựu ứng dụng &amp; Viroid/Prion</strong></td>
+                <td><strong>Vaccine:</strong> Jevax (viêm não Nhật Bản), Havax (viêm gan A), Gene-HBvax (viêm gan B), HPV. <strong>Thuốc trừ sâu virus:</strong> <em>Nucleo pohedrosis</em> (đặc hiệu, bảo vệ côn trùng có lợi). <strong>Vector chuyển gene / Liệu pháp gene</strong> (H 25.6).<br><em>Mở rộng (tr.153):</em> <strong>Viroid</strong> (chỉ là RNA trần, gây bệnh cây trồng); <strong>Prion</strong> (chỉ là protein biến dạng, gây bệnh bò điên &amp; thoái hoá não).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="switchMainTab('quiz', document.querySelectorAll('.main-tab')[3])">Chuyển sang Tự đánh giá &amp; Gửi điểm →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ + EMAIL WEBHOOK -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-title">✅ Tự đánh giá Bài 25 (Chấm điểm tức thì &amp; gửi về Email giáo viên)</div>
+        <div class="student-bar">
+          <div class="f"><label for="student-name">Họ và tên học sinh *</label><input type="text" id="student-name" placeholder="VD: Nguyễn Văn An"></div>
+          <div class="f"><label for="student-class">Lớp *</label><input type="text" id="student-class" placeholder="VD: 10A1"></div>
+          <div style="font-size:12px; color:var(--slate-600); max-width:260px;">Kết quả làm bài sẽ tự động gửi về Gmail giáo viên ngay sau khi em bấm <strong>Nộp bài</strong>.</div>
+        </div>
+
+        <div id="result-panel">
+          <h3 style="color:var(--sky-700); margin-bottom:10px;">🎉 KẾT QUẢ TỰ ĐÁNH GIÁ BÀI 25</h3>
+          <div class="score-ring"><span class="num" id="final-score">0/10</span><span class="sub" id="correct-count">0/16 ý</span></div>
+          <p id="feedback-message" style="font-weight:700; margin-bottom:10px;"></p>
+          <div id="wrong-questions" style="display:none; text-align:left; max-width:620px; margin:0 auto 12px; padding:12px 14px; border-radius:10px; background:var(--rose-100); color:#881337; font-size:13.5px;"></div>
+          <p id="status-message" style="font-size:13.5px; font-weight:700; color:var(--green-700); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+            <button type="button" class="btn btn-mint" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
+            <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
+          </div>
+        </div>
+
+        <form id="quiz-form">
+          <h4 style="color:var(--sky-700); margin-bottom:8px;">PHẦN 1 (6 điểm): Trắc nghiệm nhiều lựa chọn (8 câu × 0,75 điểm)</h4>
+          <div id="mcq-container"></div>
+
+          <h4 style="color:var(--sky-700); margin:20px 0 8px;">PHẦN 2 (4 điểm): Ghép đúng thuật ngữ sinh học chuẩn SGK Bài 25 (8 ô × 0,5 điểm)</h4>
+          <div class="word-bank" id="word-bank"></div>
+          <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:14px; padding:16px; line-height:2.35; font-size:14px;">
+            1. HIV tấn công và phá huỷ các tế bào miễn dịch là <span class="drop-zone" data-label="Ô 1 (bạch cầu T4)" data-answer="bạch cầu T4">Chọn từ</span> và đại thực bào; nguyên nhân tử vong ở giai đoạn AIDS thực chất là do các <span class="drop-zone" data-label="Ô 2 (bệnh cơ hội)" data-answer="bệnh cơ hội">Chọn từ</span>.<br>
+            2. Trên vỏ ngoài virus cúm A, gai nhận biết thụ thể là <span class="drop-zone" data-label="Ô 3 (gai H)" data-answer="gai glycoprotein H">Chọn từ</span>, còn enzyme phá huỷ tế bào giải phóng virus là <span class="drop-zone" data-label="Ô 4 (gai N)" data-answer="gai glycoprotein N">Chọn từ</span>.<br>
+            3. Virus thực vật lan từ tế bào này sang tế bào khác qua <span class="drop-zone" data-label="Ô 5 (cầu sinh chất)" data-answer="cầu sinh chất">Chọn từ</span>.<br>
+            4. Chế phẩm sinh học diệt sâu khoang trên rau muống nước chứa virus <span class="drop-zone" data-label="Ô 6 (Nucleo pohedrosis)" data-answer="Nucleo pohedrosis">Chọn từ</span>.<br>
+            5. Tác nhân chỉ gồm 1 phân tử RNA trần gây bệnh ở cây trồng gọi là <span class="drop-zone" data-label="Ô 7 (Viroid)" data-answer="Viroid">Chọn từ</span>; tác nhân chỉ là protein biến dạng gây bệnh bò điên gọi là <span class="drop-zone" data-label="Ô 8 (Prion)" data-answer="Prion">Chọn từ</span>.
+          </div>
+          <div class="exp-box" id="exp-drag"></div>
+
+          <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:14px; font-size:15px;">✅ Nộp bài, Xem giải thích &amp; Gửi điểm về Email giáo viên</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const visitedExps = new Set(["mut"]);
+    let quizCompleted = false;
+
+    function switchMainTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      updateProgress();
+      if (id === "lab") { updateMut(); updateMed(); updateGeneTherapy(); updatePest(); }
+    }
+    function switchSubTab(id, btn) {
+      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("sub-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      visitedExps.add(id);
+      updateProgress();
+      if (id === "hiv") updateMed();
+      if (id === "app") { updateGeneTherapy(); updatePest(); }
+    }
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function updateProgress() {
+      const checks = document.querySelectorAll("#goalChecklist input[type='checkbox']");
+      let c = 0;
+      checks.forEach(x => { x.closest(".check-item").classList.toggle("checked", x.checked); if (x.checked) c++; });
+      const total = Math.round((c / checks.length) * 35 + (visitedExps.size / 3) * 35 + (quizCompleted ? 30 : 0));
+      document.getElementById("progressText").textContent = total + "%";
+      document.getElementById("progressFill").style.width = total + "%";
+    }
+    function checkWarmup(ok) {
+      const fb = document.getElementById("warmupFb");
+      if (ok) {
+        fb.style.color = "#15803d";
+        fb.textContent = "✅ Chính xác! Kháng sinh chỉ ức chế tổng hợp thành tế bào, protein hay nucleic acid của vi khuẩn; virus không có cấu tạo tế bào nên kháng sinh không diệt được virus cúm, lại dễ gây kháng thuốc (SGK tr.127, 154).";
+      } else {
+        fb.style.color = "#b45309";
+        fb.textContent = "⚠️ Chưa đúng! Kháng sinh chỉ có tác dụng diệt vi khuẩn, KHÔNG có tác dụng với virus gây bệnh cúm. Điều trị cúm chủ yếu là tăng sức đề kháng, nghỉ ngơi và phòng bệnh bằng vaccine.";
+      }
+    }
+
+    // ==================== EXP 1: MUTATION & REASSORTMENT ====================
+    let genomeType = "rna";
+    let reassortOn = false;
+    function setGenome(g) {
+      genomeType = g;
+      document.getElementById("genRna").classList.toggle("active", g === "rna");
+      document.getElementById("genDna").classList.toggle("active", g === "dna");
+      updateMut();
+    }
+    function setReassort(v) {
+      reassortOn = v;
+      document.getElementById("reasOff").classList.toggle("active", !v);
+      document.getElementById("reasOn").classList.toggle("active", v);
+      updateMut();
+    }
+    function updateMut() {
+      const cyc = Number(document.getElementById("genCycleRange").value);
+      const h = Number(document.getElementById("hRange").value);
+      const n = Number(document.getElementById("nRange").value);
+      document.getElementById("genCycleVal").textContent = cyc + " chu kì";
+      document.getElementById("hVal").textContent = h;
+      document.getElementById("nVal").textContent = n;
+
+      const baseRate = genomeType === "rna" ? 2.6 : 0.25;
+      const muts = Math.round(cyc * baseRate) + (reassortOn ? 18 : 0);
+      document.getElementById("mutCount").textContent = muts + " biến đổi";
+      document.getElementById("fluSub").textContent = `H${h}N${n}`;
+      const risk = muts >= 20 ? "Rất cao (Cần cập nhật vaccine)" : muts >= 8 ? "Trung bình" : "Thấp (Ổn định)";
+      document.getElementById("escapeRisk").textContent = risk;
+      document.getElementById("escapeRisk").style.color = muts >= 20 ? "#e11d48" : muts >= 8 ? "#b45309" : "#15803d";
+
+      document.getElementById("mutExplain").innerHTML = reassortOn
+        ? `<strong>Tái tổ hợp vật chất di truyền (Hình 25.1b, SGK tr.146):</strong> Khi lợn đồng nhiễm virus cúm từ người và virus cúm từ vịt, 7–8 đoạn RNA của hai virus tái tổ hợp tạo ra <strong>chủng virus cúm mới (H${h}N${n})</strong> có khả năng lây truyền sang người!`
+        : (genomeType === "rna"
+          ? `<strong>Virus RNA (chiếm ~70% các loài virus):</strong> Enzyme nhân bản RNA thường sao chép không chính xác và ít/không sửa sai → sau ${cyc} chu kì tích lũy ${muts} đột biến làm biến đổi kháng nguyên gai H${h}N${n}.`
+          : `<strong>Virus DNA:</strong> Có cơ chế sửa sai khi sao chép nên tỉ lệ đột biến thấp hơn nhiều (${muts} biến đổi sau ${cyc} chu kì), kháng nguyên ổn định hơn.`);
+
+      // Draw Canvas
+      const c = document.getElementById("mutCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+
+      if (reassortOn) {
+        // Draw H25.1b pig cell reassortment diagram
+        ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.arc(110, 85, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#0369a1"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif"; ctx.fillText("Virus từ người", 64, 145);
+
+        ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(110, 210, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#b45309"; ctx.fillText("Virus từ vịt", 76, 270);
+
+        // Pig cell center
+        ctx.fillStyle = "#dcfce7"; ctx.beginPath(); ctx.ellipse(355, 148, 108, 76, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#15803d"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#14532d"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Tế bào của lợn", 308, 138);
+        ctx.font = "11.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Tái tổ hợp đoạn RNA", 296, 158);
+        ctx.fillText("của hai loại virus", 306, 176);
+
+        // Arrows
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(158, 95); ctx.lineTo(242, 130); ctx.moveTo(158, 200); ctx.lineTo(242, 165); ctx.moveTo(468, 148); ctx.lineTo(525, 148); ctx.stroke();
+
+        // New hybrid virus
+        ctx.fillStyle = "#ffe4e6"; ctx.beginPath(); ctx.arc(590, 148, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 4; ctx.stroke();
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          ctx.fillStyle = i % 2 === 0 ? "#0284c7" : "#d97706";
+          ctx.beginPath(); ctx.arc(590 + Math.cos(a) * 60, 148 + Math.sin(a) * 60, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#881337"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`Chủng mới H${h}N${n}`, 536, 228);
+      } else {
+        // Draw mutation accumulation chart comparing RNA vs DNA
+        const gx = 55, gy = 30, gw = 580, gh = 220;
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Tốc độ tích lũy đột biến theo số chu kì nhân lên (RNA vs DNA)", gx + 70, 22);
+
+        // RNA curve
+        ctx.strokeStyle = "#e11d48"; ctx.lineWidth = genomeType === "rna" ? 4 : 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= cyc; i++) {
+          const px = gx + (i / 20) * (gw - 20);
+          const py = gy + gh - Math.min(1, (i * 2.6) / 60) * (gh - 18);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // DNA curve
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = genomeType === "dna" ? 4 : 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= cyc; i++) {
+          const px = gx + (i / 20) * (gw - 20);
+          const py = gy + gh - Math.min(1, (i * 0.25) / 60) * (gh - 18);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#e11d48"; ctx.fillText("— Virus RNA (Ít/không sửa sai → nhiều biến thể)", gx + 20, gy + gh + 24);
+        ctx.fillStyle = "#0284c7"; ctx.fillText("— Virus DNA (Ổn định hơn)", gx + 370, gy + gh + 24);
+      }
+    }
+
+    // ==================== EXP 2: HIV/AIDS & FLU EPIDEMIC ====================
+    let medMode = "hiv";
+    let artOn = false;
+    function setMedMode(m) {
+      medMode = m;
+      document.getElementById("mHiv").classList.toggle("active", m === "hiv");
+      document.getElementById("mFlu").classList.toggle("active", m === "flu");
+      document.getElementById("hivCtrls").style.display = m === "hiv" ? "flex" : "none";
+      document.getElementById("fluCtrls").style.display = m === "flu" ? "flex" : "none";
+      updateMed();
+    }
+    function setArt(v) {
+      artOn = v;
+      document.getElementById("artNo").classList.toggle("active", !v);
+      document.getElementById("artYes").classList.toggle("active", v);
+      updateMed();
+    }
+    function updateMed() {
+      const c = document.getElementById("medCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+
+      if (medMode === "hiv") {
+        const yr = Number(document.getElementById("hivYearRange").value);
+        document.getElementById("hivYearVal").textContent = yr.toFixed(1) + " năm";
+
+        function calcT4(y) {
+          if (artOn) return Math.max(580, 1000 - y * 28);
+          if (y <= 0.5) return 1000 - y * 420;
+          if (y <= 1.5) return 790 + (y - 0.5) * 60;
+          return Math.max(40, 850 - (y - 1.5) * 76);
+        }
+        const t4 = Math.round(calcT4(yr));
+        let st = "", opp = "", exp = "";
+        if (yr <= 0.5) {
+          st = "1. Sơ nhiễm (Cửa sổ)"; opp = "Thấp";
+          exp = "<strong>Giai đoạn sơ nhiễm / cửa sổ (2 tuần – 3 tháng, SGK tr.148):</strong> Người bệnh thường không có triệu chứng hoặc rất nhẹ; HIV nhân lên mạnh trong tế bào bạch cầu T4.";
+        } else if (t4 >= 200) {
+          st = artOn ? "Kiểm soát tốt (Đang dùng thuốc)" : "2. Không triệu chứng"; opp = artOn ? "Rất thấp" : "Tăng dần";
+          exp = artOn
+            ? "<strong>Điều trị sớm bằng thuốc ức chế enzyme HIV (SGK tr.148):</strong> Ngăn chặn sự nhân lên của virus giúp duy trì số lượng bạch cầu T4 ổn định. Tuy nhiên do HIV tích hợp trong hệ gene tế bào người nên thuốc chưa loại bỏ hoàn toàn HIV."
+            : "<strong>Giai đoạn không triệu chứng (1 – 10 năm, SGK tr.148):</strong> Số lượng tế bào bạch cầu (lympho) T4 giảm dần theo từng năm nhưng người bệnh chưa biểu hiện triệu chứng rõ.";
+        } else {
+          st = "3. Giai đoạn cuối (AIDS)"; opp = "Rất cao (Nguy hiểm)";
+          exp = "⚠️ <strong>Giai đoạn biểu hiện AIDS (T4 &lt; 200 TB/mm³):</strong> Hệ miễn dịch suy sụp, bệnh nhân bị tấn công bởi các <strong>bệnh cơ hội</strong> (lao, tiêu chảy, ung thư, viêm da, sốt kéo dài...). Nguyên nhân tử vong thực chất là do các bệnh cơ hội gây ra (SGK tr.148).";
+        }
+        document.getElementById("medS1K").textContent = "Giai đoạn nhiễm HIV";
+        document.getElementById("medS1V").textContent = st;
+        document.getElementById("medS2K").textContent = "Bạch cầu lympho T4";
+        document.getElementById("medS2V").textContent = t4 + " TB/mm³";
+        document.getElementById("medS3K").textContent = "Nguy cơ bệnh cơ hội";
+        document.getElementById("medS3V").textContent = opp;
+        document.getElementById("medExplain").innerHTML = exp;
+
+        // Draw T4 curve
+        const gx = 55, gy = 30, gw = 580, gh = 220;
+        // AIDS danger zone (T4 < 200)
+        const dangerY = gy + gh - (200 / 1100) * (gh - 15);
+        ctx.fillStyle = "rgba(225, 29, 72, 0.12)";
+        ctx.fillRect(gx, dangerY, gw - 15, gy + gh - dangerY);
+        ctx.fillStyle = "#e11d48"; ctx.font = "11px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Ngưỡng AIDS (T4 < 200 — Bùng phát bệnh cơ hội)", gx + 14, dangerY + 18);
+
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+
+        ctx.strokeStyle = artOn ? "#0d9488" : "#0284c7"; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let y = 0; y <= yr; y += 0.25) {
+          const px = gx + (y / 12) * (gw - 20);
+          const py = gy + gh - (calcT4(y) / 1100) * (gh - 15);
+          if (y === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Diễn biến số lượng tế bào bạch cầu lympho T4 theo năm (0–12 năm)", gx + 65, 20);
+      } else {
+        const vac = Number(document.getElementById("vacRange").value);
+        const mask = Number(document.getElementById("maskRange").value);
+        document.getElementById("vacVal").textContent = vac + "%";
+        document.getElementById("maskVal").textContent = mask + "%";
+
+        const rEff = Math.max(0.25, 3.2 * (1 - vac / 110) * (1 - mask / 135));
+        const peakCases = Math.min(95, Math.round(rEff * 26));
+        document.getElementById("medS1K").textContent = "Hệ số lây lan hiệu quả";
+        document.getElementById("medS1V").textContent = "R = " + rEff.toFixed(2);
+        document.getElementById("medS2K").textContent = "Tỉ lệ nhiễm đỉnh dịch";
+        document.getElementById("medS2V").textContent = peakCases + "% dân số";
+        document.getElementById("medS3K").textContent = "Trạng thái dịch cúm";
+        document.getElementById("medS3V").textContent = rEff < 1 ? "Đã kiểm soát ✅" : "Đang bùng phát ⚠️";
+        document.getElementById("medExplain").innerHTML = rEff < 1
+          ? "✅ <strong>Kiểm soát dịch hiệu quả!</strong> Kết hợp tiêm phòng vaccine cúm định kì, đeo khẩu trang, rửa tay xà phòng và vệ sinh môi trường cắt đứt chuỗi lây truyền qua giọt bắn (SGK tr.150)."
+          : "⚠️ <strong>Virus cúm A đang lây lan nhanh (R ≥ 1):</strong> Hãy tăng tỉ lệ tiêm vaccine định kì và đeo khẩu trang, rửa tay xà phòng để đưa R &lt; 1.";
+
+        // Epidemic curve
+        const gx = 55, gy = 30, gw = 580, gh = 220;
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+        ctx.fillStyle = rEff < 1 ? "rgba(13, 148, 136, 0.22)" : "rgba(225, 29, 72, 0.2)";
+        ctx.strokeStyle = rEff < 1 ? "#0d9488" : "#e11d48"; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let d = 0; d <= 60; d++) {
+          const px = gx + (d / 60) * (gw - 20);
+          const bell = Math.exp(-Math.pow((d - 24) / 11, 2)) * peakCases;
+          const py = gy + gh - (bell / 100) * (gh - 20);
+          if (d === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText("Đường cong ca nhiễm cúm A trong cộng đồng theo thời gian (60 ngày)", gx + 60, 20);
+      }
+    }
+
+    // ==================== EXP 3: GENE THERAPY & BIOPESTICIDE ====================
+    let cutHarmful = true;
+    function setCutHarmful(v) {
+      cutHarmful = v;
+      document.getElementById("cutYes").classList.toggle("active", v);
+      document.getElementById("cutNo").classList.toggle("active", !v);
+      updateGeneTherapy();
+    }
+    function updateGeneTherapy() {
+      const st = Number(document.getElementById("gtStepRange").value);
+      document.getElementById("gtStepVal").textContent = `Bước ${st} / 4`;
+      const c = document.getElementById("gtCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+
+      // Vector Adenovirus
+      ctx.fillStyle = cutHarmful ? "#ccfbf1" : "#ffe4e6";
+      ctx.strokeStyle = cutHarmful ? "#0d9488" : "#e11d48"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(95, 105, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cutHarmful ? "#0f766e" : "#be123c"; ctx.font = "bold 11px Be Vietnam Pro, sans-serif";
+      ctx.fillText(cutHarmful ? "Vector +" : "Còn gene", 68, 102);
+      ctx.fillText(cutHarmful ? "Gene lành" : "gây bệnh!", 66, 118);
+
+      // Arrow to stem cell
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(145, 105); ctx.lineTo(220, 105); ctx.stroke();
+
+      // Target stem cell
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(325, 105, 76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Nucleus
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#6366f1"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(325, 105, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = st >= 3 && cutHarmful ? "#16a34a" : "#e11d48"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(300, 105); ctx.lineTo(350, 105); ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.font = "bold 11.5px Be Vietnam Pro, sans-serif";
+      ctx.fillText(st >= 3 && cutHarmful ? "Gene lành đã thay thế!" : "Gene bệnh trong nhân", 258, 198);
+
+      const msgs = [
+        "Bước 1: Cắt bỏ các gene có hại ở vector virus (Adenovirus/RNA) và gắn <strong>gene lành</strong> vào vector.",
+        "Bước 2: Phân lập tế bào gốc tuỷ xương người bệnh nuôi trong ống nghiệm và cho nhiễm vector mang gene lành.",
+        "Bước 3: Vector virus chuyển gene lành vào nhân tế bào để thay thế cho gene bệnh (Hình 25.6).",
+        "Bước 4: Sàng lọc, nhân bản các tế bào đã mang gene lành rồi tiêm trở lại người bệnh để điều trị bệnh di truyền tế bào máu!"
+      ];
+      document.getElementById("gtExplain").innerHTML = !cutHarmful
+        ? "⚠️ <strong>Cảnh báo an toàn!</strong> Bắt buộc phải cắt bỏ các gene có hại của virus trước khi dùng làm vector chuyển gene (SGK tr.152)."
+        : `✅ <strong>${msgs[st - 1]}</strong>`;
+    }
+
+    let pestMode = "bio";
+    function setPest(m) {
+      pestMode = m;
+      document.getElementById("pestBio").classList.toggle("active", m === "bio");
+      document.getElementById("pestChem").classList.toggle("active", m === "chem");
+      updatePest();
+    }
+    function updatePest() {
+      const dose = Number(document.getElementById("pestDoseRange").value);
+      document.getElementById("pestDoseVal").textContent = dose + "%";
+      const pestSurvive = Math.max(5, 100 - dose * 0.92);
+      const beeSurvive = pestMode === "bio" ? 98 : Math.max(8, 100 - dose * 0.88);
+      const safety = pestMode === "bio" ? 96 : Math.max(15, 100 - dose * 0.82);
+
+      const c = document.getElementById("pestCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+      const bars = [
+        { lbl: "Sâu khoang gây hại còn sống (%)", val: Math.round(pestSurvive), col: "#e11d48" },
+        { lbl: "Côn trùng có lợi / Thiên địch sống sót (%)", val: Math.round(beeSurvive), col: "#16a34a" },
+        { lbl: "Độ an toàn nông sản & môi trường (%)", val: Math.round(safety), col: "#0284c7" }
+      ];
+      bars.forEach((b, i) => {
+        const y = 38 + i * 60;
+        ctx.fillStyle = "#334155"; ctx.font = "600 12px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`${b.lbl}: ${b.val}%`, 20, y);
+        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.roundRect(20, y + 8, 420, 18, 8); ctx.fill();
+        ctx.fillStyle = b.col; ctx.beginPath(); ctx.roundRect(20, y + 8, Math.max(8, b.val * 4.2), 18, 8); ctx.fill();
+      });
+      document.getElementById("pestExplain").innerHTML = pestMode === "bio"
+        ? "✅ <strong>Thuốc trừ sâu từ virus <em>Nucleo pohedrosis</em> (SGK tr.152):</strong> Tác dụng đặc hiệu tiêu diệt sâu khoang trên rau muống nước nhưng <strong>không tiêu diệt côn trùng có lợi</strong>, an toàn cho môi trường!"
+        : "⚠️ <strong>Thuốc trừ sâu hoá học:</strong> Diệt sâu nhưng đồng thời tiêu diệt hàng loạt côn trùng có lợi (ong, thiên địch) và gây tồn dư hoá chất độc hại.";
+    }
+
+    // ==================== QUIZ + EMAIL WEBHOOK ====================
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
+    const LESSON_LABEL = "Bài 25: Một số bệnh do virus và thành tựu ứng dụng virus";
+    let isSubmitted = false, lastReportData = null;
+
+    const mcqData = [
+      { id: "q1", question: "Câu 1: Vì sao các virus có vật chất di truyền là RNA (chiếm ~70% các loài virus) dễ phát sinh nhiều chủng đột biến mới?", options: ["Vì enzyme nhân bản RNA sao chép thiếu chính xác và ít hoặc không có khả năng sửa sai.", "Vì virus RNA không có vỏ capsid.", "Vì virus RNA chỉ kí sinh ở thực vật.", "Vì virus RNA không bao giờ nhân lên."], correct: 0, explanation: "Các enzyme nhân bản RNA thường sao chép không chính xác và ít/không có khả năng sửa chữa sai sót nên tạo nhiều đột biến (SGK tr.146)." },
+      { id: "q2", question: "Câu 2: Biểu hiện sốt cao, đau nhức cơ thể khi mắc bệnh do virus chủ yếu là do:", options: ["Đáp ứng của hệ thống miễn dịch cơ thể chống lại virus (tăng thân nhiệt hạn chế virus nhân lên).", "Virus trực tiếp làm tăng nhiệt độ môi trường bên ngoài.", "Cơ thể dư thừa vitamin.", "Do uống quá nhiều nước."], correct: 0, explanation: "Sốt cao, đau nhức là đáp ứng của hệ miễn dịch chống lại virus nhằm ngăn chặn sự nhân lên và phát tán virus (SGK tr.146)." },
+      { id: "q3", question: "Câu 3: HIV lây truyền từ người sang người qua 3 con đường nào sau đây (SGK tr.148)?", options: ["Đường hô hấp, đường tiêu hoá, muỗi đốt.", "Đường máu, đường tình dục, mẹ truyền sang con (nhau thai và sữa mẹ).", "Bắt tay, dùng chung bát đũa, ôm hôn xã giao.", "Tiếp xúc không khí nơi công cộng."], correct: 1, explanation: "HIV lây qua 3 con đường: đường máu, đường tình dục và mẹ truyền sang con (SGK tr.148)." },
+      { id: "q4", question: "Câu 4: Điểm khác biệt quan trọng giữa chu trình nhân lên của virus cúm và HIV trong tế bào người là:", options: ["Virus cúm chỉ nhân lên theo chu kì sinh tan, KHÔNG tích hợp vào hệ gene tế bào người như HIV.", "Virus cúm tích hợp vào DNA người còn HIV thì không.", "HIV không có vỏ ngoài còn virus cúm có vỏ ngoài.", "Cả hai đều là virus thực vật."], correct: 0, explanation: "Virus cúm nhân lên theo chu kì sinh tan và không tích hợp vào hệ gene người như HIV (SGK tr.149–150)." },
+      { id: "q5", question: "Câu 5: Virus gây bệnh ở thực vật có đặc điểm cấu tạo và lây truyền nào sau đây?", options: ["Có lớp vỏ ngoài phospholipid và xâm nhập bằng thực bào.", "Chỉ có vỏ capsid không có vỏ ngoài; lây theo hàng ngang (vết thương, côn trùng) và hàng dọc (mẹ sang con).", "Chỉ lây qua đường hô hấp.", "Đã có thuốc đặc trị hiệu quả 100%."], correct: 1, explanation: "Virus thực vật không có vỏ ngoài glycoprotein, lây truyền theo hàng ngang (côn trùng chích hút, vết thương, cầu sinh chất) và hàng dọc (SGK tr.151)." },
+      { id: "q6", question: "Câu 6: Loại vaccine nào sau đây đã được Việt Nam sản xuất để phòng bệnh viêm não Nhật Bản (SGK tr.152)?", options: ["Jevax.", "Havax.", "Gene-HBvax.", "Penicillin."], correct: 0, explanation: "Việt Nam đã sản xuất Jevax (viêm não Nhật Bản), Havax (viêm gan A), Gene-HBvax (viêm gan B) (SGK tr.152)." },
+      { id: "q7", question: "Câu 7: Ưu việt nổi bật của thuốc trừ sâu sinh học từ virus (như Nucleo pohedrosis) so với thuốc trừ sâu hoá học là:", options: ["Tiêu diệt tất cả mọi loài sinh vật trên đồng ruộng.", "Tác dụng đặc hiệu lên côn trùng gây hại mà không tiêu diệt các loài côn trùng có lợi.", "Gây ô nhiễm nguồn nước lâu dài.", "Chỉ dùng được cho động vật có vú."], correct: 1, explanation: "Thuốc trừ sâu virus tác dụng đặc hiệu lên côn trùng gây hại, bảo vệ côn trùng có lợi và an toàn môi trường (SGK tr.152)." },
+      { id: "q8", question: "Câu 8: Vì sao một số virus nhân lên theo kiểu tiềm tan (như virus viêm gan B, HPV) có thể dẫn đến ung thư?", options: ["Vì chúng gây đột biến gene ở tế bào chủ dẫn đến mất kiểm soát phân chia (ung thư).", "Vì chúng làm hạ thân nhiệt quá thấp.", "Vì chúng làm tế bào quang hợp quá mạnh.", "Vì chúng chỉ sống ngoài không khí."], correct: 0, explanation: "Một số virus tiềm tan gây đột biến gene ở tế bào chủ dẫn đến ung thư (~10% ca ung thư ở người: viêm gan B → ung thư gan, HPV → ung thư cổ tử cung) (SGK tr.145–146)." }
+    ];
+
+    const dragWords = ["bạch cầu T4", "bệnh cơ hội", "gai glycoprotein H", "gai glycoprotein N", "cầu sinh chất", "Nucleo pohedrosis", "Viroid", "Prion"];
+    let selectedChip = null;
+
+    function initQuiz() {
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
+        <div class="q-block">
+          <div class="q-text">${item.question}</div>
+          <div class="opt-grid">
+            ${item.options.map((opt, idx) => `
+              <label class="opt-label" id="lbl-${item.id}-${idx}">
+                <input type="radio" name="${item.id}" value="${idx}">
+                <span><strong>${letters[idx]}.</strong> ${opt}</span>
+              </label>`).join("")}
+          </div>
+          <div class="exp-box" id="exp-${item.id}"></div>
+        </div>`).join("");
+
+      const bank = document.getElementById("word-bank");
+      [...dragWords].sort(() => Math.random() - 0.5).forEach((w, i) => {
+        const chip = document.createElement("div");
+        chip.className = "drag-chip"; chip.textContent = w; chip.dataset.word = w; chip.id = "chip-" + i;
+        chip.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip === chip) { chip.classList.remove("selected"); selectedChip = null; }
+          else { document.querySelectorAll(".drag-chip").forEach(c => c.classList.remove("selected")); chip.classList.add("selected"); selectedChip = chip; }
+        };
+        bank.appendChild(chip);
+      });
+
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        zone.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip) {
+            if (zone.dataset.chipId) { const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block"; }
+            zone.textContent = selectedChip.dataset.word; zone.dataset.value = selectedChip.dataset.word; zone.dataset.chipId = selectedChip.id; zone.classList.add("filled");
+            selectedChip.style.display = "none"; selectedChip.classList.remove("selected"); selectedChip = null;
+          } else if (zone.dataset.chipId) {
+            const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block";
+            zone.textContent = "Chọn từ"; delete zone.dataset.value; delete zone.dataset.chipId; zone.classList.remove("filled");
+          }
+        };
+      });
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isSubmitted) return;
+      const name = document.getElementById("student-name").value.trim();
+      const className = document.getElementById("student-class").value.trim();
+      if (!name || !className) { alert("Em hãy nhập đầy đủ Họ và tên và Lớp trước khi nộp bài nhé!"); document.getElementById("student-name").focus(); return; }
+
+      isSubmitted = true; quizCompleted = true; updateProgress();
+      let totalScore = 0, correctItems = 0; const wrongList = []; const letters = ["A", "B", "C", "D"];
+
+      mcqData.forEach((item, idx) => {
+        const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+        const userVal = sel ? parseInt(sel.value, 10) : -1;
+        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
+        const exp = document.getElementById("exp-" + item.id);
+        if (userVal === item.correct) {
+          totalScore += 0.75; correctItems++;
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box correct"; exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
+        } else {
+          wrongList.push(`Câu ${idx + 1}`);
+          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--rose-100)";
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box wrong"; exp.innerHTML = `<strong>❌ Chưa đúng (Đáp án ${letters[item.correct]}):</strong> ${item.explanation}`;
+        }
+        exp.style.display = "block";
+      });
+
+      let dragWrong = 0;
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        if ((zone.dataset.value || "") === zone.dataset.answer) { totalScore += 0.5; correctItems++; zone.style.background = "var(--green-100)"; }
+        else { dragWrong++; zone.style.background = "var(--rose-100)"; wrongList.push(zone.dataset.label); }
+      });
+      const expDrag = document.getElementById("exp-drag");
+      expDrag.className = `exp-box ${dragWrong === 0 ? "correct" : "wrong"}`;
+      expDrag.innerHTML = `<strong>${dragWrong === 0 ? "✅ Hoàn hảo Phần 2!" : "📘 Đáp án chuẩn Phần 2:"}</strong> (1) bạch cầu T4 – bệnh cơ hội; (2) gai glycoprotein H – gai glycoprotein N; (3) cầu sinh chất; (4) Nucleo pohedrosis; (5) Viroid – Prion.`;
+      expDrag.style.display = "block";
+
+      const finalScore = Math.round(totalScore * 10) / 10;
+      document.getElementById("final-score").textContent = `${finalScore}/10`;
+      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
+      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã nắm vững kiến thức Bài 25!" : "👍 Em đã hoàn thành bài tự đánh giá — xem kỹ giải thích bên dưới nhé!";
+      const wrongEl = document.getElementById("wrong-questions");
+      if (wrongList.length) { wrongEl.innerHTML = `<strong>❌ Các câu/ô cần ôn lại:</strong><br>${wrongList.join(", ")}`; }
+      else { wrongEl.style.background = "var(--green-100)"; wrongEl.style.color = "#14532d"; wrongEl.innerHTML = "<strong>✅ Em đã trả lời đúng toàn bộ 16/16 ý!</strong>"; }
+      wrongEl.style.display = "block";
+
+      document.getElementById("submitQuizBtn").style.display = "none";
+      const resPanel = document.getElementById("result-panel");
+      resPanel.style.display = "block"; resPanel.scrollIntoView({ behavior: "smooth" });
+
+      lastReportData = {
+        timestamp: new Date().toLocaleString("vi-VN"),
+        name: name, className: className, lesson: LESSON_LABEL,
+        score: finalScore, correctCount: `${correctItems}/16`,
+        wrongDetails: `[Bài 25] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+      };
+      fetch(WEBHOOK_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(lastReportData)
+      }).then(() => {
+        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 25 tự động về Gmail giáo viên thành công!";
+      }).catch(() => {
+        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động. Em hãy tải file CSV dự phòng gửi giáo viên nhé!";
+      });
+    });
+
+    function exportReportCSV() {
+      if (!lastReportData) return;
+      const csv = "\uFEFFThời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
+        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `KetQua_Bai25_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.click();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateMut(); updateMed(); updateGeneTherapy(); updatePest(); initQuiz(); updateProgress();
+    });
+  </script>
+</body>
+</html>

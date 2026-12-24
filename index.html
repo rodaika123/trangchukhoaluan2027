@@ -206,6 +206,10 @@
                         <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                         <span>Sao lưu lên Cloud ngay</span>
                     </button>
+                    <button onclick="syncRepoDefaultsToAdmin()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 transition" title="Bổ sung hoặc chuẩn hóa các bài học gốc lưu trong repo GitHub">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Đồng bộ bản gốc Repo</span>
+                    </button>
                     <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 transition">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                         <span>Tải file JSON</span>
@@ -417,10 +421,10 @@
 
                 <!-- URL Input Area -->
                 <div id="urlInputContainer" class="hidden">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Đường dẫn URL nhúng (Embed Link) *</label>
-                    <input type="url" id="simUrlInput" placeholder="https://..."
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Đường dẫn URL nhúng hoặc đường dẫn tương đối *</label>
+                    <input type="text" id="simUrlInput" placeholder="https://... hoặc ./lessons/bai-21/index.html"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-mint-400 text-sm">
-                    <p class="mt-1 text-xs text-slate-500">Hỗ trợ link PhET, H5P, Sketchfab, GeoGebra, hoặc trang web mô phỏng của bạn.</p>
+                    <p class="mt-1 text-xs text-slate-500">Hỗ trợ link GitHub Pages, đường dẫn tương đối trong repo (./lessons/...), PhET, H5P, Sketchfab, GeoGebra.</p>
                 </div>
 
                 <!-- Frame Height Setting -->
@@ -430,6 +434,7 @@
                         <option value="450">Vừa (450px)</option>
                         <option value="560" selected>Tiêu chuẩn (560px)</option>
                         <option value="680">Lớn (680px)</option>
+                        <option value="760">Rất lớn (760px)</option>
                     </select>
                 </div>
 
@@ -480,6 +485,8 @@
         const ADMIN_PASSWORD = "xuanloc";
         const STORAGE_KEY = "bio10_part2_simulations_v1";
         const ADMIN_SESSION_KEY = "bio10_admin_logged_in";
+        // Moc thoi gian ban goc repo de tu dong bo sung bai moi khi Cloud chua cap nhat
+        const REPO_DATA_TIMESTAMP = "2026-12-25T01:10:00.000Z";
 
         // Complete Curriculum Structure from Textbook Table of Contents (Part 2: Chapters 6 & 7)
         const CURRICULUM = [
@@ -561,393 +568,84 @@
             }
         ];
 
-        // Default Built-in Interactive Simulations (So the app feels alive immediately)
+        // Default Built-in Interactive Simulations (Fixed Repo Baseline - Always Available)
         const DEFAULT_SIMULATIONS = [
             {
-                id: "sim-default-growth-curve",
-                lessonId: "bai-21",
-                title: "Mô phỏng: Đường cong sinh trưởng của quần thể vi khuẩn (Nuôi cấy không liên tục)",
-                description: "Học sinh nhấn 'Bắt đầu nuôi cấy' hoặc điều chỉnh nhiệt độ, nguồn dinh dưỡng để quan sát 4 pha: Tiềm phát (Lag), Lũy thừa (Log), Cân bằng và Suy vong.",
-                type: "html",
-                height: 520,
-                createdAt: "2026-01-01T00:00:00.000Z",
-                htmlCode: `<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; padding: 16px; background: #f8fafc; color: #1e293b; display: flex; flex-direction: column; gap: 14px; }
-  .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #fff; padding: 12px 16px; border-radius: 14px; border: 1px solid #e2e8f0; }
-  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  label { font-size: 13px; font-weight: 600; color: #475569; display: flex; flex-direction: column; gap: 4px; }
-  button { padding: 9px 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.2s; }
-  .btn-start { background: #0d9488; color: white; }
-  .btn-start:hover { background: #0f766e; }
-  .btn-reset { background: #e2e8f0; color: #334155; }
-  .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
-  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } }
-  .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; }
-  canvas { width: 100%; height: 270px; display: block; border-radius: 10px; background: #f0fdf9; }
-  .phase-box { padding: 12px; border-radius: 12px; background: #ecfeff; border-left: 4px solid #06b6d4; margin-top: 10px; }
-  .phase-title { font-weight: 800; font-size: 15px; color: #0e7490; }
-  .phase-desc { font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.4; }
-  .stats { display: flex; gap: 10px; margin-top: 10px; }
-  .stat { flex: 1; background: #f8fafc; padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; }
-  .stat span { display: block; font-size: 11px; color: #64748b; }
-  .stat strong { font-size: 15px; color: #0f172a; }
-</style>
-</head>
-<body>
-  <div class="top-bar">
-    <div class="controls">
-      <label>Nhiệt độ (°C): <span id="tempVal">37°C (Tối ưu)</span>
-        <input type="range" id="tempRange" min="15" max="60" value="37">
-      </label>
-      <label>Dinh dưỡng ban đầu: <span id="nutrVal">100%</span>
-        <input type="range" id="nutrRange" min="40" max="150" value="100">
-      </label>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn-start" id="toggleBtn">▶ Bắt đầu nuôi cấy</button>
-      <button class="btn-reset" id="resetBtn">↺ Làm lại</button>
-    </div>
-  </div>
-
-  <div class="stage">
-    <div class="card">
-      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Đồ thị log số lượng tế bào theo thời gian</div>
-      <canvas id="chartCanvas" width="520" height="270"></canvas>
-    </div>
-    <div class="card">
-      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Ống nghiệm quan sát mật độ vi khuẩn</div>
-      <canvas id="petriCanvas" width="320" height="170" style="height:170px; background:#fefce8;"></canvas>
-      <div class="stats">
-        <div class="stat"><span>Thời gian</span><strong id="timeStat">0.0 giờ</strong></div>
-        <div class="stat"><span>Mật độ TB</span><strong id="popStat">10² TB/ml</strong></div>
-      </div>
-      <div class="phase-box">
-        <div class="phase-title" id="phaseTitle">Sẵn sàng thí nghiệm</div>
-        <div class="phase-desc" id="phaseDesc">Nhấn "Bắt đầu nuôi cấy" để theo dõi sự thay đổi số lượng vi khuẩn qua 4 pha.</div>
-      </div>
-    </div>
-  </div>
-
-<script>
-  const chart = document.getElementById('chartCanvas');
-  const ctx = chart.getContext('2d');
-  const petri = document.getElementById('petriCanvas');
-  const pCtx = petri.getContext('2d');
-
-  let running = false;
-  let t = 0;
-  let points = [];
-  let bacteria = [];
-
-  const tempRange = document.getElementById('tempRange');
-  const nutrRange = document.getElementById('nutrRange');
-
-  tempRange.oninput = () => {
-    const v = tempRange.value;
-    document.getElementById('tempVal').textContent = v + '°C' + (v >= 32 && v <= 42 ? ' (Tối ưu)' : v > 48 ? ' (Quá nóng)' : ' (Chậm)');
-  };
-  nutrRange.oninput = () => {
-    document.getElementById('nutrVal').textContent = nutrRange.value + '%';
-  };
-
-  function calcLogPop(time) {
-    const temp = Number(tempRange.value);
-    const nutr = Number(nutrRange.value) / 100;
-    const tempFactor = Math.max(0.2, 1 - Math.abs(temp - 37) / 35);
-    const lagEnd = 3 / tempFactor;
-    const logEnd = lagEnd + 7 * nutr / tempFactor;
-    const statEnd = logEnd + 5 * nutr;
-
-    if (time < lagEnd) {
-      return 2 + 0.15 * (time / lagEnd);
-    } else if (time < logEnd) {
-      const p = (time - lagEnd) / (logEnd - lagEnd);
-      return 2.15 + p * (6.2 * Math.min(1.2, nutr + 0.2));
-    } else if (time < statEnd) {
-      return 2.15 + (6.2 * Math.min(1.2, nutr + 0.2)) + Math.sin((time - logEnd)*2)*0.05;
-    } else {
-      const decay = (time - statEnd) * 0.45 * (temp > 45 ? 1.5 : 1);
-      return Math.max(1.5, 2.15 + (6.2 * Math.min(1.2, nutr + 0.2)) - decay);
-    }
-  }
-
-  function updatePhaseInfo(time) {
-    const temp = Number(tempRange.value);
-    const nutr = Number(nutrRange.value) / 100;
-    const tempFactor = Math.max(0.2, 1 - Math.abs(temp - 37) / 35);
-    const lagEnd = 3 / tempFactor;
-    const logEnd = lagEnd + 7 * nutr / tempFactor;
-    const statEnd = logEnd + 5 * nutr;
-
-    const titleEl = document.getElementById('phaseTitle');
-    const descEl = document.getElementById('phaseDesc');
-    if (time < lagEnd) {
-      titleEl.textContent = "1. Pha tiềm phát (Pha Lag)";
-      descEl.textContent = "Vi khuẩn thích nghi với môi trường mới, tổng hợp mạnh mẽ enzyme trao đổi chất. Số lượng tế bào chưa tăng.";
-    } else if (time < logEnd) {
-      titleEl.textContent = "2. Pha lũy thừa (Pha Log)";
-      descEl.textContent = "Vi khuẩn phân chia với tốc độ lớn nhất và không đổi, số lượng tế bào tăng theo cấp số nhân.";
-    } else if (time < statEnd) {
-      titleEl.textContent = "3. Pha cân bằng";
-      descEl.textContent = "Chất dinh dưỡng giảm dần, chất độc tích lũy. Số tế bào sinh ra tương đương số tế bào chết đi.";
-    } else {
-      titleEl.textContent = "4. Pha suy vong";
-      descEl.textContent = "Dinh dưỡng cạn kiệt, chất độc hại tích lũy nhiều làm số tế bào chết vượt quá số tế bào mới sinh ra.";
-    }
-  }
-
-  function drawChart() {
-    ctx.clearRect(0, 0, chart.width, chart.height);
-    // Grid
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1;
-    for (let x = 45; x < chart.width - 15; x += 45) {
-      ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, chart.height - 30); ctx.stroke();
-    }
-    for (let y = 25; y < chart.height - 30; y += 35) {
-      ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(chart.width - 15, y); ctx.stroke();
-    }
-    // Axes
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(45, 15);
-    ctx.lineTo(45, chart.height - 30);
-    ctx.lineTo(chart.width - 15, chart.height - 30);
-    ctx.stroke();
-
-    ctx.fillStyle = '#475569';
-    ctx.font = '11px sans-serif';
-    ctx.fillText('Log N', 8, 22);
-    ctx.fillText('Thời gian (giờ)', chart.width - 85, chart.height - 10);
-
-    if (points.length > 1) {
-      ctx.strokeStyle = '#0d9488';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      points.forEach((pt, idx) => {
-        const px = 45 + (pt.t / 24) * (chart.width - 70);
-        const py = (chart.height - 30) - ((pt.pop - 1) / 8.5) * (chart.height - 50);
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-    }
-  }
-
-  function drawBacteria(popLog) {
-    pCtx.clearRect(0, 0, petri.width, petri.height);
-    const targetCount = Math.min(140, Math.max(4, Math.floor(Math.pow(1.95, popLog))));
-    while (bacteria.length < targetCount) {
-      bacteria.push({
-        x: Math.random() * (petri.width - 20) + 10,
-        y: Math.random() * (petri.height - 20) + 10,
-        ang: Math.random() * Math.PI * 2
-      });
-    }
-    if (bacteria.length > targetCount) bacteria.length = targetCount;
-
-    bacteria.forEach(b => {
-      b.x += Math.cos(b.ang) * 0.7;
-      b.y += Math.sin(b.ang) * 0.7;
-      b.ang += (Math.random() - 0.5) * 0.3;
-      if (b.x < 8 || b.x > petri.width - 8) b.ang = Math.PI - b.ang;
-      if (b.y < 8 || b.y > petri.height - 8) b.ang = -b.ang;
-
-      pCtx.save();
-      pCtx.translate(b.x, b.y);
-      pCtx.rotate(b.ang);
-      pCtx.fillStyle = '#10b981';
-      pCtx.beginPath();
-      pCtx.roundRect(-6, -2.5, 12, 5, 2.5);
-      pCtx.fill();
-      pCtx.restore();
-    });
-  }
-
-  function loop() {
-    if (running) {
-      t += 0.08;
-      if (t >= 24) {
-        t = 24;
-        running = false;
-        document.getElementById('toggleBtn').textContent = '▶ Tiếp tục / Chạy lại';
-      }
-      const pop = calcLogPop(t);
-      points.push({ t, pop });
-      document.getElementById('timeStat').textContent = t.toFixed(1) + ' giờ';
-      document.getElementById('popStat').textContent = '10^' + pop.toFixed(1) + ' TB/ml';
-      updatePhaseInfo(t);
-    }
-    const currentPop = points.length ? points[points.length - 1].pop : 2;
-    drawChart();
-    drawBacteria(currentPop);
-    requestAnimationFrame(loop);
-  }
-
-  document.getElementById('toggleBtn').onclick = () => {
-    if (t >= 24) { t = 0; points = []; }
-    running = !running;
-    document.getElementById('toggleBtn').textContent = running ? '⏸ Tạm dừng' : '▶ Tiếp tục nuôi cấy';
-  };
-
-  document.getElementById('resetBtn').onclick = () => {
-    running = false;
-    t = 0;
-    points = [];
-    document.getElementById('toggleBtn').textContent = '▶ Bắt đầu nuôi cấy';
-    document.getElementById('timeStat').textContent = '0.0 giờ';
-    document.getElementById('popStat').textContent = '10² TB/ml';
-    document.getElementById('phaseTitle').textContent = 'Sẵn sàng thí nghiệm';
-    document.getElementById('phaseDesc').textContent = 'Nhấn "Bắt đầu nuôi cấy" để theo dõi sự thay đổi số lượng vi khuẩn qua 4 pha.';
-  };
-
-  loop();
-<\/script>
-</body>
-</html>`
+                id: "sim-1796094805921",
+                lessonId: "bai-20",
+                title: "Phòng trưng bày 3D – Bài 20: Sự đa dạng và phương pháp nghiên cứu vi sinh vật",
+                description: "Di chuyển trong phòng 3D (WASD / phím mũi tên / D-Pad) và chạm vào 3 màn hình: I. Các nhóm vi sinh vật, II. Các kiểu dinh dưỡng của vi sinh vật, III. Luyện tập kiểm tra gửi điểm.",
+                type: "url",
+                url: "https://rodaika123.github.io/trangchubai20/",
+                htmlCode: "",
+                height: 680,
+                createdAt: "2026-12-01T03:13:25.921Z"
             },
             {
-                id: "sim-default-virus-structure",
+                id: "sim-bai21-interactive",
+                lessonId: "bai-21",
+                title: "Học liệu tương tác – Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật",
+                description: "Gồm mục tiêu tự học, 3 mô phỏng biến số (Nuôi cấy không liên tục/liên tục, Yếu tố ảnh hưởng & Kháng kháng sinh, Tổng hợp–Phân giải & Sinh sản VSV) và bài tự đánh giá gửi điểm về Email.",
+                type: "url",
+                url: "./lessons/bai-21/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:00:00.000Z"
+            },
+            {
+                id: "sim-bai22-interactive",
+                lessonId: "bai-22",
+                title: "Học liệu tương tác – Bài 22: Vai trò và ứng dụng của vi sinh vật",
+                description: "Tự thao tác biến số khám phá tỉ lệ S/V & lên men thực phẩm, xử lí tràn dầu – biogas – nông nghiệp vi sinh, màng sinh học biofilm gây sâu răng, công nghệ tương lai và trắc nghiệm gửi điểm về Email.",
+                type: "url",
+                url: "./lessons/bai-22/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:00:00.000Z"
+            },
+            {
+                id: "sim-bai23-interactive",
+                lessonId: "bai-23",
+                title: "Phòng thực hành ảo – Bài 23: Quan sát VSV & Làm sản phẩm lên men (Sữa chua, Dưa chua)",
+                description: "3 trạm thực hành biến số bám sát SGK (Kính hiển vi soi vi khuẩn sữa chua, Xưởng làm sữa chua, Xưởng làm dưa chua), phiếu báo cáo thực hành và trắc nghiệm gửi điểm về Email.",
+                type: "url",
+                url: "./lessons/bai-23/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:00:00.000Z"
+            },
+            {
+                id: "sim-bai24-interactive",
                 lessonId: "bai-24",
-                title: "Mô phỏng: Khám phá cấu tạo Virus Trần, Virus Có Màng Bọc & Thực khuẩn thể (Phage T4)",
-                description: "Chọn loại virus bên dưới và bấm vào từng bộ phận để xem chức năng chi tiết của lõi nucleic acid, vỏ capsid, gai glycoprotein...",
-                type: "html",
-                height: 500,
-                createdAt: "2026-01-01T00:00:00.000Z",
-                htmlCode: `<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; padding: 16px; background: #f0f9ff; color: #0f172a; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .tab { padding: 9px 16px; border-radius: 12px; border: 1px solid #bae6fd; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; color: #0369a1; transition: 0.2s; }
-  .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
-  .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
-  @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
-  .viewer { background: #fff; border-radius: 16px; border: 1px solid #bae6fd; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; min-height: 330px; }
-  .info-panel { background: #fff; border-radius: 16px; border: 1px solid #bae6fd; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
-  .part-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
-  .part-btn:hover, .part-btn.selected { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
-  .detail-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin-top: 8px; }
-  svg { max-width: 280px; width: 100%; height: auto; cursor: pointer; }
-</style>
-</head>
-<body>
-  <div class="tabs">
-    <button class="tab active" onclick="selectVirus('enveloped', this)">1. Virus có màng bọc (HIV / SARS-CoV-2)</button>
-    <button class="tab" onclick="selectVirus('phage', this)">2. Thực khuẩn thể (Phage T4)</button>
-    <button class="tab" onclick="selectVirus('naked', this)">3. Virus trần (Adenovirus)</button>
-  </div>
-
-  <div class="layout">
-    <div class="viewer" id="svgContainer"></div>
-    <div class="info-panel">
-      <div>
-        <h3 id="virusName" style="margin:0 0 10px 0; font-size:17px; color:#0369a1;"></h3>
-        <div id="partButtons"></div>
-      </div>
-      <div class="detail-box">
-        <div id="partTitle" style="font-weight:800; color:#15803d; font-size:14px;">Chọn một thành phần cấu tạo</div>
-        <div id="partDesc" style="font-size:13px; color:#334155; margin-top:5px; line-height:1.45;">Bấm vào các nút bên trên để tìm hiểu đặc điểm và chức năng của từng bộ phận virus.</div>
-      </div>
-    </div>
-  </div>
-
-<script>
-  const DATA = {
-    enveloped: {
-      name: "Virus có màng bọc ngoài (Cấu trúc khối cầu)",
-      parts: [
-        { name: "Gai Glycoprotein", desc: "Nằm trên lớp màng bọc, làm nhiệm vụ kháng nguyên và giúp virus bám đặc hiệu lên thụ thể bề mặt của tế bào chủ." },
-        { name: "Màng bọc (Lớp kép phospholipid)", desc: "Có nguồn gốc từ màng sinh chất của tế bào chủ, bảo vệ virus và hỗ trợ quá trình xâm nhập." },
-        { name: "Vỏ Capsid", desc: "Cấu tạo từ các đơn vị protein gọi là capsomer, bao bọc và bảo vệ lõi nucleic acid bên trong." },
-        { name: "Lõi Nucleic acid (RNA/DNA)", desc: "Chứa hệ gene của virus (chỉ gồm DNA hoặc RNA, mạch đơn hoặc mạch kép), mang thông tin di truyền." }
-      ],
-      svg: \`<svg viewBox="0 0 260 260">
-        <circle cx="130" cy="130" r="90" fill="#bae6fd" stroke="#0284c7" stroke-width="5" stroke-dasharray="10 4"/>
-        <polygon points="130,62 188,96 188,164 130,198 72,164 72,96" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
-        <path d="M105,115 Q130,90 155,115 T105,145 T155,155" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
-        <g fill="#f97316">
-          <circle cx="130" cy="24" r="9"/><rect x="127" y="30" width="6" height="12"/>
-          <circle cx="130" cy="236" r="9"/><rect x="127" y="218" width="6" height="12"/>
-          <circle cx="24" cy="130" r="9"/><rect x="30" y="127" width="12" height="6"/>
-          <circle cx="236" cy="130" r="9"/><rect x="218" y="127" width="12" height="6"/>
-          <circle cx="55" cy="55" r="8"/><circle cx="205" cy="55" r="8"/>
-          <circle cx="55" cy="205" r="8"/><circle cx="205" cy="205" r="8"/>
-        </g>
-      </svg>\`
-    },
-    phage: {
-      name: "Thực khuẩn thể Phage T4 (Cấu trúc hỗn hợp)",
-      parts: [
-        { name: "Đầu (Vỏ Capsid khối đa diện)", desc: "Chứa lõi DNA mạch kép bên trong, bảo vệ vật chất di truyền của Phage." },
-        { name: "Bao đuôi (Trụ rỗng co rút)", desc: "Có khả năng co rút để bơm lõi DNA từ đầu qua ống trụ vào bên trong tế bào vi khuẩn." },
-        { name: "Đĩa gốc & Lông đuôi", desc: "Giúp Phage nhận diện và bám chặt vào thụ thể đặc hiệu trên thành tế bào vi khuẩn." }
-      ],
-      svg: \`<svg viewBox="0 0 260 260">
-        <polygon points="130,20 175,48 175,98 130,126 85,98 85,48" fill="#a7f3d0" stroke="#059669" stroke-width="4"/>
-        <path d="M115,55 C135,45 120,85 145,75 C125,95 140,105 120,100" fill="none" stroke="#dc2626" stroke-width="4"/>
-        <rect x="118" y="126" width="24" height="65" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="3"/>
-        <line x1="118" y1="142" x2="142" y2="142" stroke="#2563eb" stroke-width="2"/>
-        <line x1="118" y1="158" x2="142" y2="158" stroke="#2563eb" stroke-width="2"/>
-        <line x1="118" y1="174" x2="142" y2="174" stroke="#2563eb" stroke-width="2"/>
-        <rect x="108" y="191" width="44" height="8" rx="3" fill="#f59e0b"/>
-        <polyline points="110,197 75,215 60,245" fill="none" stroke="#475569" stroke-width="3.5"/>
-        <polyline points="150,197 185,215 200,245" fill="none" stroke="#475569" stroke-width="3.5"/>
-        <polyline points="120,199 95,222 88,248" fill="none" stroke="#475569" stroke-width="3"/>
-        <polyline points="140,199 165,222 172,248" fill="none" stroke="#475569" stroke-width="3"/>
-      </svg>\`
-    },
-    naked: {
-      name: "Virus trần (Không có màng bọc ngoài)",
-      parts: [
-        { name: "Vỏ Capsid khối đa diện (20 mặt)", desc: "Virus trần không có lớp màng lipid bên ngoài, các protein trên vỏ capsid trực tiếp gắn vào thụ thể tế bào chủ." },
-        { name: "Lõi Nucleic acid", desc: "Nằm gọn bên trong vỏ capsid, quy định toàn bộ đặc tính di truyền của virus." }
-      ],
-      svg: \`<svg viewBox="0 0 260 260">
-        <polygon points="130,30 215,80 215,180 130,230 45,180 45,80" fill="#fde68a" stroke="#d97706" stroke-width="5"/>
-        <polygon points="130,30 175,115 85,115" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-        <polygon points="130,230 175,145 85,145" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-        <path d="M100,120 Q130,95 160,120 T100,145" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
-      </svg>\`
-    }
-  };
-
-  function selectVirus(key, btnEl) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    const v = DATA[key];
-    document.getElementById('svgContainer').innerHTML = v.svg;
-    document.getElementById('virusName').textContent = v.name;
-    const btnsHtml = v.parts.map((p, idx) =>
-      \`<button class="part-btn \${idx===0?'selected':''}" onclick="showPart('\${key}', \${idx}, this)">• \${p.name}</button>\`
-    ).join('');
-    document.getElementById('partButtons').innerHTML = btnsHtml;
-    showPart(key, 0);
-  }
-
-  function showPart(key, idx, el) {
-    if (el) {
-      document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('selected'));
-      el.classList.add('selected');
-    }
-    const part = DATA[key].parts[idx];
-    document.getElementById('partTitle').textContent = part.name;
-    document.getElementById('partDesc').textContent = part.desc;
-  }
-
-  selectVirus('enveloped');
-<\/script>
-</body>
-</html>`
+                title: "Học liệu tương tác – Bài 24: Khái quát về virus",
+                description: "Khám phá 4 dạng cấu tạo virus (H 24.1), thử nghiệm cơ chế đặc hiệu chìa khoá – ổ khoá & tác động của xà phòng/cồn, điều khiển 5 giai đoạn chu kì sinh tan vs tiềm tan (Stress chuyển đổi) và tự đánh giá gửi điểm Email.",
+                type: "url",
+                url: "./lessons/bai-24/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:10:00.000Z"
+            },
+            {
+                id: "sim-bai25-interactive",
+                lessonId: "bai-25",
+                title: "Học liệu tương tác – Bài 25: Một số bệnh do virus và thành tựu ứng dụng virus",
+                description: "3 mô phỏng biến số: Đột biến RNA & tái tổ hợp cúm A (H 25.1), Tiến triển HIV/AIDS & phòng dịch cúm bằng vaccine, Liệu pháp gene bằng vector virus (H 25.6) & thuốc trừ sâu virus + trắc nghiệm gửi điểm Email.",
+                type: "url",
+                url: "./lessons/bai-25/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:10:00.000Z"
+            },
+            {
+                id: "sim-bai26-interactive",
+                lessonId: "bai-26",
+                title: "Phòng thực hành dịch tễ – Bài 26: Điều tra bệnh do virus và tuyên truyền phòng chống bệnh",
+                description: "Mô phỏng biến số dập dịch Sốt xuất huyết (muỗi vằn Aedes aegypti), Bảng điều tra chuẩn 7 bệnh virus (SGK tr.156), Xưởng thiết kế Tờ rơi tuyên truyền (.PNG) và tự đánh giá gửi điểm Email.",
+                type: "url",
+                url: "./lessons/bai-26/index.html",
+                htmlCode: "",
+                height: 760,
+                createdAt: "2026-12-25T01:10:00.000Z"
             }
         ];
 
@@ -982,10 +680,11 @@
         function loadLocalSimulations() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
+                const savedAt = localStorage.getItem(STORAGE_KEY + "_updatedAt");
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
-                        simulations = parsed;
+                        simulations = mergeRepoDefaultsIfNeeded(parsed, savedAt);
                         return;
                     }
                 }
@@ -997,9 +696,10 @@
             saveLocalSimulations();
         }
 
-        function saveLocalSimulations() {
+        function saveLocalSimulations(updatedAt = null) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(simulations));
+                localStorage.setItem(STORAGE_KEY + "_updatedAt", updatedAt || new Date().toISOString());
             } catch (e) {
                 showToast("Cảnh báo: Bộ nhớ trình duyệt gần đầy, hãy sao lưu lên Cloud!", "warning");
             }
@@ -1038,6 +738,7 @@
                 const data = await response.json();
                 // Support flexible GAS response formats: { simulations: [...] } or { data: [...] } or direct array [...]
                 let cloudSims = null;
+                const cloudUpdatedAt = data && data.updatedAt ? data.updatedAt : null;
                 if (Array.isArray(data)) {
                     cloudSims = data;
                 } else if (data && Array.isArray(data.simulations)) {
@@ -1050,7 +751,7 @@
                 }
 
                 if (cloudSims && cloudSims.length > 0) {
-                    simulations = cloudSims;
+                    simulations = mergeRepoDefaultsIfNeeded(cloudSims, cloudUpdatedAt);
                     saveLocalSimulations();
                     renderLessons();
                     if (currentLessonId) renderLessonDetail(currentLessonId);
@@ -1111,6 +812,71 @@
                     showToast("Không thể kết nối máy chủ sao lưu. Dữ liệu vẫn an toàn trên trình duyệt.", "error");
                 }
             }
+        }
+
+        function mergeRepoDefaultsIfNeeded(cloudSims, cloudUpdatedAt) {
+            const merged = cloudSims.map(item => ({ ...item }));
+            const isCloudOlderThanRepo = !cloudUpdatedAt || new Date(cloudUpdatedAt).getTime() < new Date(REPO_DATA_TIMESTAMP).getTime();
+
+            if (!isCloudOlderThanRepo) {
+                return merged;
+            }
+
+            // Chuan hoa muc Bai 20 cu va nang cap mo phong mac dinh cu (sim-default-*) sang ban doc lap trong repo
+            merged.forEach((sim, idx) => {
+                if (sim.lessonId === "bai-20" && sim.url && sim.url.includes("rodaika123.github.io/trangchubai20")) {
+                    const bai20Default = DEFAULT_SIMULATIONS.find(d => d.lessonId === "bai-20");
+                    if (bai20Default && (!sim.description || sim.title === "BÀI 20")) {
+                        merged[idx] = {
+                            ...sim,
+                            title: bai20Default.title,
+                            description: bai20Default.description,
+                            height: Math.max(Number(sim.height) || 0, bai20Default.height)
+                        };
+                    }
+                }
+                if (sim.id === "sim-default-growth-curve") {
+                    const bai21Default = DEFAULT_SIMULATIONS.find(d => d.lessonId === "bai-21");
+                    if (bai21Default) merged[idx] = { ...bai21Default };
+                }
+                if (sim.id === "sim-default-virus-structure") {
+                    const bai24Default = DEFAULT_SIMULATIONS.find(d => d.lessonId === "bai-24");
+                    if (bai24Default) merged[idx] = { ...bai24Default };
+                }
+            });
+
+            // Bo sung cac bai hoc goc trong repo neu Cloud cu chua co
+            DEFAULT_SIMULATIONS.forEach(defSim => {
+                const existsById = merged.some(s => s.id === defSim.id);
+                const lessonAlreadyHasSim = merged.some(s => s.lessonId === defSim.lessonId);
+                if (!existsById && !lessonAlreadyHasSim) {
+                    merged.push({ ...defSim });
+                }
+            });
+
+            return merged;
+        }
+
+        function syncRepoDefaultsToAdmin() {
+            if (!isAdmin) return openLoginModal();
+            simulations = simulations.filter(s => s.id !== "sim-default-growth-curve" && s.id !== "sim-default-virus-structure");
+            let addedOrUpdated = 0;
+            DEFAULT_SIMULATIONS.forEach(defSim => {
+                const idx = simulations.findIndex(s => s.id === defSim.id);
+                if (idx === -1) {
+                    simulations.push({ ...defSim });
+                    addedOrUpdated++;
+                } else if (defSim.type === "url") {
+                    simulations[idx] = { ...simulations[idx], ...defSim };
+                    addedOrUpdated++;
+                }
+            });
+            saveLocalSimulations();
+            renderLessons();
+            if (currentLessonId) renderLessonDetail(currentLessonId);
+            lucide.createIcons();
+            backupToCloud(true);
+            showToast(`Đã đồng bộ ${addedOrUpdated} học liệu bản gốc Repo lên hệ thống và Cloud!`, "success");
         }
 
         // Export / Import JSON File Backup for Teachers
@@ -1479,6 +1245,14 @@
                                 <span class="hidden sm:inline">Làm mới</span>
                             </button>
 
+                            ${sim.type === "url" && sim.url ? `
+                                <a href="${escapeAttr(sim.url)}" target="_blank" rel="noopener noreferrer" title="Mở trong tab mới"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-mint-50 text-mint-700 border border-mint-200 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    <span class="hidden sm:inline">Mở tab mới</span>
+                                </a>
+                            ` : ''}
+
                             <button onclick="toggleFullscreenSim('${frameId}', this)"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-skysoft-100 hover:bg-skysoft-200 text-skysoft-700 transition">
                                 <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -1501,8 +1275,8 @@
                     <!-- Interactive Simulation Sandbox Iframe -->
                     <div class="relative w-full flex-1 bg-slate-100" style="min-height: ${height}px;">
                         ${sim.type === "url"
-                            ? `<iframe id="${iframeId}" src="${escapeAttr(sim.url)}" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen loading="lazy"></iframe>`
-                            : `<iframe id="${iframeId}" srcdoc="${escapeAttr(sim.htmlCode)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen></iframe>`
+                            ? `<iframe id="${iframeId}" src="${escapeAttr(sim.url)}" data-orig-h="${height}px" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen loading="lazy"></iframe>`
+                            : `<iframe id="${iframeId}" srcdoc="${escapeAttr(sim.htmlCode)}" data-orig-h="${height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full h-full border-0" style="height: ${height}px;" allowfullscreen></iframe>`
                         }
                     </div>
                 </article>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 22: Vai trò và ứng dụng của vi sinh vật</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint-50: #f0fdf9; --mint-100: #ccfbf1; --mint-200: #99f6e4;
+      --mint-500: #14b8a6; --mint-600: #0d9488; --mint-700: #0f766e;
+      --sky-50: #f0f9ff; --sky-100: #e0f2fe; --sky-600: #0284c7;
+      --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-500: #f59e0b; --amber-700: #b45309;
+      --rose-100: #ffe4e6; --rose-600: #e11d48;
+      --green-100: #dcfce7; --green-700: #15803d;
+      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0;
+      --slate-400: #94a3b8; --slate-600: #475569; --slate-800: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #f4fbf9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(45, 212, 191, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%);
+      color: var(--slate-800); line-height: 1.6; padding: 16px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0d9488, #059669 55%, #0284c7);
+      color: #fff; border-radius: 24px; padding: 24px 28px;
+      box-shadow: 0 12px 30px -10px rgba(13, 148, 136, 0.35);
+      margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .hero-badge { display: inline-flex; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .hero h1 { font-size: clamp(1.3rem, 2.5vw, 1.85rem); font-weight: 800; line-height: 1.25; }
+    .hero p { font-size: 0.92rem; opacity: 0.94; margin-top: 6px; max-width: 680px; }
+    .progress-pill { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 12px 16px; min-width: 210px; }
+    .progress-pill .lbl { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .progress-bar { height: 8px; background: rgba(255,255,255,0.28); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .progress-bar > div { height: 100%; background: #fef08a; border-radius: 999px; width: 0%; transition: width 0.35s; }
+
+    .main-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    @media (max-width: 760px) { .main-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .main-tab { background: #fff; border: 2px solid var(--slate-200); border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .main-tab:hover { border-color: var(--mint-500); transform: translateY(-2px); }
+    .main-tab.active { background: linear-gradient(135deg, #f0fdf9, #e0f2fe); border-color: var(--mint-600); box-shadow: 0 8px 20px -8px rgba(13,148,136,0.25); }
+    .main-tab .step-num { font-size: 11px; font-weight: 800; color: var(--mint-700); text-transform: uppercase; }
+    .main-tab .step-title { font-size: 14px; font-weight: 800; color: var(--slate-800); margin-top: 2px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); margin-bottom: 16px; }
+    .card-title { font-size: 1.08rem; font-weight: 800; color: var(--mint-700); margin-bottom: 12px; display: block; line-height: 1.4; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-sim { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-2, .grid-sim { grid-template-columns: 1fr; } }
+
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); cursor: pointer; font-size: 0.92rem; }
+    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--mint-600); }
+    .check-item.checked { background: var(--mint-50); border-color: var(--mint-500); }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sub-tab { padding: 9px 15px; border-radius: 12px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 13px; color: var(--slate-600); cursor: pointer; font-family: inherit; }
+    .sub-tab.active { background: var(--mint-600); color: #fff; border-color: var(--mint-600); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .control-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 13px; }
+    .ctrl-group label { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-800); margin-bottom: 5px; }
+    .ctrl-group label span.val { font-family: 'JetBrains Mono', monospace; color: var(--mint-700); background: var(--mint-100); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--mint-600); cursor: pointer; }
+    select, input[type="text"] { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px; background: #fff; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn { flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; color: var(--slate-600); }
+    .pill-btn.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--mint-600); color: #fff; }
+    .btn-primary:hover { background: var(--mint-700); }
+    .btn-sky { background: var(--sky-600); color: #fff; }
+    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+
+    canvas { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--slate-200); background: #fff; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat-card { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px; }
+    .stat-card .k { font-size: 11px; color: var(--slate-600); font-weight: 600; }
+    .stat-card .v { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; color: var(--slate-800); margin-top: 2px; }
+
+    .mission-box { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+    .mission-box h4 { font-size: 13.5px; font-weight: 800; color: var(--amber-700); margin-bottom: 6px; }
+    .mission-box ol { margin-left: 18px; font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
+    .reveal-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #fff; border-left: 4px solid var(--mint-600); font-size: 13px; display: none; }
+
+    table.bio-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.bio-table th, table.bio-table td { border: 1px solid var(--slate-200); padding: 10px 12px; text-align: left; }
+    table.bio-table th { background: var(--mint-100); color: var(--mint-700); font-weight: 800; }
+
+    .student-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: var(--mint-50); border: 1.5px solid var(--mint-200); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+    .student-bar .f { flex: 1; min-width: 190px; }
+    .student-bar label { display: block; font-size: 12px; font-weight: 700; color: var(--mint-700); margin-bottom: 4px; }
+    .q-block { padding: 15px 0; border-bottom: 1px dashed var(--slate-200); }
+    .q-text { font-weight: 700; font-size: 0.96rem; margin-bottom: 10px; }
+    .opt-grid { display: grid; gap: 8px; }
+    .opt-label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
+    .opt-label:hover { border-color: var(--mint-500); background: var(--mint-50); }
+    .exp-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; }
+    .exp-box.correct { background: var(--green-100); border-left: 4px solid var(--green-700); color: #14532d; }
+    .exp-box.wrong { background: var(--rose-100); border-left: 4px solid var(--rose-600); color: #881337; }
+
+    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; background: var(--slate-100); border: 2px dashed var(--slate-400); border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 52px; }
+    .drag-chip { background: #fff; color: var(--mint-700); border: 2px solid var(--mint-600); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; user-select: none; }
+    .drag-chip.selected { background: var(--mint-600); color: #fff; }
+    .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; min-height: 34px; padding: 4px 10px; margin: 2px 4px; border: 2px dashed var(--sky-600); border-radius: 8px; background: var(--sky-50); color: var(--sky-600); font-weight: 700; font-size: 13px; cursor: pointer; vertical-align: middle; }
+    .drop-zone.filled { background: #fff; border-style: solid; border-color: var(--mint-600); color: var(--mint-700); }
+
+    #result-panel { display: none; background: #fff; border: 2px solid var(--mint-600); border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 18px; }
+    .score-ring { width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 12px; background: var(--mint-50); border: 5px solid var(--mint-600); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .score-ring .num { font-size: 2rem; font-weight: 800; color: var(--mint-700); line-height: 1; }
+    .score-ring .sub { font-size: 12px; font-weight: 700; color: var(--slate-600); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div class="hero-badge">🌱 SINH HỌC 10 • CHƯƠNG 6 • SGK TRANG 131–137</div>
+        <h1>Bài 22: Vai trò và ứng dụng của vi sinh vật</h1>
+        <p>Tự điều chỉnh biến số để kiểm chứng cơ sở khoa học tỉ lệ S/V, quy trình lên men công nghiệp, xử lí tràn dầu – biogas, cải tạo đất và cơ chế màng sinh học biofilm.</p>
+      </div>
+      <div class="progress-pill">
+        <div class="lbl"><span>Tiến độ tự học</span><span id="progressText">0%</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+    </header>
+
+    <nav class="main-tabs">
+      <button class="main-tab active" onclick="switchMainTab('goals', this)">
+        <div class="step-num">Bước 1 • Định hướng</div>
+        <div class="step-title">🎯 Mục tiêu tự học</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('lab', this)">
+        <div class="step-num">Bước 2 • Khám phá</div>
+        <div class="step-title">🧪 Mô phỏng biến số (3 TN)</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('summary', this)">
+        <div class="step-num">Bước 3 • Hệ thống hoá</div>
+        <div class="step-title">📘 Kiến thức cốt lõi</div>
+      </button>
+      <button class="main-tab" onclick="switchMainTab('quiz', this)">
+        <div class="step-num">Bước 4 • Tự đánh giá</div>
+        <div class="step-title">✅ Trắc nghiệm &amp; Gửi điểm</div>
+      </button>
+    </nav>
+
+    <!-- TAB 1: GOALS -->
+    <section id="tab-goals" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎯 Yêu cầu cần đạt &amp; Tự kiểm soát mục tiêu (SGK tr.131)</div>
+          <div class="checklist" id="goalChecklist">
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Phân tích được vai trò của vi sinh vật đối với tự nhiên và con người (cả lợi ích và tác hại, màng sinh học biofilm).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày được cơ sở khoa học của việc ứng dụng VSV trong thực tiễn (kích thước hiển vi, tỉ lệ S/V lớn, trao đổi chất mạnh, đa dạng di truyền &amp; phổ sinh thái rộng).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày được ứng dụng công nghệ VSV trong nông nghiệp, chế biến thực phẩm, y dược và xử lí chất thải.</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Kể tên một số thành tựu hiện đại (công nghệ lên men &amp; thu hồi sản phẩm), triển vọng tương lai và ngành nghề liên quan.</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💬 Câu hỏi phản biện tự học (SGK tr.132)</div>
+          <div style="background:var(--sky-50); border:1.5px solid #bae6fd; border-radius:14px; padding:14px; font-size:13.5px;">
+            <p>Một bạn học sinh nói: <em>“Vi sinh vật có hại vì chúng gây bệnh cho con người, vì vậy cần kìm hãm và tiêu diệt hết chúng”</em>.</p>
+            <p style="margin-top:8px;">👉 Em có đồng ý với ý kiến của bạn không? Hãy chọn quan điểm của em:</p>
+            <div class="pill-row" style="margin-top:10px;">
+              <button class="pill-btn" type="button" onclick="checkDebate(false)">Đồng ý — nên diệt hết</button>
+              <button class="pill-btn" type="button" onclick="checkDebate(true)">Không đồng ý — đa số có lợi</button>
+            </div>
+            <div id="debateFb" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
+          </div>
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="switchMainTab('lab', document.querySelectorAll('.main-tab')[1])">Vào Trung tâm Mô phỏng Công nghệ VSV →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE LAB -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('sv', this)">🧫 TN 1: Tỉ lệ S/V &amp; Lên men thực phẩm</button>
+        <button class="sub-tab" onclick="switchSubTab('env', this)">🌊 TN 2: Xử lí tràn dầu, Biogas &amp; Nông nghiệp</button>
+        <button class="sub-tab" onclick="switchSubTab('biofilm', this)">🦷 TN 3: Biofilm sâu răng &amp; VSV tương lai</button>
+      </div>
+
+      <!-- EXP 1: S/V RATIO + FOOD FERMENTATION -->
+      <div id="sub-sv" class="sub-panel active">
+        <div class="card">
+          <div class="card-title">🧫 Thí nghiệm 1: Tỉ lệ S/V (Cơ sở khoa học) &amp; Mô phỏng Lên men Thực phẩm (SGK tr.132–133)</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Kích thước cạnh tế bào d <span class="val" id="sizeVal">1 μm (Vi khuẩn)</span></label>
+                <input type="range" id="sizeRange" min="1" max="50" value="1" oninput="updateSV()">
+              </div>
+
+              <hr style="border:none; border-top:1px dashed var(--slate-200);">
+
+              <div class="ctrl-group">
+                <label>Chọn chủng VSV lên men (Hình 22.2)</label>
+                <select id="fermSpecies" onchange="updateFerm()">
+                  <option value="yeast">Nấm men Saccharomyces cerevisiae (Lên men ethanol)</option>
+                  <option value="lactic">Vi khuẩn lactic Lactobacillus casei (Lên men lactic)</option>
+                  <option value="mold">Nấm mốc tương Aspergillus oryzae (Phân giải protein)</option>
+                </select>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Nhiệt độ ủ lên men <span class="val" id="fermTempVal">32°C</span></label>
+                <input type="range" id="fermTemp" min="10" max="65" value="32" oninput="updateFerm()">
+              </div>
+
+              <div class="ctrl-group">
+                <label>Điều kiện khí Oxygen (O₂)</label>
+                <div class="pill-row">
+                  <button class="pill-btn active" id="o2Anaerobic" onclick="setFermO2('anaerobic')">Kị khí (Đậy kín)</button>
+                  <button class="pill-btn" id="o2Aerobic" onclick="setFermO2('aerobic')">Hiếu khí (Có O₂)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Thời gian ủ <span class="val" id="fermTimeVal">24 giờ</span></label>
+                <input type="range" id="fermTime" min="0" max="48" value="24" oninput="updateFerm()">
+              </div>
+            </div>
+
+            <div>
+              <canvas id="fermCanvas" width="700" height="305" style="height:305px;"></canvas>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k">Tỉ lệ S/V = 6 / d</div><div class="v" id="svOut">6.00 μm⁻¹</div></div>
+                <div class="stat-card"><div class="k">Hiệu suất tạo sản phẩm</div><div class="v" id="fermYield">86%</div></div>
+                <div class="stat-card"><div class="k">Sản phẩm thu được</div><div class="v" id="fermProduct" style="font-size:13px; color:var(--mint-700);">Bia / Rượu / Bánh mì</div></div>
+              </div>
+              <div id="fermEquation" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;"></div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Rút ra cơ sở khoa học ứng dụng VSV:</h4>
+                <ol>
+                  <li>Kéo kích thước tế bào từ <code>1 μm</code> lên <code>20 μm</code>: Quan sát tỉ lệ <strong>S/V</strong> giảm bao nhiêu lần? Vì sao tỉ lệ S/V lớn giúp 1 g vi khuẩn lactic tạo ra tới <code>15–22,8 g lactate/giờ</code>?</li>
+                  <li>Thử tăng nhiệt độ ủ lên <code>60°C</code> hoặc chọn sai điều kiện khí O₂ cho nấm men / nấm mốc: Hiệu suất thay đổi ra sao?</li>
+                </ol>
+                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev22a')">👀 Đối chiếu kết luận chuẩn SGK</button>
+                <div class="reveal-box" id="rev22a">
+                  <strong>Kết luận chuẩn (SGK tr.132–133):</strong> Tế bào càng nhỏ thì tỉ lệ <strong>S/V càng lớn</strong> → tốc độ trao đổi chất trên mỗi đơn vị thể tích cao vượt trội → sinh trưởng nhanh, tổng hợp và phân giải chất mạnh (1 g VK lactic sinh 15–22,8 g lactate/giờ; <em>E. coli</em> sau 24 giờ cho &gt; 4.700 tấn tế bào). Lên men rượu/lactic cần điều kiện <strong>kị khí</strong> ở nhiệt độ ấm vừa phải; còn nấm mốc tương <em>Aspergillus oryzae</em> phát triển mạnh khi có khí O₂ (hiếu khí) để tiết enzyme phân giải protein đậu tương.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 2: OIL SPILL, BIOGAS & BIOFERTILIZER -->
+      <div id="sub-env" class="sub-panel">
+        <div class="card">
+          <div class="card-title">🌊 Thí nghiệm 2: Xử lí tràn dầu, Bể Biogas &amp; Nông nghiệp bền vững (SGK tr.133–134)</div>
+          <div class="grid-sim">
+            <div class="control-box">
+              <div class="ctrl-group">
+                <label>Chọn mô hình ứng dụng thực tiễn</label>
+                <select id="envMode" onchange="updateEnv()">
+                  <option value="oil">1. Xử lí sự cố tràn dầu bằng Alcanivorax borkumensis (H 22.4)</option>
+                  <option value="biogas">2. Bể kín Biogas — Archaea sinh khí Methane CH₄</option>
+                  <option value="agri">3. Cải tạo đất: Phân bón vi sinh vs Phân hoá học quá mức</option>
+                </select>
+              </div>
+
+              <div class="ctrl-group">
+                <label id="envVar1Lbl">Mật độ VSV bổ sung <span class="val" id="envVar1Val">75%</span></label>
+                <input type="range" id="envVar1" min="0" max="100" value="75" oninput="updateEnv()">
+              </div>
+
+              <div class="ctrl-group">
+                <label id="envVar2Lbl">Mức độ sục khí O₂ / Độ kín bể <span class="val" id="envVar2Val">80%</span></label>
+                <input type="range" id="envVar2" min="0" max="100" value="80" oninput="updateEnv()">
+              </div>
+
+              <div class="ctrl-group">
+                <label id="envVar3Lbl">Thời gian xử lí / Số vụ mùa <span class="val" id="envVar3Val">15 ngày</span></label>
+                <input type="range" id="envVar3" min="1" max="30" value="15" oninput="updateEnv()">
+              </div>
+            </div>
+
+            <div>
+              <canvas id="envCanvas" width="700" height="290" style="height:290px;"></canvas>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="k" id="envStat1K">Tỉ lệ dầu đã phân huỷ</div><div class="v" id="envStat1V">78%</div></div>
+                <div class="stat-card"><div class="k" id="envStat2K">Mức độ sạch môi trường</div><div class="v" id="envStat2V">Tốt</div></div>
+                <div class="stat-card"><div class="k" id="envStat3K">Sản phẩm / Lợi ích thu hồi</div><div class="v" id="envStat3V" style="font-size:12.5px;">Nước biển sạch</div></div>
+              </div>
+              <div id="envExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13.5px;"></div>
+
+              <div class="mission-box">
+                <h4>🧭 Nhiệm vụ tự học — Vận dụng sinh học môi trường &amp; nông nghiệp:</h4>
+                <ol>
+                  <li>Trong mô hình <strong>Bể Biogas</strong>, kéo thanh "Độ kín bể (kị khí)" xuống thấp: Vì sao lượng khí <code>CH₄</code> giảm mạnh?</li>
+                  <li>Liên hệ câu hỏi SGK tr.137: Vì sao chuyển sang trồng <strong>đậu nành</strong> trên mảnh đất đã trồng khoai trước đó lại giúp duy trì nitrogen trong đất?</li>
+                </ol>
+                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev22b')">👀 Đối chiếu kết luận chuẩn SGK</button>
+                <div class="reveal-box" id="rev22b">
+                  <strong>Kết luận chuẩn (SGK tr.133–134, 137):</strong> <em>Archaea</em> sinh methane hoạt động trong điều kiện <strong>kị khí (bể kín)</strong> phân giải chất thải chăn nuôi tạo khí biogas (CH₄) làm chất đốt và phân hữu cơ sạch. Rễ cây họ đậu (đậu nành) cộng sinh với vi khuẩn <em>Rhizobium</em> cố định N₂ khí quyển thành NH₃, bổ sung nguồn đạm tự nhiên cho đất mà không gây ô nhiễm như phân hoá học.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXP 3: BIOFILM CAVITIES & FUTURE TECH -->
+      <div id="sub-biofilm" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🦷 Mô phỏng Màng sinh học (Biofilm) &amp; Cơ chế gây sâu răng (SGK tr.136)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Lượng đường đơn ăn vào (kẹo, nước ngọt) <span class="val" id="sugarVal">70%</span></label>
+                <input type="range" id="sugarRange" min="0" max="100" value="70" oninput="updateBiofilm()">
+              </div>
+              <div class="ctrl-group">
+                <label>Tần suất đánh răng &amp; vệ sinh kẽ răng <span class="val" id="brushVal">1 lần/ngày</span></label>
+                <input type="range" id="brushRange" min="0" max="3" value="1" oninput="updateBiofilm()">
+              </div>
+            </div>
+            <canvas id="toothCanvas" width="460" height="210" style="height:210px;"></canvas>
+            <div id="toothExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--amber-50); border-left:4px solid var(--amber-500); font-size:13px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🚀 Mô phỏng Công nghệ VSV tương lai (Hình 22.6, SGK tr.135)</div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <div class="ctrl-group">
+                <label>Chọn công nghệ tương lai</label>
+                <select id="futureMode" onchange="updateFuture()">
+                  <option value="concrete">Bê tông tự lành vết nứt nhờ vi khuẩn Bacillus sản sinh đá vôi</option>
+                  <option value="electric">Pin sinh học — Vi khuẩn Shewanella oneidensis tạo điện năng</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label id="futureSliderLbl">Thời gian kích hoạt khi nước thấm vào vết nứt <span class="val" id="futureVal">14 ngày</span></label>
+                <input type="range" id="futureRange" min="0" max="28" value="14" oninput="updateFuture()">
+              </div>
+            </div>
+            <canvas id="futureCanvas" width="460" height="210" style="height:210px;"></canvas>
+            <div id="futureExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUMMARY -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📘 Hệ thống hoá kiến thức cốt lõi Bài 22 (SGK tr.131–137)</div>
+        <div style="overflow-x:auto;">
+          <table class="bio-table">
+            <thead>
+              <tr><th>Nội dung</th><th>Kiến thức trọng tâm chuẩn SGK</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vai trò với tự nhiên &amp; con người</strong></td>
+                <td>Phân giải xác SV thành chất khoáng (tuần hoàn vật chất); VSV tự dưỡng tạo O₂ và chất hữu cơ; cộng sinh hỗ trợ tiêu hoá, miễn dịch, tổng hợp vitamin &amp; amino acid không thay thế; xử lí chất thải độc hại (nhựa, phóng xạ). <em>Tác hại:</em> gây bệnh (lao, uốn ván, loét dạ dày <em>H. pylori</em>...), hỏng thực phẩm, tạo mảng bám biofilm.</td>
+              </tr>
+              <tr>
+                <td><strong>5 Cơ sở khoa học ứng dụng</strong></td>
+                <td>(1) Kích thước hiển vi (0,2 – 700 μm); (2) Sinh trưởng nhanh, sinh sản mạnh (S/V lớn); (3) Tổng hợp &amp; phân giải chất nhanh; (4) Đa dạng di truyền lớn; (5) Phổ sinh thái và dinh dưỡng rộng.</td>
+              </tr>
+              <tr>
+                <td><strong>2 Công nghệ then chốt (H 22.5)</strong></td>
+                <td><strong>Công nghệ lên men:</strong> Thức ăn chăn nuôi; bia, rượu, sữa chua...<br><strong>Công nghệ thu hồi sản phẩm:</strong> Thuốc BVTV sinh học (<em>Bacillus thuringiensis</em> – Bt), thuốc kháng sinh, vaccine, chế phẩm xử lí chất thải rắn &amp; nước thải, phân vi sinh, acid &amp; dung môi hữu cơ...</td>
+              </tr>
+              <tr>
+                <td><strong>Triển vọng &amp; Ngành nghề</strong></td>
+                <td>Kết hợp công nghệ nano, CNTT, AI; nghiên cứu hệ VSV Trái Đất &amp; hệ VSV người; <em>Shewanella oneidensis</em> phát điện; <em>Bacillus</em> tạo đá vôi tự lành bê tông. <strong>Ngành nghề:</strong> Kĩ sư chế biến thực phẩm, dược sĩ, nhân viên xét nghiệm, kĩ sư môi trường, nhà dịch tễ học...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="switchMainTab('quiz', document.querySelectorAll('.main-tab')[3])">Chuyển sang Tự đánh giá &amp; Gửi điểm →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ & EMAIL WEBHOOK -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-title">✅ Tự đánh giá Bài 22 (Chấm điểm tức thì &amp; gửi kết quả về Email giáo viên)</div>
+        <div class="student-bar">
+          <div class="f"><label for="student-name">Họ và tên học sinh *</label><input type="text" id="student-name" placeholder="VD: Nguyễn Văn An"></div>
+          <div class="f"><label for="student-class">Lớp *</label><input type="text" id="student-class" placeholder="VD: 10A1"></div>
+          <div style="font-size:12px; color:var(--slate-600); max-width:260px;">Kết quả làm bài sẽ tự động gửi về Gmail giáo viên ngay sau khi em bấm <strong>Nộp bài</strong>.</div>
+        </div>
+
+        <div id="result-panel">
+          <h3 style="color:var(--mint-700); margin-bottom:10px;">🎉 KẾT QUẢ TỰ ĐÁNH GIÁ BÀI 22</h3>
+          <div class="score-ring"><span class="num" id="final-score">0/10</span><span class="sub" id="correct-count">0/16 ý</span></div>
+          <p id="feedback-message" style="font-weight:700; margin-bottom:10px;"></p>
+          <div id="wrong-questions" style="display:none; text-align:left; max-width:620px; margin:0 auto 12px; padding:12px 14px; border-radius:10px; background:var(--rose-100); color:#881337; font-size:13.5px;"></div>
+          <p id="status-message" style="font-size:13.5px; font-weight:700; color:var(--green-700); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+            <button type="button" class="btn btn-sky" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
+            <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
+          </div>
+        </div>
+
+        <form id="quiz-form">
+          <h4 style="color:var(--mint-700); margin-bottom:8px;">PHẦN 1 (6 điểm): Trắc nghiệm nhiều lựa chọn (8 câu × 0,75 điểm)</h4>
+          <div id="mcq-container"></div>
+
+          <h4 style="color:var(--mint-700); margin:20px 0 8px;">PHẦN 2 (4 điểm): Ghép thẻ đúng loài VSV / sản phẩm ứng dụng theo SGK (8 ô × 0,5 điểm)</h4>
+          <div class="word-bank" id="word-bank"></div>
+          <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:14px; padding:16px; line-height:2.35; font-size:14px;">
+            1. Sản xuất rượu, bia, bánh mì dùng nấm men <span class="drop-zone" data-label="Ô 1 (S. cerevisiae)" data-answer="Saccharomyces cerevisiae">Chọn thẻ</span>; làm sữa chua dùng vi khuẩn <span class="drop-zone" data-label="Ô 2 (Lactobacillus casei)" data-answer="Lactobacillus casei">Chọn thẻ</span>.<br>
+            2. Sản xuất nước tương nhờ nấm mốc tương <span class="drop-zone" data-label="Ô 3 (Aspergillus oryzae)" data-answer="Aspergillus oryzae">Chọn thẻ</span>.<br>
+            3. Thuốc trừ sâu sinh học (thuộc công nghệ thu hồi sản phẩm) dùng vi khuẩn <span class="drop-zone" data-label="Ô 4 (Bacillus thuringiensis)" data-answer="Bacillus thuringiensis (Bt)">Chọn thẻ</span>.<br>
+            4. Xử lí sự cố tràn dầu trên biển nhờ vi khuẩn "ăn" dầu <span class="drop-zone" data-label="Ô 5 (Alcanivorax)" data-answer="Alcanivorax borkumensis">Chọn thẻ</span>; sản xuất khí biogas (CH₄) nhờ <span class="drop-zone" data-label="Ô 6 (Archaea sinh methane)" data-answer="Archaea sinh methane">Chọn thẻ</span>.<br>
+            5. Vi khuẩn sản sinh điện năng là <span class="drop-zone" data-label="Ô 7 (Shewanella)" data-answer="Shewanella oneidensis">Chọn thẻ</span>; vi khuẩn tạo đá vôi tự lành vết nứt bê tông thuộc chi <span class="drop-zone" data-label="Ô 8 (Bacillus)" data-answer="Bacillus">Chọn thẻ</span>.
+          </div>
+          <div class="exp-box" id="exp-drag"></div>
+
+          <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:14px; font-size:15px;">✅ Nộp bài, Xem giải thích &amp; Gửi điểm về Email giáo viên</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const visitedExps = new Set(["sv"]);
+    let quizCompleted = false;
+
+    function switchMainTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      updateProgress();
+      if (id === "lab") { updateSV(); updateFerm(); updateEnv(); updateBiofilm(); updateFuture(); }
+    }
+    function switchSubTab(id, btn) {
+      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("sub-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      visitedExps.add(id);
+      updateProgress();
+      if (id === "env") updateEnv();
+      if (id === "biofilm") { updateBiofilm(); updateFuture(); }
+    }
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function updateProgress() {
+      const checks = document.querySelectorAll("#goalChecklist input[type='checkbox']");
+      let c = 0;
+      checks.forEach(x => { x.closest(".check-item").classList.toggle("checked", x.checked); if (x.checked) c++; });
+      const total = Math.round((c / checks.length) * 35 + (visitedExps.size / 3) * 35 + (quizCompleted ? 30 : 0));
+      document.getElementById("progressText").textContent = total + "%";
+      document.getElementById("progressFill").style.width = total + "%";
+    }
+    function checkDebate(isRight) {
+      const fb = document.getElementById("debateFb");
+      if (isRight) {
+        fb.style.color = "#15803d";
+        fb.textContent = "✅ Chính xác! Đa số VSV đóng vai trò không thể thiếu trong vòng tuần hoàn vật chất tự nhiên, cung cấp O₂, cộng sinh hỗ trợ tiêu hoá & miễn dịch ở người, chế biến thực phẩm, làm thuốc và xử lí môi trường. Ta chỉ kìm hãm/tiêu diệt các VSV gây hại.";
+      } else {
+        fb.style.color = "#b45309";
+        fb.textContent = "⚠️ Chưa đúng! Nếu tiêu diệt hết VSV, vòng tuần hoàn vật chất tự nhiên sẽ ngừng lại, rác hữu cơ không được phân giải, cây trồng thiếu khoáng và hệ tiêu hoá/miễn dịch người bị tổn hại nặng (SGK tr.131).";
+      }
+    }
+
+    // ==================== EXP 1: S/V & FERMENTATION ====================
+    let fermO2 = "anaerobic";
+    function setFermO2(mode) {
+      fermO2 = mode;
+      document.getElementById("o2Anaerobic").classList.toggle("active", mode === "anaerobic");
+      document.getElementById("o2Aerobic").classList.toggle("active", mode === "aerobic");
+      updateFerm();
+    }
+    function updateSV() {
+      const d = Number(document.getElementById("sizeRange").value);
+      const label = d <= 3 ? `${d} μm (Vi khuẩn)` : d <= 12 ? `${d} μm (Nấm men)` : `${d} μm (TB nhân thực lớn)`;
+      document.getElementById("sizeVal").textContent = label;
+      document.getElementById("svOut").textContent = (6 / d).toFixed(2) + " μm⁻¹";
+      updateFerm();
+    }
+    function updateFerm() {
+      const d = Number(document.getElementById("sizeRange").value);
+      const sp = document.getElementById("fermSpecies").value;
+      const temp = Number(document.getElementById("fermTemp").value);
+      const hrs = Number(document.getElementById("fermTime").value);
+      document.getElementById("fermTempVal").textContent = temp + "°C";
+      document.getElementById("fermTimeVal").textContent = hrs + " giờ";
+
+      const cfg = {
+        yeast: { optT: 30, needO2: "anaerobic", prod: "Bia / Rượu / Bánh mì", eq: "Tinh bột ──▶ Glucose ──(Nấm men S. cerevisiae, kị khí)──▶ <strong>Ethanol (rượu ethylic) + CO₂</strong>" },
+        lactic: { optT: 40, needO2: "anaerobic", prod: "Sữa chua / Pho mát", eq: "Glucose ──(Vi khuẩn lactic Lactobacillus casei, kị khí)──▶ <strong>Lactic acid</strong>" },
+        mold: { optT: 32, needO2: "aerobic", prod: "Nước tương / Xì dầu", eq: "Protein đậu tương + Tinh bột ──(Nấm mốc Aspergillus oryzae, hiếu khí)──▶ <strong>Amino acid + Đường (Nước tương)</strong>" }
+      }[sp];
+
+      const tempEff = temp > 55 ? 0.05 : Math.max(0.1, 1 - Math.abs(temp - cfg.optT) / 26);
+      const o2Eff = fermO2 === cfg.needO2 ? 1 : 0.25;
+      const timeEff = Math.min(1, hrs / 24);
+      const yieldPct = Math.round(tempEff * o2Eff * timeEff * 100);
+
+      document.getElementById("fermYield").textContent = yieldPct + "%";
+      document.getElementById("fermProduct").textContent = temp > 55 ? "Chết men (Quá nóng!)" : (fermO2 !== cfg.needO2 ? "Sai điều kiện O₂!" : cfg.prod);
+      document.getElementById("fermEquation").innerHTML = `${cfg.eq}<br><span style="color:#475569; font-size:12.5px;">${temp > 55 ? "⚠️ Nhiệt độ >55°C làm biến tính enzyme, VSV bị tiêu diệt!" : fermO2 !== cfg.needO2 ? (cfg.needO2 === "anaerobic" ? "⚠️ Có quá nhiều O₂ làm VSV chuyển sang hô hấp hiếu khí, giảm mạnh hiệu suất lên men!" : "⚠️ Nấm mốc Aspergillus oryzae cần O₂ (hiếu khí) để sinh trưởng mạnh và tiết protease/amylase!") : "✅ Điều kiện nhiệt độ và khí O₂ phù hợp cho quy trình sản xuất."}</span>`;
+
+      // Draw S/V cube comparison + Fermentation curve
+      const c = document.getElementById("fermCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Left panel: S/V visual
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(10, 10, 260, 285);
+      ctx.strokeStyle = "#e2e8f0"; ctx.strokeRect(10, 10, 260, 285);
+      ctx.fillStyle = "#0f766e"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+      ctx.fillText("Tỉ lệ S/V theo kích thước tế bào", 28, 34);
+
+      const boxSize = Math.min(130, 28 + d * 2.1);
+      const bx = 140 - boxSize / 2, by = 140 - boxSize / 2;
+      ctx.fillStyle = "rgba(20, 184, 166, 0.25)";
+      ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 3;
+      ctx.fillRect(bx, by, boxSize, boxSize);
+      ctx.strokeRect(bx, by, boxSize, boxSize);
+      ctx.fillStyle = "#0f766e"; ctx.font = "bold 12px JetBrains Mono, monospace";
+      ctx.fillText(`d = ${d} μm`, 100, 232);
+      ctx.fillText(`S/V = ${(6/d).toFixed(2)} μm⁻¹`, 82, 252);
+      ctx.fillStyle = "#475569"; ctx.font = "11px Be Vietnam Pro, sans-serif";
+      ctx.fillText(d <= 3 ? "Trao đổi chất cực nhanh!" : "Tỉ lệ S/V giảm mạnh khi TB to", 38, 276);
+
+      // Right panel: Fermentation concentration chart
+      const gx = 300, gy = 30, gw = 380, gh = 225;
+      ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+      ctx.fillText("Đồ thị cơ chất (đường) & sản phẩm lên men", gx + 30, 24);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx + 30, gy + 10); ctx.lineTo(gx + 30, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+
+      // Substrate decreasing curve
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let h = 0; h <= hrs; h++) {
+        const px = gx + 30 + (h / 48) * (gw - 40);
+        const sub = Math.max(8, 100 - (h / 48) * yieldPct * 1.15);
+        const py = gy + gh - (sub / 100) * (gh - 25);
+        if (h === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Product increasing curve
+      ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let h = 0; h <= hrs; h++) {
+        const px = gx + 30 + (h / 48) * (gw - 40);
+        const pr = Math.min(100, (h / Math.max(1, hrs)) * yieldPct);
+        const py = gy + gh - (pr / 100) * (gh - 25);
+        if (h === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Legend
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(gx + 40, gy + gh + 16, 14, 6);
+      ctx.fillStyle = "#334155"; ctx.font = "600 11.5px Be Vietnam Pro, sans-serif"; ctx.fillText("Cơ chất ban đầu", gx + 60, gy + gh + 23);
+      ctx.fillStyle = "#0d9488"; ctx.fillRect(gx + 190, gy + gh + 16, 14, 6);
+      ctx.fillStyle = "#334155"; ctx.fillText("Sản phẩm lên men", gx + 210, gy + gh + 23);
+    }
+
+    // ==================== EXP 2: OIL SPILL / BIOGAS / AGRI ====================
+    function updateEnv() {
+      const mode = document.getElementById("envMode").value;
+      const v1 = Number(document.getElementById("envVar1").value);
+      const v2 = Number(document.getElementById("envVar2").value);
+      const v3 = Number(document.getElementById("envVar3").value);
+
+      const c = document.getElementById("envCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      if (mode === "oil") {
+        document.getElementById("envVar1Lbl").innerHTML = `Mật độ VK Alcanivorax borkumensis <span class="val" id="envVar1Val">${v1}%</span>`;
+        document.getElementById("envVar2Lbl").innerHTML = `Hàm lượng O₂ &amp; chất khoáng <span class="val" id="envVar2Val">${v2}%</span>`;
+        document.getElementById("envVar3Lbl").innerHTML = `Thời gian xử lí sự cố <span class="val" id="envVar3Val">${v3} ngày</span>`;
+
+        const cleaned = Math.min(98, Math.round((v1 / 100) * (0.3 + 0.7 * v2 / 100) * (v3 / 22) * 100));
+        document.getElementById("envStat1K").textContent = "Tỉ lệ dầu đã phân huỷ";
+        document.getElementById("envStat1V").textContent = cleaned + "%";
+        document.getElementById("envStat2K").textContent = "Chất lượng nước biển";
+        document.getElementById("envStat2V").textContent = cleaned > 75 ? "Sạch an toàn" : cleaned > 40 ? "Đang phục hồi" : "Ô nhiễm nặng";
+        document.getElementById("envStat3K").textContent = "Tác nhân sinh học";
+        document.getElementById("envStat3V").textContent = "Alcanivorax";
+        document.getElementById("envExplain").innerHTML = `<strong>Xử lí tràn dầu bằng VSV (Hình 22.4, SGK tr.134):</strong> Vi khuẩn "ăn" dầu <em>Alcanivorax borkumensis</em> hấp thụ và phân giải hydrocarbon trong dầu mỏ thành chất vô hại, hiệu quả cao, ít tốn kém và không gây ô nhiễm thứ cấp.`;
+
+        // Draw ocean & shrinking oil slick
+        ctx.fillStyle = "#bae6fd"; ctx.fillRect(0, 0, c.width, c.height);
+        const oilRad = Math.max(8, (1 - cleaned / 100) * 210);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.beginPath(); ctx.ellipse(350, 145, oilRad * 1.35, oilRad * 0.58, 0.1, 0, Math.PI * 2); ctx.fill();
+        // Bacteria dots eating oil
+        const dots = Math.round(v1 * 0.7);
+        ctx.fillStyle = "#10b981";
+        for (let i = 0; i < dots; i++) {
+          const ang = i * 2.399;
+          const r = (i % 10) * (oilRad * 0.12) + 12;
+          ctx.beginPath(); ctx.arc(350 + Math.cos(ang) * r * 1.2, 145 + Math.sin(ang) * r * 0.6, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#0369a1"; ctx.font = "bold 14px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`Vết dầu còn lại: ${100 - cleaned}% (Mặt biển sau ${v3} ngày xử lí)`, 22, 30);
+      } else if (mode === "biogas") {
+        document.getElementById("envVar1Lbl").innerHTML = `Lượng chất thải chăn nuôi nạp vào <span class="val" id="envVar1Val">${v1}%</span>`;
+        document.getElementById("envVar2Lbl").innerHTML = `Độ kín bể (Môi trường kị khí) <span class="val" id="envVar2Val">${v2}%</span>`;
+        document.getElementById("envVar3Lbl").innerHTML = `Thời gian ủ phân giải <span class="val" id="envVar3Val">${v3} ngày</span>`;
+
+        const ch4 = Math.round((v1 / 100) * Math.pow(v2 / 100, 1.4) * Math.min(1, v3 / 15) * 100);
+        document.getElementById("envStat1K").textContent = "Sản lượng khí Biogas (CH₄)";
+        document.getElementById("envStat1V").textContent = ch4 + " m³/tháng";
+        document.getElementById("envStat2K").textContent = "Khả năng giảm mùi/ô nhiễm";
+        document.getElementById("envStat2V").textContent = v2 > 75 ? "Rất tốt" : "Kém (Hở khí O₂)";
+        document.getElementById("envStat3K").textContent = "Sản phẩm kép";
+        document.getElementById("envStat3V").textContent = "Khí đốt + Phân hữu cơ";
+        document.getElementById("envExplain").innerHTML = `<strong>Bể Biogas quy mô hộ gia đình (SGK tr.134):</strong> Chất thải chăn nuôi trong <strong>bể kín kị khí</strong> được <strong>Archaea sinh methane</strong> phân giải tạo khí CH₄ làm chất đốt sạch, đồng thời tận dụng bã thải làm phân hữu cơ tốt cho cây trồng.`;
+
+        // Draw biogas dome
+        ctx.fillStyle = "#f1f5f9"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(240, 195, 115, Math.PI, 0); ctx.lineTo(355, 250); ctx.lineTo(125, 250); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#78350f"; ctx.fillRect(138, 190, 204, 52);
+        // Gas chamber
+        ctx.fillStyle = `rgba(245, 158, 11, ${0.15 + ch4 / 130})`;
+        ctx.beginPath(); ctx.arc(240, 190, 102, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#b45309"; ctx.font = "bold 14px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`Khí CH₄: ${ch4}%`, 200, 152);
+        // Pipe to stove flame
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(240, 80); ctx.lineTo(240, 48); ctx.lineTo(520, 48); ctx.lineTo(520, 195); ctx.stroke();
+        if (ch4 > 20) {
+          const fh = 18 + ch4 * 0.55;
+          ctx.fillStyle = "#0ea5e9";
+          ctx.beginPath(); ctx.ellipse(520, 185 - fh / 2, 18, fh / 2, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.ellipse(520, 185 - fh / 3, 9, fh / 3, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#1e293b"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
+        ctx.fillText(ch4 > 20 ? "🔥 Bếp gas sinh học đang cháy!" : "⚠️ Cần đậy kín bể (kị khí) để tạo CH₄", 415, 232);
+      } else {
+        document.getElementById("envVar1Lbl").innerHTML = `Tỉ lệ dùng Phân vi sinh &amp; Thuốc BVTV Bt <span class="val" id="envVar1Val">${v1}%</span>`;
+        document.getElementById("envVar2Lbl").innerHTML = `Cân bằng độ ẩm &amp; hữu cơ đất <span class="val" id="envVar2Val">${v2}%</span>`;
+        document.getElementById("envVar3Lbl").innerHTML = `Số vụ canh tác <span class="val" id="envVar3Val">${Math.ceil(v3/5)} vụ</span>`;
+
+        const soilHealth = Math.round(25 + v1 * 0.55 + v2 * 0.2);
+        const yieldVal = Math.round(45 + v1 * 0.4 + v2 * 0.15);
+        document.getElementById("envStat1K").textContent = "Độ phì nhiêu &amp; Đạm đất";
+        document.getElementById("envStat1V").textContent = soilHealth + "/100";
+        document.getElementById("envStat2K").textContent = "Năng suất bền vững";
+        document.getElementById("envStat2V").textContent = yieldVal + "%";
+        document.getElementById("envStat3K").textContent = "Tồn dư hoá chất độc";
+        document.getElementById("envStat3V").textContent = v1 > 65 ? "Rất thấp (An toàn)" : "Cao (Nguy cơ ô nhiễm)";
+        document.getElementById("envExplain").innerHTML = `<strong>Ứng dụng VSV trong nông nghiệp (SGK tr.133):</strong> Phân vi sinh cố định N₂ → NH₃, chuyển hoá lân khó tiêu thành dễ tiêu, phân giải mùn; thuốc trừ sâu vi sinh (<em>Bacillus thuringiensis</em> – Bt) diệt sâu bệnh hiệu quả mà không tồn dư độc hại.`;
+
+        // Draw soil & crops
+        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(0, 0, c.width, 170);
+        ctx.fillStyle = v1 > 50 ? "#713f12" : "#a8a29e"; ctx.fillRect(0, 170, c.width, 120);
+        const plantH = 40 + yieldVal * 0.9;
+        for (let i = 0; i < 6; i++) {
+          const px = 90 + i * 105;
+          ctx.strokeStyle = "#15803d"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(px, 172); ctx.lineTo(px, 172 - plantH); ctx.stroke();
+          ctx.fillStyle = "#22c55e";
+          ctx.beginPath(); ctx.ellipse(px - 16, 172 - plantH * 0.65, 18, 9, -0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(px + 16, 172 - plantH * 0.75, 18, 9, 0.4, 0, Math.PI * 2); ctx.fill();
+          // Root nodules if biofertilizer is high
+          if (v1 > 40) {
+            ctx.fillStyle = "#facc15";
+            for (let k = 0; k < 4; k++) {
+              ctx.beginPath(); ctx.arc(px - 12 + k * 8, 195 + (k % 2) * 18, 4.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+        ctx.fillStyle = "#fef9c3"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText(v1 > 40 ? "Đất tơi xốp giàu vi khuẩn cố định đạm (Rhizobium) & phân giải lân" : "Đất bạc màu do lạm dụng phân hoá học — hãy tăng tỉ lệ phân vi sinh!", 24, 268);
+      }
+    }
+
+    // ==================== EXP 3: BIOFILM & FUTURE ====================
+    function updateBiofilm() {
+      const sugar = Number(document.getElementById("sugarRange").value);
+      const brush = Number(document.getElementById("brushRange").value);
+      document.getElementById("sugarVal").textContent = sugar + "%";
+      document.getElementById("brushVal").textContent = brush + " lần/ngày";
+
+      const plaque = Math.max(5, Math.min(100, sugar - brush * 24 + 15));
+      const ph = Math.max(4.1, 7.0 - (plaque / 100) * 2.8);
+      const risk = ph < 5.5;
+
+      const c = document.getElementById("toothCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+
+      // Tooth crown
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(145, 38, 170, 120, 36); ctx.fill(); ctx.stroke();
+
+      // Biofilm plaque layer
+      ctx.fillStyle = `rgba(234, 179, 8, ${plaque / 120})`;
+      ctx.fillRect(148, 118 - plaque * 0.4, 164, plaque * 0.4 + 38);
+
+      // Cavity erosion if pH < 5.5
+      if (risk) {
+        const cav = (5.5 - ph) * 18;
+        ctx.fillStyle = "#451a03";
+        ctx.beginPath(); ctx.arc(230, 86, Math.max(6, cav), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+      ctx.fillText(`pH bề mặt men răng: ${ph.toFixed(1)} ${risk ? "⚠️ Men răng bị ăn mòn!" : "✅ Men răng an toàn"}`, 90, 192);
+
+      document.getElementById("toothExplain").innerHTML = risk
+        ? `<strong>⚠️ Nguy cơ sâu răng cao (pH = ${ph.toFixed(1)} &lt; 5,5):</strong> Vi khuẩn trong mảng bám (biofilm, bao bởi chất nền polysaccharide) lên men đường đơn thành <strong>lactic acid</strong> làm giảm pH, phá vỡ cấu trúc men răng (SGK tr.136).`
+        : `<strong>✅ Bảo vệ men răng tốt (pH = ${ph.toFixed(1)}):</strong> Giảm đường đơn và đánh răng đều giúp phá vỡ màng sinh học biofilm, ngăn tích tụ lactic acid.`;
+    }
+
+    function updateFuture() {
+      const mode = document.getElementById("futureMode").value;
+      const val = Number(document.getElementById("futureRange").value);
+      const c = document.getElementById("futureCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      if (mode === "concrete") {
+        document.getElementById("futureSliderLbl").innerHTML = `Thời gian tự lành vết nứt <span class="val" id="futureVal">${val} ngày</span>`;
+        const healPct = Math.round((val / 28) * 100);
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(20, 30, 420, 145);
+        // Crack narrowing as CaCO3 fills
+        const crackW = Math.max(2, 22 * (1 - healPct / 100));
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = crackW;
+        ctx.beginPath(); ctx.moveTo(230, 30); ctx.lineTo(212, 95); ctx.lineTo(246, 175); ctx.stroke();
+        // Limestone crystals
+        ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = Math.max(0, 18 * (healPct / 100));
+        ctx.beginPath(); ctx.moveTo(230, 30); ctx.lineTo(212, 95); ctx.lineTo(246, 175); ctx.stroke();
+        ctx.fillStyle = "#0f766e"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`Độ hàn gắn vết nứt bằng đá vôi (CaCO₃): ${healPct}%`, 88, 198);
+        document.getElementById("futureExplain").innerHTML = `<strong>Bê tông tự lành vết nứt (Hình 22.6b, SGK tr.135):</strong> Vi khuẩn <em>Bacillus</em> nằm tiềm sinh trong bê tông sẽ thức dậy khi nước thấm qua vết nứt và sản sinh đá vôi lấp kín vết nứt công trình.`;
+      } else {
+        document.getElementById("futureSliderLbl").innerHTML = `Hoạt động trao đổi chất của Shewanella <span class="val" id="futureVal">${Math.round(val / 28 * 100)}%</span>`;
+        const volt = (val / 28 * 1.2).toFixed(2);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(20, 26, 420, 150);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(55, 56, 120, 90);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("Shewanella", 78, 105);
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(175, 100); ctx.lineTo(315, 100); ctx.stroke();
+        // Light bulb glow
+        ctx.fillStyle = `rgba(250, 204, 21, ${0.15 + val / 32})`;
+        ctx.beginPath(); ctx.arc(365, 100, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(365, 100, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f766e"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
+        ctx.fillText(`Hiệu điện thế phát sinh: ${volt} V`, 145, 198);
+        document.getElementById("futureExplain").innerHTML = `<strong>Sản xuất điện năng từ vi khuẩn (Hình 22.6a, SGK tr.135):</strong> Vi khuẩn <em>Shewanella oneidensis</em> có khả năng chuyển electron ra ngoài màng tế bào để sản sinh dòng điện sinh học sạch.`;
+      }
+    }
+
+    // ==================== QUIZ + EMAIL WEBHOOK ====================
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
+    const LESSON_LABEL = "Bài 22: Vai trò và ứng dụng của vi sinh vật";
+    let isSubmitted = false, lastReportData = null;
+
+    const mcqData = [
+      { id: "q1", question: "Câu 1: Vai trò nào sau đây là vai trò của vi sinh vật đối với TỰ NHIÊN?", options: ["Phân giải xác sinh vật thành chất khoáng đảm bảo vòng tuần hoàn vật chất.", "Sản xuất vaccine và thuốc kháng sinh quy mô công nghiệp.", "Sản xuất bột giặt sinh học tẩy vết bẩn.", "Chẩn đoán bệnh bằng kĩ thuật PCR."], correct: 0, explanation: "Đối với tự nhiên, VSV phân giải chất thải/xác SV thành chất khoáng, VSV tự dưỡng tạo O₂ và chất hữu cơ, cộng sinh với nhiều loài (Hình 22.1, SGK tr.131)." },
+      { id: "q2", question: "Câu 2: Cơ sở khoa học giúp vi sinh vật có tốc độ trao đổi chất và sinh trưởng vượt trội để ứng dụng vào thực tiễn là:", options: ["Kích thước cơ thể rất lớn.", "Kích thước hiển vi, tỉ lệ diện tích/thể tích (S/V) lớn.", "Chỉ có một hình thức dinh dưỡng duy nhất.", "Thời gian thế hệ rất dài."], correct: 1, explanation: "Kích thước nhỏ tạo tỉ lệ S/V lớn giúp tốc độ trao đổi chất trên mỗi đơn vị thể tích cao vượt trội (SGK tr.132)." },
+      { id: "q3", question: "Câu 3: Màng sinh học (biofilm) do vi sinh vật tạo ra trên răng gây sâu răng theo cơ chế nào?", options: ["Tiết khí O₂ ăn mòn men răng.", "Lên men đường đơn thành lactic acid làm giảm pH, phá vỡ cấu trúc men răng.", "Hấp thụ trực tiếp canxi trong tủy răng.", "Tạo khí methane phá huỷ lợi."], correct: 1, explanation: "Vi khuẩn trong mảng bám lên men đường đơn thành lactic acid làm giảm pH, phá vỡ cấu trúc men răng (SGK tr.136)." },
+      { id: "q4", question: "Câu 4: Hai công nghệ đóng vai trò then chốt trong công nghệ vi sinh vật (Hình 22.5) là:", options: ["Công nghệ lên men và công nghệ thu hồi sản phẩm.", "Công nghệ nhiệt điện và công nghệ khai khoáng.", "Công nghệ đóng tàu và công nghệ luyện kim.", "Công nghệ tách nước và công nghệ đông lạnh."], correct: 0, explanation: "Theo Hình 22.5 (SGK tr.135), hai công nghệ then chốt là Công nghệ lên men và Công nghệ thu hồi sản phẩm." },
+      { id: "q5", question: "Câu 5: Trong y dược, các sản phẩm như insulin, hormone sinh trưởng, cytokine, interferon được sản xuất nhờ:", options: ["Công nghệ tái tổ hợp ở vi khuẩn và nấm men.", "Phơi khô vi khuẩn ngoài ánh nắng.", "Đun sôi nước biển ở 100°C.", "Lên men dầu mỏ trên biển."], correct: 0, explanation: "Công nghệ tái tổ hợp ở vi khuẩn và nấm men tạo ra insulin, hormone sinh trưởng, cytokine, interferon... (SGK tr.134)." },
+      { id: "q6", question: "Câu 6: Các enzyme nào do vi sinh vật sinh ra được bổ sung vào bột giặt sinh học giúp tẩy sạch vết bẩn khó sạch?", options: ["Amylase, lipase, protease.", "Chỉ có cellulose và tinh bột.", "Chỉ có khí methane và CO₂.", "Chỉ có muối khoáng."], correct: 0, explanation: "Amylase, lipase, protease do VSV sinh ra được bổ sung vào bột giặt sinh học và ngành thuộc da (SGK tr.134)." },
+      { id: "q7", question: "Câu 7: Vi khuẩn nào được phát hiện là tác nhân gây phần lớn các trường hợp loét dạ dày tá tràng (SGK tr.132)?", options: ["Lactobacillus casei.", "Helicobacter pylori.", "Alcanivorax borkumensis.", "Shewanella oneidensis."], correct: 1, explanation: "Robin Warren và Barry Marshall đã chứng minh vi khuẩn Helicobacter pylori là tác nhân gây phần lớn các trường hợp loét dạ dày tá tràng (SGK tr.132)." },
+      { id: "q8", question: "Câu 8: Vì sao chuyển sang trồng đậu nành trên mảnh đất đã trồng khoai trước đó lại có tác dụng duy trì nitrogen trong đất?", options: ["Đậu nành không cần nitrogen để sống.", "Rễ đậu nành cộng sinh với vi khuẩn cố định N₂ khí quyển thành NH₃ làm giàu đạm cho đất.", "Cây đậu nành tự tạo ra phân hoá học.", "Cây khoai tiêu diệt hết vi khuẩn đất."], correct: 1, explanation: "Vi khuẩn cố định đạm (Rhizobium) cộng sinh ở nốt sần rễ cây họ đậu chuyển hoá N₂ thành NH₃ bổ sung nitrogen tự nhiên cho đất (SGK tr.133, 137)." }
+    ];
+
+    const dragWords = ["Saccharomyces cerevisiae", "Lactobacillus casei", "Aspergillus oryzae", "Bacillus thuringiensis (Bt)", "Alcanivorax borkumensis", "Archaea sinh methane", "Shewanella oneidensis", "Bacillus"];
+    let selectedChip = null;
+
+    function initQuiz() {
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
+        <div class="q-block">
+          <div class="q-text">${item.question}</div>
+          <div class="opt-grid">
+            ${item.options.map((opt, idx) => `
+              <label class="opt-label" id="lbl-${item.id}-${idx}">
+                <input type="radio" name="${item.id}" value="${idx}">
+                <span><strong>${letters[idx]}.</strong> ${opt}</span>
+              </label>`).join("")}
+          </div>
+          <div class="exp-box" id="exp-${item.id}"></div>
+        </div>`).join("");
+
+      const bank = document.getElementById("word-bank");
+      [...dragWords].sort(() => Math.random() - 0.5).forEach((w, i) => {
+        const chip = document.createElement("div");
+        chip.className = "drag-chip"; chip.textContent = w; chip.dataset.word = w; chip.id = "chip-" + i;
+        chip.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip === chip) { chip.classList.remove("selected"); selectedChip = null; }
+          else { document.querySelectorAll(".drag-chip").forEach(c => c.classList.remove("selected")); chip.classList.add("selected"); selectedChip = chip; }
+        };
+        bank.appendChild(chip);
+      });
+
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        zone.onclick = () => {
+          if (isSubmitted) return;
+          if (selectedChip) {
+            if (zone.dataset.chipId) { const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block"; }
+            zone.textContent = selectedChip.dataset.word; zone.dataset.value = selectedChip.dataset.word; zone.dataset.chipId = selectedChip.id; zone.classList.add("filled");
+            selectedChip.style.display = "none"; selectedChip.classList.remove("selected"); selectedChip = null;
+          } else if (zone.dataset.chipId) {
+            const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block";
+            zone.textContent = "Chọn thẻ"; delete zone.dataset.value; delete zone.dataset.chipId; zone.classList.remove("filled");
+          }
+        };
+      });
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isSubmitted) return;
+      const name = document.getElementById("student-name").value.trim();
+      const className = document.getElementById("student-class").value.trim();
+      if (!name || !className) { alert("Em hãy nhập đầy đủ Họ và tên và Lớp trước khi nộp bài nhé!"); document.getElementById("student-name").focus(); return; }
+
+      isSubmitted = true; quizCompleted = true; updateProgress();
+      let totalScore = 0, correctItems = 0; const wrongList = []; const letters = ["A", "B", "C", "D"];
+
+      mcqData.forEach((item, idx) => {
+        const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+        const userVal = sel ? parseInt(sel.value, 10) : -1;
+        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
+        const exp = document.getElementById("exp-" + item.id);
+        if (userVal === item.correct) {
+          totalScore += 0.75; correctItems++;
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box correct"; exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
+        } else {
+          wrongList.push(`Câu ${idx + 1}`);
+          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--rose-100)";
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
+          exp.className = "exp-box wrong"; exp.innerHTML = `<strong>❌ Chưa đúng (Đáp án ${letters[item.correct]}):</strong> ${item.explanation}`;
+        }
+        exp.style.display = "block";
+      });
+
+      let dragWrong = 0;
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        if ((zone.dataset.value || "") === zone.dataset.answer) { totalScore += 0.5; correctItems++; zone.style.background = "var(--green-100)"; }
+        else { dragWrong++; zone.style.background = "var(--rose-100)"; wrongList.push(zone.dataset.label); }
+      });
+      const expDrag = document.getElementById("exp-drag");
+      expDrag.className = `exp-box ${dragWrong === 0 ? "correct" : "wrong"}`;
+      expDrag.innerHTML = `<strong>${dragWrong === 0 ? "✅ Hoàn hảo Phần 2!" : "📘 Đáp án chuẩn Phần 2:"}</strong> (1) Saccharomyces cerevisiae – Lactobacillus casei; (2) Aspergillus oryzae; (3) Bacillus thuringiensis (Bt); (4) Alcanivorax borkumensis – Archaea sinh methane; (5) Shewanella oneidensis – Bacillus.`;
+      expDrag.style.display = "block";
+
+      const finalScore = Math.round(totalScore * 10) / 10;
+      document.getElementById("final-score").textContent = `${finalScore}/10`;
+      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
+      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã nắm vững kiến thức Bài 22!" : "👍 Em đã hoàn thành bài tự đánh giá — hãy xem kỹ giải thích bên dưới nhé!";
+      const wrongEl = document.getElementById("wrong-questions");
+      if (wrongList.length) { wrongEl.innerHTML = `<strong>❌ Các câu/ô cần ôn lại:</strong><br>${wrongList.join(", ")}`; }
+      else { wrongEl.style.background = "var(--green-100)"; wrongEl.style.color = "#14532d"; wrongEl.innerHTML = "<strong>✅ Em đã trả lời đúng toàn bộ 16/16 ý!</strong>"; }
+      wrongEl.style.display = "block";
+
+      document.getElementById("submitQuizBtn").style.display = "none";
+      const resPanel = document.getElementById("result-panel");
+      resPanel.style.display = "block"; resPanel.scrollIntoView({ behavior: "smooth" });
+
+      lastReportData = {
+        timestamp: new Date().toLocaleString("vi-VN"),
+        name: name, className: className, lesson: LESSON_LABEL,
+        score: finalScore, correctCount: `${correctItems}/16`,
+        wrongDetails: `[Bài 22] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+      };
+      fetch(WEBHOOK_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(lastReportData)
+      }).then(() => {
+        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 22 tự động về Gmail giáo viên thành công!";
+      }).catch(() => {
+        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động. Em hãy tải file CSV dự phòng gửi giáo viên nhé!";
+      });
+    });
+
+    function exportReportCSV() {
+      if (!lastReportData) return;
+      const csv = "\uFEFFThời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
+        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `KetQua_Bai22_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.click();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateSV(); updateFerm(); updateEnv(); updateBiofilm(); updateFuture(); initQuiz(); updateProgress();
+    });
+  </script>
+</body>
+</html>
