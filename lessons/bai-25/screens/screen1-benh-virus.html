@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 25 — Màn hình 1: Cơ chế lây truyền &amp; Phòng chống Bệnh do Virus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #1c1438 0%, #070d1c 60%, #02050c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tabs { display: inline-flex; padding: 4px; gap: 4px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 13px; }
+    .tab { padding: 7px 13px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #94a3b8; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, rgba(236,72,153,0.34), rgba(168,85,247,0.34)); border-color: #f472b6; color: #fff; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } .tab { padding: 6px 8px; font-size: 11px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #141232 0%, #050a16 100%); border: 1px solid rgba(244, 114, 182, 0.3); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 14, 28, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.65); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
+    .card { background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .btn { padding: 10px 12px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid rgba(56,189,248,0.5); background: rgba(14,165,233,0.28); color: #e0f2fe; width: 100%; }
+    .btn.hot { border-color: rgba(251,146,60,0.7); background: rgba(234,88,12,0.34); color: #ffedd5; }
+    .btn.ok { border-color: rgba(52,211,153,0.7); background: rgba(16,185,129,0.34); color: #d1fae5; }
+    .note { font-size: 11.5px; color: #cbd5e1; line-height: 1.48; }
+    .note b { color: #fde68a; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="tabs">
+        <button class="tab active" id="t1" onclick="setTab(1)">🩸 HIV / T-CD4</button>
+        <button class="tab" id="t2" onclick="setTab(2)">😷 Cúm A (Gai H/N)</button>
+        <button class="tab" id="t3" onclick="setTab(3)">🌿 Virus Thực vật</button>
+      </div>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="banner" id="banner">🩸 HIV tấn công tế bào lympho T-CD4 — Bật thuốc ARV để bảo vệ hệ miễn dịch!</div>
+      </section>
+      <aside class="console">
+        <div id="p1" class="card">
+          <div style="font-size:12px; font-weight:800; color:#f472b6;">VIRUS HIV &amp; HỆ MIỄN DỊCH</div>
+          <button class="btn ok" id="btnArv" onclick="toggleArv()">🛡️ Bật thuốc ức chế ARV (Bảo vệ T-CD4)</button>
+          <div class="note"><b>3 đường lây truyền:</b> Đường máu, tình dục không an toàn, mẹ sang con.<br><b>KHÔNG lây qua:</b> Bắt tay, ôm hôn xã giao, dùng chung bát đũa, muỗi đốt!</div>
+        </div>
+        <div id="p2" class="card" style="display:none;">
+          <div style="font-size:12px; font-weight:800; color:#fbbf24;">VIRUS CÚM A — ĐỘT BIẾN GAI H &amp; N</div>
+          <button class="btn hot" onclick="mutateFlu()">⚡ Kích hoạt Đột biến gai H/N (Chủng mới)</button>
+          <button class="btn ok" onclick="vaccinateFlu()">💉 Tiêm Vaccine Cúm cập nhật mới</button>
+          <div class="note">Hệ gene RNA phân đoạn của Cúm A rất dễ đột biến tạo biến chủng gai <b>H/N mới</b> → cần tiêm nhắc vaccine cúm hằng năm!</div>
+        </div>
+        <div id="p3" class="card" style="display:none;">
+          <div style="font-size:12px; font-weight:800; color:#34d399;">VIRUS THỰC VẬT (KHẢM THUỐC LÁ TMV)</div>
+          <button class="btn hot" onclick="woundPlant()">🐛 Côn trùng chích hút / Tạo vết thương lá</button>
+          <button class="btn" onclick="resetPlant()">🌿 Khôi phục thành Cellulose nguyên vẹn</button>
+          <div class="note">Thành tế bào <b>cellulose</b> rất dày nên virus không tự chui qua được; chúng xâm nhập qua vết thương/rầy rệp rồi lan nhanh qua <b>cầu sinh chất</b>!</div>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.35);">
+          <div class="note"><b>Phòng chống chung:</b> Tiêm vaccine đầy đủ, đeo khẩu trang, rửa tay xà phòng, diệt côn trùng trung gian &amp; tuyệt đối không kì thị người nhiễm HIV.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(f1, f2, d = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
+        g.gain.setValueAtTime(0.05, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    let tab = 1, arv = false, fluMut = 0, fluMatch = true, plantWound = false, plantSpread = 0, t = 0;
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function setTab(n) {
+      beep(660, 480, 0.06); tab = n;
+      [1, 2, 3].forEach(i => { document.getElementById("t" + i).classList.toggle("active", i === n); document.getElementById("p" + i).style.display = i === n ? "flex" : "none"; });
+      const b = document.getElementById("banner");
+      if (n === 1) b.textContent = "🩸 HIV tấn công tế bào lympho T-CD4 — Bật thuốc ARV để bảo vệ hệ miễn dịch!";
+      if (n === 2) b.textContent = "😷 Thử bấm 'Đột biến gai H/N' để xem vì sao kháng thể cũ không nhận ra chủng cúm mới!";
+      if (n === 3) b.textContent = "🌿 Thành cellulose bảo vệ tế bào thực vật — Thử tạo vết thương để xem TMV lan qua cầu sinh chất!";
+    }
+    function toggleArv() {
+      beep(520, 880, 0.1); arv = !arv;
+      document.getElementById("btnArv").textContent = arv ? "⚠️ Tắt thuốc ARV (Quan sát HIV tấn công)" : "🛡️ Bật thuốc ức chế ARV (Bảo vệ T-CD4)";
+      document.getElementById("banner").textContent = arv ? "🛡️ Thuốc ARV tạo lá chắn ức chế nhân lên của HIV, bảo vệ tế bào lympho T-CD4!" : "⚠️ Không có ARV: HIV bám thụ thể và phá hủy dần tế bào miễn dịch T-CD4!";
+    }
+    function mutateFlu() {
+      beep(300, 180, 0.15); fluMut = (fluMut + 1) % 3; fluMatch = false;
+      document.getElementById("banner").textContent = "⚡ Cúm A đã đột biến gai H/N! Kháng thể cũ bị trượt ra — Cần tiêm Vaccine cập nhật!";
+    }
+    function vaccinateFlu() {
+      beep(520, 1020, 0.16); fluMatch = true;
+      document.getElementById("banner").textContent = "💉 Kháng thể mới từ Vaccine đã khớp chính xác và trung hòa chủng Cúm A đột biến!";
+    }
+    function woundPlant() {
+      beep(260, 160, 0.12); plantWound = true; plantSpread = 0;
+      document.getElementById("banner").textContent = "🐛 Virus TMV xâm nhập qua vết thương và lan nhanh sang tế bào kế cận qua cầu sinh chất!";
+    }
+    function resetPlant() {
+      beep(620, 820, 0.08); plantWound = false; plantSpread = 0;
+      document.getElementById("banner").textContent = "🌿 Thành cellulose nguyên vẹn ngăn chặn hoàn toàn virus thực vật xâm nhập!";
+    }
+
+    function loop() {
+      t += 0.025;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+
+      if (tab === 1) {
+        // Blue T-CD4 Lymphocyte center
+        const g = ctx.createRadialGradient(cx - 15, cy - 15, 10, cx, cy, 85);
+        g.addColorStop(0, "#60a5fa"); g.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 82, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "800 14px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Tế bào T-CD4", cx, cy + 5);
+        if (arv) {
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4; ctx.shadowColor = "#34d399"; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.arc(cx, cy, 108, 0, 6.28); ctx.stroke(); ctx.shadowBlur = 0;
+        }
+        // Orbiting/attacking HIV virions
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.28 + t * 0.5;
+          const d = arv ? 138 + Math.sin(t * 4 + i) * 8 : 96 + Math.sin(t * 5 + i) * 14;
+          const vx = cx + Math.cos(a) * d, vy = cy + Math.sin(a) * d;
+          ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(vx, vy, 13, 0, 6.28); ctx.fill();
+          ctx.fillStyle = "#fef08a"; ctx.font = "700 9px sans-serif"; ctx.fillText("HIV", vx, vy + 3);
+        }
+      } else if (tab === 2) {
+        const spikeCols = ["#fbbf24", "#c084fc", "#34d399"];
+        const sc = spikeCols[fluMut];
+        // Flu A Virus
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * 6.28 + t * 0.3;
+          ctx.strokeStyle = sc; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62);
+          ctx.lineTo(cx + Math.cos(a) * 90, cy + Math.sin(a) * 90); ctx.stroke();
+          ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92, 7, 0, 6.28); ctx.fill();
+        }
+        ctx.fillStyle = "#be123c"; ctx.beginPath(); ctx.arc(cx, cy, 62, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "800 14px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`Cúm A (H${fluMut + 1}N${fluMut + 1})`, cx, cy + 5);
+
+        // Y-shaped Antibodies
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.28 + t * 0.3;
+          const d = fluMatch ? 105 : 148 + Math.sin(t * 6 + i) * 14;
+          const ax = cx + Math.cos(a) * d, ay = cy + Math.sin(a) * d;
+          ctx.save(); ctx.translate(ax, ay); ctx.rotate(a + Math.PI);
+          ctx.strokeStyle = fluMatch ? sc : "#94a3b8"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(0, 0); ctx.lineTo(10, -10); ctx.moveTo(0, 0); ctx.lineTo(10, 10); ctx.stroke();
+          ctx.restore();
+        }
+      } else {
+        if (plantWound) plantSpread = Math.min(1, plantSpread + 0.006);
+        // 3 adjacent plant cells with thick cellulose walls & plasmodesmata channels
+        const cw = 115, ch = 150;
+        [-1, 0, 1].forEach((idx, k) => {
+          const px = cx + idx * (cw + 12) - cw / 2, py = cy - ch / 2;
+          const infected = plantWound && plantSpread > k * 0.3;
+          ctx.fillStyle = infected ? "rgba(234, 179, 8, 0.35)" : "rgba(16, 185, 129, 0.25)";
+          ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.roundRect(px, py, cw, ch, 14); ctx.fill(); ctx.stroke();
+          if (infected) {
+            ctx.fillStyle = "#f43f5e";
+            for (let m = 0; m < 4; m++) { ctx.beginPath(); ctx.roundRect(px + 22 + m * 20, py + 45 + (m % 2) * 35, 16, 6, 3); ctx.fill(); }
+          }
+        });
+        // Plasmodesmata bridges
+        [-1, 1].forEach(side => {
+          ctx.fillStyle = plantWound ? "#fbbf24" : "#34d399";
+          ctx.fillRect(cx + side * (cw / 2 + 6) - 10, cy - 8, 20, 16);
+        });
+        // Wound gap on left cell
+        if (plantWound) {
+          ctx.fillStyle = "#ef4444"; ctx.fillRect(cx - cw * 1.5 - 16, cy - 16, 14, 32);
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    resize(); setTab(1); loop();
+  </script>
+</body>
+</html>

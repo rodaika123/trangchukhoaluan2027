@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện tập Bài 22 – Vai trò và ứng dụng của vi sinh vật</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --secondary: #0284c7;
+      --bg: #f0fdf4;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 24px 28px; border-radius: 16px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+    .student-badge { background: rgba(255, 255, 255, 0.2); padding: 8px 16px; border-radius: 30px; font-weight: 600; font-size: 0.9rem; display: none; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal-card { background: white; padding: 32px; border-radius: 20px; width: 100%; max-width: 450px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-group input { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 1rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .section-card { background: var(--card-bg); border-radius: 16px; padding: 24px; margin-bottom: 22px; border: 1px solid #e2e8f0; }
+    .section-title { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); font-size: 1.15rem; font-weight: 700; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-light); flex-wrap: wrap; }
+    .badge-type { background: var(--primary-light); color: var(--primary-dark); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+    .question-block { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px dashed #e2e8f0; }
+    .question-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .q-text { font-weight: 600; font-size: 1.02rem; margin-bottom: 11px; }
+    .options-grid { display: grid; gap: 9px; }
+    .option-label { display: flex; align-items: flex-start; gap: 11px; padding: 11px 15px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 9px; background: #f1f5f9; padding: 14px; border-radius: 12px; margin-bottom: 16px; border: 2px dashed #94a3b8; min-height: 54px; }
+    .drag-item { background: white; color: var(--primary-dark); border: 2px solid var(--primary); padding: 6px 13px; border-radius: 8px; font-weight: 600; cursor: pointer; user-select: none; font-size: 0.92rem; }
+    .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 145px; min-height: 35px; padding: 4px 11px; margin: 2px 4px; border: 2px dashed var(--secondary); border-radius: 8px; background: #f0f9ff; color: var(--secondary); font-weight: 600; cursor: pointer; font-size: 0.92rem; }
+    .drop-zone.filled { background: white; border-style: solid; border-color: var(--primary); color: var(--primary-dark); }
+    .explanation-box { margin-top: 12px; padding: 13px 15px; border-radius: 10px; font-size: 0.92rem; display: none; }
+    .explanation-box.correct { background: var(--success-bg); border-left: 4px solid var(--success); color: #14532d; }
+    .explanation-box.wrong { background: var(--danger-bg); border-left: 4px solid var(--danger); color: #7f1d1d; }
+    #result-panel { display: none; background: white; border-radius: 16px; padding: 28px; margin-bottom: 22px; border: 2px solid var(--primary); text-align: center; }
+    .score-circle { width: 130px; height: 130px; border-radius: 50%; background: var(--primary-light); color: var(--primary-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 16px; border: 5px solid var(--primary); }
+    .score-number { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+    .score-sub { font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
+    .action-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-card">
+      <h2 style="margin-bottom:8px;">🧬 Kiểm Tra Sinh Học 10</h2>
+      <p style="margin-bottom:16px; font-size:0.93rem; color:var(--text-muted);"><strong>Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật</strong><br>Vui lòng nhập đầy đủ thông tin trước khi bắt đầu.</p>
+      <form id="student-form">
+        <div class="form-group">
+          <label for="student-name">Họ và tên học sinh *</label>
+          <input type="text" id="student-name" placeholder="Nguyễn Văn An" required>
+        </div>
+        <div class="form-group">
+          <label for="student-class">Lớp *</label>
+          <input type="text" id="student-class" placeholder="10A1" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Bắt đầu làm bài 🚀</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Luyện tập Bài 22 – Vai trò và ứng dụng của vi sinh vật</h1>
+        <p style="font-size:0.92rem; opacity:0.93;">Sinh học 10 – Kết nối tri thức (Bài 21: Mục I, II, III, IV)</p>
+      </div>
+      <div class="student-badge" id="header-student-info"></div>
+    </header>
+
+    <div id="result-panel">
+      <h2 style="color: var(--primary-dark); margin-bottom: 14px;">🎉 KẾT QUẢ BÀI LÀM</h2>
+      <div class="score-circle">
+        <span class="score-number" id="final-score">0</span>
+        <span class="score-sub" id="correct-count">0/16 ý đúng</span>
+      </div>
+      <p id="feedback-message" style="font-weight: 600; font-size: 1.05rem; margin-bottom: 10px;"></p>
+      <div id="wrong-questions" style="display: none; text-align: left; max-width: 600px; margin: 0 auto 14px; padding: 14px 16px; border-radius: 10px; background: var(--danger-bg); color: #7f1d1d;"></div>
+      <p id="status-message" style="font-size: 0.95rem; color: var(--success); font-weight: 600; margin-bottom: 14px;"></p>
+      <div class="action-buttons">
+        <button type="button" class="btn btn-secondary" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
+        <button type="button" class="btn btn-primary" style="width:auto;" onclick="location.reload()">🔄 Làm lại bài</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 14px;">👇 Kéo xuống dưới để xem giải thích chi tiết từng câu đúng/sai.</p>
+    </div>
+
+    <form id="quiz-form">
+      <div class="section-card">
+        <div class="section-title">
+          <span class="badge-type">PHẦN 1 (6 điểm)</span>
+          <span>Trắc nghiệm nhiều lựa chọn (8 câu × 0,75 điểm)</span>
+        </div>
+        <div id="mcq-container"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span class="badge-type">PHẦN 2 (4 điểm)</span>
+          <span>Kéo/chạm từ khóa hoàn thành kiến thức cốt lõi Bài 21 (8 ô × 0,5 điểm)</span>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">💡 <em>Chạm vào thẻ từ khóa trong khung rồi chạm vào ô trống tương ứng.</em></p>
+        <div class="word-bank" id="bank-part2"></div>
+        <div class="question-block">
+          <p style="line-height: 2.35;">
+            1. Trong nuôi cấy không liên tục, vi khuẩn phân chia mạnh nhất ở <span class="drop-zone" data-part="2" data-label="Ô 1 (Pha lũy thừa)" data-answer="pha lũy thừa">Thả vào đây</span> và giảm dần số lượng do dinh dưỡng cạn kiệt, chất độc tích lũy ở <span class="drop-zone" data-part="2" data-label="Ô 2 (Pha suy vong)" data-answer="pha suy vong">Thả vào đây</span>.<br>
+            2. Vi sinh vật tự tổng hợp được nhân tố sinh trưởng gọi là <span class="drop-zone" data-part="2" data-label="Ô 3 (VSV nguyên dưỡng)" data-answer="VSV nguyên dưỡng">Thả vào đây</span>; không tự tổng hợp được gọi là <span class="drop-zone" data-part="2" data-label="Ô 4 (VSV khuyết dưỡng)" data-answer="VSV khuyết dưỡng">Thả vào đây</span>.<br>
+            3. Áp suất thẩm thấu cao gây hiện tượng <span class="drop-zone" data-part="2" data-label="Ô 5 (Co nguyên sinh)" data-answer="co nguyên sinh">Thả vào đây</span> làm VSV không phân chia được.<br>
+            4. Thành tế bào vi khuẩn cấu tạo từ <span class="drop-zone" data-part="2" data-label="Ô 6 (Peptidoglycan)" data-answer="peptidoglycan">Thả vào đây</span>, còn thành tế bào nấm cấu tạo từ <span class="drop-zone" data-part="2" data-label="Ô 7 (Chitin)" data-answer="chitin">Thả vào đây</span>.<br>
+            5. Nội bào tử ở <em>Bacillus</em> có lớp vỏ dày chứa <span class="drop-zone" data-part="2" data-label="Ô 8 (Calcium dipicolinate)" data-answer="calcium dipicolinate">Thả vào đây</span> giúp sống tiềm sinh khi gặp bất lợi.
+          </p>
+          <div class="explanation-box" id="exp-part2"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="font-size: 1.1rem; padding: 15px;">✅ Nộp Bài, Xem Giải Thích &amp; Gửi Điểm Về Email Giáo Viên</button>
+    </form>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
+    const LESSON_LABEL = "Bài 21: Trao đổi chất, sinh trưởng và sinh sản ở VSV";
+    let studentInfo = { name: "", className: "" };
+    let isSubmitted = false;
+    let lastReportData = null;
+
+    const mcqData = [
+  {
+    "id": "q1",
+    "question": "Câu 1: Trong tự nhiên, vai trò quan trọng nhất của vi sinh vật dị dưỡng hoại sinh là gì?",
+    "options": [
+      "Phân giải chất hữu cơ thành chất vô cơ, khép kín vòng tuần hoàn vật chất.",
+      "Cung cấp toàn bộ khí oxygen cho Trái Đất.",
+      "Gây bệnh cho tất cả sinh vật khác.",
+      "Làm giảm độ phì nhiêu của đất."
+    ],
+    "correct": 0,
+    "explanation": "VSV phân giải xác sinh vật và chất thải hữu cơ thành chất vô cơ giúp khép kín vòng tuần hoàn vật chất (SGK tr.131)."
+  },
+  {
+    "id": "q2",
+    "question": "Câu 2: Cơ sở khoa học của việc ứng dụng vi sinh vật trong thực tiễn là gì?",
+    "options": [
+      "Kích thước lớn, sinh trưởng chậm.",
+      "Kích thước nhỏ, hấp thụ và chuyển hóa nhanh, sinh trưởng nhanh và đa dạng di truyền.",
+      "Chỉ sống được trong phòng thí nghiệm.",
+      "Không có khả năng thích nghi với môi trường."
+    ],
+    "correct": 1,
+    "explanation": "VSV có tỉ lệ S/V lớn, chuyển hóa mạnh, sinh sản rất nhanh và thích nghi rộng (SGK tr.132)."
+  },
+  {
+    "id": "q3",
+    "question": "Câu 3: Loài vi sinh vật nào được sử dụng để sản xuất rượu vang, bia và làm nở bánh mì?",
+    "options": [
+      "Vi khuẩn Rhizobium.",
+      "Nấm men Saccharomyces cerevisiae.",
+      "Nấm mốc Penicillium.",
+      "Vi khuẩn lao."
+    ],
+    "correct": 1,
+    "explanation": "Nấm men Saccharomyces cerevisiae lên men rượu tạo ethanol và CO₂ làm nở bột bánh mì (SGK tr.133)."
+  },
+  {
+    "id": "q4",
+    "question": "Câu 4: Kháng sinh Penicillin lần đầu tiên được chiết xuất từ nhóm vi sinh vật nào?",
+    "options": [
+      "Nấm mốc Penicillium.",
+      "Vi khuẩn lactic.",
+      "Vi khuẩn lam.",
+      "Trùng giày."
+    ],
+    "correct": 0,
+    "explanation": "Alexander Fleming phát hiện Penicillin từ nấm mốc Penicillium notatum (SGK tr.134)."
+  },
+  {
+    "id": "q5",
+    "question": "Câu 5: Trong xử lí chất thải chăn nuôi tạo khí sinh học (Biogas), nhóm vi sinh vật nào tạo ra khí CH₄?",
+    "options": [
+      "Vi khuẩn hiếu khí quang hợp.",
+      "Vi khuẩn kị khí sinh methane (Methanobacterium).",
+      "Nấm men hiếu khí.",
+      "Tảo đơn bào."
+    ],
+    "correct": 1,
+    "explanation": "Vi khuẩn sinh methane kị khí phân giải chất hữu cơ tạo khí CH₄ làm nhiên liệu sạch (SGK tr.135)."
+  },
+  {
+    "id": "q6",
+    "question": "Câu 6: Chế phẩm thuốc trừ sâu sinh học Bt chứa tinh thể độc diệt sâu hại được sản xuất từ:",
+    "options": [
+      "Vi khuẩn Bacillus thuringiensis.",
+      "Nấm men bánh mì.",
+      "Vi khuẩn E. coli.",
+      "Vi khuẩn lactic."
+    ],
+    "correct": 0,
+    "explanation": "Bacillus thuringiensis tạo tinh thể protein độc đặc hiệu diệt sâu hại nhưng an toàn cho người (SGK tr.134)."
+  },
+  {
+    "id": "q7",
+    "question": "Câu 7: Trong sản xuất nước tương, người ta dùng nấm mốc nào để tiết enzyme protease phân giải protein đậu nành?",
+    "options": [
+      "Aspergillus oryzae.",
+      "Penicillium.",
+      "Bacillus.",
+      "Lactobacillus."
+    ],
+    "correct": 0,
+    "explanation": "Nấm mốc Aspergillus oryzae tiết enzyme protease và amylase phân giải đậu tương thành amino acid (SGK tr.133)."
+  },
+  {
+    "id": "q8",
+    "question": "Câu 8: Phân bón vi sinh cố định đạm cộng sinh trong nốt sần rễ cây họ Đậu chứa vi khuẩn nào?",
+    "options": [
+      "Rhizobium.",
+      "Streptococcus.",
+      "Clostridium.",
+      "Staphylococcus."
+    ],
+    "correct": 0,
+    "explanation": "Vi khuẩn Rhizobium cố định N₂ khí quyển thành NH₃ cung cấp đạm tự nhiên cho cây trồng (SGK tr.134)."
+  }
+];
+
+    const dragWords = ["phân giải","Saccharomyces","Lactobacillus","Aspergillus oryzae","Penicillium","Methanobacterium","Rhizobium","Bacillus thuringiensis"];
+    let selectedChip = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderMCQ();
+      initDragAndDrop("bank-part2", dragWords);
+    });
+
+    document.getElementById("student-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("student-name").value.trim();
+      const className = document.getElementById("student-class").value.trim();
+      if (name && className) {
+        studentInfo = { name, className };
+        document.getElementById("login-modal").style.display = "none";
+        const badge = document.getElementById("header-student-info");
+        badge.textContent = `👤 ${name} | Lớp: ${className}`;
+        badge.style.display = "inline-block";
+      }
+    });
+
+    function renderMCQ() {
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
+        <div class="question-block" id="block-${item.id}">
+          <p class="q-text">${item.question}</p>
+          <div class="options-grid">
+            ${item.options.map((opt, idx) => `
+              <label class="option-label" id="lbl-${item.id}-${idx}">
+                <input type="radio" name="${item.id}" value="${idx}">
+                <span><strong>${letters[idx]}.</strong> ${opt}</span>
+              </label>`).join("")}
+          </div>
+          <div class="explanation-box" id="exp-${item.id}"></div>
+        </div>`).join("");
+    }
+
+    function initDragAndDrop(bankId, words) {
+      const bank = document.getElementById(bankId);
+      [...words].sort(() => Math.random() - 0.5).forEach((word, index) => {
+        const chip = document.createElement("div");
+        chip.className = "drag-item"; chip.textContent = word; chip.dataset.word = word; chip.id = `chip-${index}`;
+        chip.addEventListener("click", () => {
+          if (isSubmitted) return;
+          if (selectedChip === chip) {
+            chip.style.background = "white"; chip.style.color = "var(--primary-dark)"; selectedChip = null;
+          } else {
+            document.querySelectorAll(".drag-item").forEach(c => { c.style.background = "white"; c.style.color = "var(--primary-dark)"; });
+            chip.style.background = "var(--primary)"; chip.style.color = "white"; selectedChip = chip;
+          }
+        });
+        bank.appendChild(chip);
+      });
+
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        zone.addEventListener("click", () => {
+          if (isSubmitted) return;
+          if (selectedChip) {
+            if (zone.dataset.chipId) { const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block"; }
+            zone.textContent = selectedChip.dataset.word; zone.dataset.value = selectedChip.dataset.word; zone.dataset.chipId = selectedChip.id; zone.classList.add("filled");
+            selectedChip.style.display = "none"; selectedChip.style.background = "white"; selectedChip.style.color = "var(--primary-dark)"; selectedChip = null;
+          } else if (zone.dataset.chipId) {
+            const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block";
+            zone.textContent = "Thả vào đây"; delete zone.dataset.value; delete zone.dataset.chipId; zone.classList.remove("filled");
+          }
+        });
+      });
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isSubmitted) return;
+      isSubmitted = true;
+
+      let totalScore = 0, correctItems = 0;
+      const wrongList = [];
+      const letters = ["A", "B", "C", "D"];
+
+      mcqData.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+        const expBox = document.getElementById(`exp-${item.id}`);
+        const userVal = selected ? parseInt(selected.value, 10) : -1;
+        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
+        if (userVal === item.correct) {
+          totalScore += 0.75; correctItems++;
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--success-bg)";
+          expBox.className = "explanation-box correct";
+          expBox.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
+        } else {
+          wrongList.push(`Câu ${idx + 1}`);
+          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--danger-bg)";
+          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--success-bg)";
+          expBox.className = "explanation-box wrong";
+          expBox.innerHTML = `<strong>❌ Chưa đúng. Đáp án đúng là ${letters[item.correct]}:</strong><br>${item.explanation}`;
+        }
+        expBox.style.display = "block";
+      });
+
+      let dragWrong = 0;
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        if ((zone.dataset.value || "") === zone.dataset.answer) {
+          totalScore += 0.5; correctItems++; zone.style.background = "var(--success-bg)";
+        } else {
+          dragWrong++; zone.style.background = "var(--danger-bg)"; wrongList.push(zone.dataset.label);
+        }
+      });
+
+      const exp2 = document.getElementById("exp-part2");
+      exp2.className = `explanation-box ${dragWrong === 0 ? "correct" : "wrong"}`;
+      exp2.innerHTML = `<strong>${dragWrong === 0 ? "✅ Chính xác toàn bộ Phần 2!" : "📘 Đáp án chuẩn Phần 2:"}</strong> (1) pha lũy thừa – pha suy vong; (2) VSV nguyên dưỡng – VSV khuyết dưỡng; (3) co nguyên sinh; (4) peptidoglycan – chitin; (5) calcium dipicolinate.`;
+      exp2.style.display = "block";
+
+      const finalScore = Math.round(totalScore * 10) / 10;
+      document.getElementById("final-score").textContent = `${finalScore}/10`;
+      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
+      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã nắm vững kiến thức Bài 21!" : "👍 Đã hoàn thành bài kiểm tra!";
+      const wrongEl = document.getElementById("wrong-questions");
+      if (wrongList.length) {
+        wrongEl.innerHTML = `<strong>❌ Câu/ô trả lời sai:</strong><br>${wrongList.join("<br>")}`;
+      } else {
+        wrongEl.innerHTML = "<strong>✅ Bạn đã trả lời đúng tất cả 16/16 ý!</strong>";
+        wrongEl.style.background = "var(--success-bg)"; wrongEl.style.color = "#14532d";
+      }
+      wrongEl.style.display = "block";
+
+      document.querySelector('#quiz-form button[type="submit"]').style.display = "none";
+      const resPanel = document.getElementById("result-panel");
+      resPanel.style.display = "block";
+      resPanel.scrollIntoView({ behavior: "smooth" });
+
+      lastReportData = {
+        timestamp: new Date().toLocaleString("vi-VN"),
+        name: studentInfo.name,
+        className: studentInfo.className,
+        lesson: LESSON_LABEL,
+        score: finalScore,
+        correctCount: `${correctItems}/16`,
+        wrongDetails: `[Bài 21] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+      };
+
+      fetch(WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(lastReportData)
+      }).then(() => {
+        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 21 tự động về Gmail giáo viên! Nếu giáo viên chưa nhận được, hãy tải file CSV dự phòng.";
+      }).catch(() => {
+        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động. Hãy dùng nút 'Tải file điểm (.CSV dự phòng)' bên dưới!";
+      });
+    });
+
+    function exportReportCSV() {
+      if (!lastReportData) return;
+      const BOM = "\uFEFF";
+      const csv = BOM + "Thời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
+        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `KetQua_Bai22_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

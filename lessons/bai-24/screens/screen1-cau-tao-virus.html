@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 24 — Màn hình 1: Cấu tạo &amp; 4 dạng hình thái Virus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #1c1438 0%, #070d1c 60%, #02050c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #f5d0fe; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #151233 0%, #050a16 100%); border: 1px solid rgba(244, 114, 182, 0.32); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .chip { background: rgba(5, 12, 26, 0.82); border: 1px solid rgba(244, 114, 182, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fce7f3; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 14, 28, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vbtn { padding: 10px; border-radius: 12px; background: rgba(6,17,31,0.65); border: 1px solid rgba(56,189,248,0.22); color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s; }
+    .vbtn.active { background: linear-gradient(135deg, rgba(236,72,153,0.34), rgba(168,85,247,0.34)); border-color: #f472b6; color: #fff; box-shadow: 0 0 16px rgba(244,114,182,0.25); }
+    .toggle-btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; border: 1px solid rgba(34,211,238,0.6); background: rgba(14,165,233,0.28); color: #e0f2fe; width: 100%; }
+    .toggle-btn.on { background: rgba(16,185,129,0.36); border-color: #34d399; color: #d1fae5; }
+    .card { background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+    .card b { color: #fde68a; }
+    .leds { display: flex; gap: 6px; }
+    .led { width: 10px; height: 10px; border-radius: 50%; background: #1e293b; border: 1.5px solid #475569; }
+    .led.done { background: #34d399; border-color: #a7f3d0; box-shadow: 0 0 8px #34d399; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🦠 KHÁM PHÁ CẤU TẠO &amp; 4 DẠNG HÌNH THÁI VIRUS (BÀI 24)</div>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip" id="hudType">Dạng cầu có vỏ ngoài</div>
+          <div class="chip">Kích thước: <span style="color:#67e8f9; font-family:'JetBrains Mono',monospace;">20–300 nm</span></div>
+        </div>
+        <div class="banner" id="banner">🔬 Bấm "Mở lớp cắt X-Ray" để soi lõi Nucleic acid &amp; vỏ Capsid bên trong!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:800; color:#f472b6;">CHỌN 4 DẠNG VIRUS</span>
+            <div class="leds" id="leds"><span class="led done" id="l0"></span><span class="led" id="l1"></span><span class="led" id="l2"></span><span class="led" id="l3"></span></div>
+          </div>
+          <div class="grid2">
+            <button class="vbtn active" id="v0" onclick="setMode(0)">🔴 Cầu (Có vỏ ngoài)<br><span style="font-size:10.5px; color:#94a3b8;">SARS-CoV-2 / HIV</span></button>
+            <button class="vbtn" id="v1" onclick="setMode(1)">🕷️ Hỗn hợp (Phage)<br><span style="font-size:10.5px; color:#94a3b8;">Thực khuẩn thể T4</span></button>
+            <button class="vbtn" id="v2" onclick="setMode(2)">🧬 Dạng xoắn<br><span style="font-size:10.5px; color:#94a3b8;">Khảm thuốc lá TMV</span></button>
+            <button class="vbtn" id="v3" onclick="setMode(3)">💎 Khối đa diện<br><span style="font-size:10.5px; color:#94a3b8;">Adenovirus (Trần)</span></button>
+          </div>
+          <button class="toggle-btn" id="btnXray" onclick="toggleXray()">🩻 Mở lớp cắt X-Ray (Soi lõi bên trong)</button>
+          <div class="card" id="infoCard"></div>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.35);">
+          <b>Cấu tạo bắt buộc (SGK tr.141):</b> Mọi virus đều chưa có cấu tạo tế bào, gồm 2 thành phần cơ bản: <b>Lõi Nucleic acid (DNA hoặc RNA)</b> + <b>Vỏ protein Capsid</b> (tạo từ các capsomere).
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(f1, f2, d = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
+        g.gain.setValueAtTime(0.05, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    const MODES = [
+      { title: "Dạng cầu có vỏ ngoài (SARS-CoV-2 / HIV)", html: "<b>Cấu tạo:</b> Lõi <b>RNA</b> + Vỏ protein <b>Capsid</b> + <b>Vỏ ngoài phospholipid</b> gắn các <b>gai Glycoprotein</b> làm nhiệm vụ kháng nguyên và bám đặc hiệu lên thụ thể tế bào chủ." },
+      { title: "Dạng hỗn hợp (Thực khuẩn thể Phage T4)", html: "<b>Cấu tạo:</b> Đầu khối đa diện chứa lõi <b>DNA</b>, nối với phần <b>đuôi xoắn</b> có bao đuôi co rút và <b>sợi lông đuôi</b> giúp bám vào vi khuẩn E. coli để bơm DNA vào trong." },
+      { title: "Dạng xoắn (Virus khảm thuốc lá TMV)", html: "<b>Cấu tạo:</b> Virus trần (không có vỏ ngoài). Các đơn vị <b>capsomere</b> xếp xoắn ốc đều đặn bao bọc quanh sợi lõi <b>RNA</b> nằm dọc trục giữa." },
+      { title: "Dạng khối đa diện (Adenovirus)", html: "<b>Cấu tạo:</b> Virus trần gồm 20 mặt tam giác đều tạo thành khối <b>capsid đa diện</b> bền chắc bảo vệ lõi <b>DNA</b> bên trong, có các sợi gai ở đỉnh khối." }
+    ];
+
+    let mode = 0, xray = false, t = 0;
+    const seen = { 0: true, 1: false, 2: false, 3: false };
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function setMode(m) {
+      beep(680, 480, 0.06);
+      mode = m; seen[m] = true;
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById("v" + i).classList.toggle("active", i === m);
+        document.getElementById("l" + i).classList.toggle("done", seen[i]);
+      });
+      document.getElementById("hudType").textContent = MODES[m].title;
+      document.getElementById("infoCard").innerHTML = MODES[m].html;
+    }
+
+    function toggleXray() {
+      beep(460, 880, 0.1);
+      xray = !xray;
+      const btn = document.getElementById("btnXray");
+      btn.classList.toggle("on", xray);
+      btn.textContent = xray ? "🔬 Đóng lớp cắt (Xem mặt ngoài)" : "🩻 Mở lớp cắt X-Ray (Soi lõi bên trong)";
+      document.getElementById("banner").textContent = xray ? "🩻 Chế độ X-Ray: Quan sát rõ lõi Nucleic acid (vàng) bên trong vỏ Capsid!" : "🔬 Chế độ bề mặt: Quan sát hình thái ngoài & gai Glycoprotein!";
+    }
+
+    function drawLabel(x, y, tx, ty, text, col) {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.28); ctx.fill();
+      ctx.font = "700 12px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = tx > x ? "left" : "right";
+      ctx.fillText(text, tx + (tx > x ? 6 : -6), ty + 4);
+      ctx.restore();
+    }
+
+    function loop() {
+      t += 0.018;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.25;
+
+      // Reticle rings
+      ctx.strokeStyle = "rgba(125,211,252,0.1)"; ctx.lineWidth = 1;
+      [0.9, 1.45].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, 6.28); ctx.stroke(); });
+
+      if (mode === 0) {
+        // Enveloped Spherical Virus
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * 6.28 + t * 0.35;
+          const x1 = cx + Math.cos(a) * R, y1 = cy + Math.sin(a) * R;
+          const x2 = cx + Math.cos(a) * (R + 28), y2 = cy + Math.sin(a) * (R + 28);
+          ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.fillStyle = "#fbbf24"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(x2, y2, 8.5, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
+        }
+        const g = ctx.createRadialGradient(cx - 20, cy - 20, 12, cx, cy, R);
+        g.addColorStop(0, xray ? "rgba(244,63,94,0.22)" : "#fb7185");
+        g.addColorStop(1, xray ? "rgba(136,19,55,0.45)" : "#9f1239");
+        ctx.fillStyle = g; ctx.strokeStyle = "#fda4af"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.28); ctx.fill(); ctx.stroke();
+        if (xray) {
+          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy, R * 0.68, 0, 6.28); ctx.stroke();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.2; ctx.shadowColor = "#fde047"; ctx.shadowBlur = 12;
+          ctx.beginPath();
+          for (let k = 0; k <= 40; k++) {
+            const p = (k / 40) * Math.PI * 5;
+            const rx = cx + Math.cos(p + t) * (R * 0.35), ry = cy + Math.sin(p * 0.7) * (R * 0.35);
+            if (k === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+          }
+          ctx.stroke(); ctx.shadowBlur = 0;
+          drawLabel(cx, cy, cx - R - 35, cy - 10, "Lõi RNA", "#fef08a");
+          drawLabel(cx + R * 0.68, cy, cx + R + 35, cy + 35, "Vỏ Capsid", "#c084fc");
+        }
+        drawLabel(cx + R + 22, cy - 30, cx + R + 50, cy - 65, "Gai Glycoprotein", "#fbbf24");
+      } else if (mode === 1) {
+        // Phage T4
+        ctx.save(); ctx.translate(cx, cy - 20);
+        // Tail fibers
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+        [-1, 1].forEach(dir => {
+          [0, 1, 2].forEach(k => {
+            ctx.beginPath(); ctx.moveTo(dir * 14, 75); ctx.lineTo(dir * (52 + k * 14), 48 + k * 14); ctx.lineTo(dir * (68 + k * 16), 115); ctx.stroke();
+          });
+        });
+        // Tail sheath
+        ctx.fillStyle = "#0ea5e9"; ctx.fillRect(-14, 15, 28, 62);
+        // Hexagonal head
+        ctx.fillStyle = xray ? "rgba(56,189,248,0.22)" : "#0284c7";
+        ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.28 - Math.PI / 2;
+          const px = Math.cos(a) * 56, py = -38 + Math.sin(a) * 58;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (xray) {
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, -38, 26, 0, Math.PI * 1.7); ctx.stroke();
+        }
+        ctx.restore();
+        drawLabel(cx + 48, cy - 60, cx + 115, cy - 90, "Đầu Capsid (DNA)", "#7dd3fc");
+        drawLabel(cx + 62, cy + 75, cx + 115, cy + 85, "Sợi lông đuôi", "#38bdf8");
+      } else if (mode === 2) {
+        // Helical TMV
+        for (let i = -5; i <= 5; i++) {
+          const y = cy + i * 22;
+          const xOff = Math.sin(t * 2 + i * 0.6) * 8;
+          ctx.fillStyle = xray ? "rgba(52,211,153,0.3)" : "#10b981";
+          ctx.strokeStyle = "#6ee7b7"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(cx - 56 + xOff, y - 9, 112, 18, 9); ctx.fill(); ctx.stroke();
+        }
+        if (xray) {
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          for (let y = -115; y <= 115; y += 6) {
+            const rx = cx + Math.sin(y * 0.12 + t * 3) * 20;
+            if (y === -115) ctx.moveTo(rx, cy + y); else ctx.lineTo(rx, cy + y);
+          }
+          ctx.stroke();
+        }
+        drawLabel(cx + 56, cy - 40, cx + 115, cy - 60, "Capsomere xoắn", "#6ee7b7");
+      } else {
+        // Icosahedral Adenovirus
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.28;
+          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9);
+          ctx.lineTo(Math.cos(a) * (R + 30), Math.sin(a) * (R + 30)); ctx.stroke();
+          ctx.fillStyle = "#e879f9"; ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 30), Math.sin(a) * (R + 30), 6, 0, 6.28); ctx.fill();
+        }
+        ctx.fillStyle = xray ? "rgba(168,85,247,0.22)" : "#7e22ce";
+        ctx.strokeStyle = "#d8b4fe"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.28;
+          const px = Math.cos(a) * R * 0.92, py = Math.sin(a) * R * 0.92;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (xray) {
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, 5.2); ctx.stroke();
+        }
+        ctx.restore();
+        drawLabel(cx + R * 0.9, cy - 20, cx + R + 55, cy - 50, "Capsid 20 mặt", "#d8b4fe");
+      }
+      requestAnimationFrame(loop);
+    }
+    resize(); setMode(0); loop();
+  </script>
+</body>
+</html>

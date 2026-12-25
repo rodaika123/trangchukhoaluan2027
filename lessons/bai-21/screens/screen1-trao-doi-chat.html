@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Màn hình 1: Game "Tôi là Vi Khuẩn" — Tổng hợp &amp; Phân giải</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #061826;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    #gameCanvas {
+      display: block; width: 100vw; height: 100vh;
+      touch-action: none; cursor: crosshair;
+    }
+
+    /* Compact Top HUD */
+    .hud-top {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; pointer-events: none;
+    }
+    .hud-group {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    .hud-pill {
+      background: rgba(10, 28, 44, 0.84);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 7px 12px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .atp-bar-wrap {
+      width: 112px; height: 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); overflow: hidden;
+    }
+    .atp-bar-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      transition: width 0.2s ease;
+    }
+    .badge-done {
+      border-color: #34d399 !important;
+      background: rgba(6, 78, 59, 0.86) !important;
+      color: #a7f3d0;
+    }
+
+    /* 1-Line Mission Strip */
+    .mission-strip {
+      background: rgba(12, 34, 54, 0.9);
+      border: 1.5px solid #38bdf8;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px; font-weight: 700; color: #e0f2fe;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.32);
+      max-width: 100%;
+    }
+
+    /* Bottom Action Dock */
+    .hud-bottom {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+      width: min(96vw, 760px); pointer-events: none;
+    }
+    .act-btn {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 16px; border-radius: 14px; border: 2px solid transparent;
+      font-family: inherit; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.18s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+    .act-btn:active { transform: scale(0.95); }
+    .btn-enzyme {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: #fff; border-color: #7dd3fc;
+    }
+    .btn-wall {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border-color: #6ee7b7;
+    }
+    .btn-n2 {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff; border-color: #c4b5fd;
+    }
+    .btn-reset {
+      background: rgba(30, 41, 59, 0.88); color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.4); padding: 10px 12px;
+    }
+    .act-btn.locked {
+      opacity: 0.45; filter: grayscale(0.5); cursor: not-allowed;
+      box-shadow: none;
+    }
+    .act-btn.ready-pulse {
+      animation: glowPulse 1.2s infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 22px 4px rgba(250, 204, 21, 0.85); }
+    }
+    .kbd {
+      font-size: 11px; padding: 2px 6px; border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28); font-family: monospace;
+    }
+
+    /* Compact Legend Corner */
+    .mini-legend {
+      position: fixed; bottom: 72px; right: 14px; z-index: 15;
+      background: rgba(10, 28, 44, 0.72); border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px; padding: 8px 10px; font-size: 11.5px; color: #cbd5e1;
+      display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+    /* Victory / Knowledge Summary Popup (Only shown after completing objectives) */
+    .popup-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 10, 20, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .popup-backdrop.open { display: flex; }
+    .popup-card {
+      width: min(94vw, 520px);
+      background: #0f172a; border: 2px solid #34d399; border-radius: 22px;
+      padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .popup-card h2 { color: #34d399; font-size: 1.25rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .takeaway-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0 18px; }
+    .takeaway-item {
+      background: rgba(30, 41, 59, 0.9); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: #e2e8f0;
+    }
+    .takeaway-item strong { color: #7dd3fc; }
+    .popup-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    @media (max-width: 640px) {
+      .mini-legend { display: none; }
+      .mission-strip { font-size: 12px; padding: 6px 12px; }
+      .act-btn { padding: 9px 12px; font-size: 12.5px; }
+      .kbd { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Compact HUD Top -->
+  <div class="hud-top">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span>⚡ ATP</span>
+        <div class="atp-bar-wrap"><div class="atp-bar-fill" id="atpFill"></div></div>
+        <span id="atpText" style="color:#fde047; font-family:monospace;">0/30</span>
+      </div>
+      <div class="hud-pill" id="wallBadge">🛡️ Peptidoglycan: <span id="wallCount">0/1</span></div>
+      <div class="hud-pill" id="n2Badge">🌿 Cố định N₂: <span id="n2Count">0/1</span></div>
+    </div>
+    <div class="mission-strip" id="missionText">🎯 WASD / Kéo chuột bơi gần thức ăn → bấm SPACE phun Enzyme cắt nhỏ rồi ăn!</div>
+  </div>
+
+  <!-- Minimal Icon Legend -->
+  <div class="mini-legend">
+    <div><span class="dot" style="background:#facc15;"></span>Tinh bột → Glucose</div>
+    <div><span class="dot" style="background:#fb7185;"></span>Protein → Amino acid</div>
+    <div><span class="dot" style="background:#fb923c;"></span>Lipid → Acid béo</div>
+    <div><span class="dot" style="background:#a78bfa;"></span>N₂ → 2 NH₃ (16 ATP)</div>
+  </div>
+
+  <!-- Bottom Action Dock -->
+  <div class="hud-bottom">
+    <button class="act-btn btn-enzyme" id="btnEnzyme" onclick="shootEnzyme()">
+      <span>🧪 Phun Enzyme</span><span class="kbd">SPACE</span>
+    </button>
+    <button class="act-btn btn-wall locked" id="btnWall" onclick="buildCellWall()">
+      <span>🛡️ Xây Peptidoglycan (-12 ATP)</span><span class="kbd">E</span>
+    </button>
+    <button class="act-btn btn-n2 locked" id="btnN2" onclick="fixNitrogen()">
+      <span>🌿 Cố định N₂ (-16 ATP)</span><span class="kbd">Q</span>
+    </button>
+    <button class="act-btn btn-reset" onclick="resetGame()" title="Chơi lại">↺</button>
+  </div>
+
+  <!-- Knowledge Takeaway Popup (Shown after completing both synthesis missions) -->
+  <div class="popup-backdrop" id="victoryPopup">
+    <div class="popup-card">
+      <h2>🏆 Hoàn thành! Em đã làm chủ Mục I (SGK tr.122–124)</h2>
+      <p style="font-size:13px; color:#94a3b8;">Kiến thức cốt lõi rút ra từ trải nghiệm <strong>"Tôi là Vi Khuẩn"</strong>:</p>
+      <div class="takeaway-list">
+        <div class="takeaway-item">
+          <strong>1. Phân giải ngoại bào (H 21.3):</strong> Tinh bột, Protein, Lipid quá lớn không qua được màng TB → VSV tiết <strong>enzyme ngoại bào</strong> cắt thành đơn phân (glucose, amino acid, acid béo + glycerol) rồi hấp thụ vào tế bào phân giải tạo <strong>ATP</strong>.
+        </div>
+        <div class="takeaway-item">
+          <strong>2. Sinh tổng hợp – Đồng hoá (H 21.1):</strong> Tế bào dùng <strong>ATP</strong> liên kết các phân tử đơn giản thành đại phân tử như <strong>Peptidoglycan</strong> (thành TB vi khuẩn), Chitin (nấm), Cellulose (tảo lục), Protein (20 amino acid), Lipid, Nucleic acid.
+        </div>
+        <div class="takeaway-item">
+          <strong>3. Cố định Nitrogen (H 21.2):</strong> Vi khuẩn lam, <em>Rhizobium</em> tiêu tốn <strong>16 ATP</strong> chuyển hoá N<sub>2</sub> → <strong>2 NH<sub>3</sub></strong> làm nguồn đạm tổng hợp amino acid.
+        </div>
+      </div>
+      <div class="popup-actions">
+        <button class="act-btn btn-reset" onclick="closePopup()">Chơi tiếp tự do</button>
+        <button class="act-btn btn-wall" onclick="resetGame()">↺ Chơi lại từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let W = window.innerWidth, H = window.innerHeight;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Lightweight Web Audio synth for crisp tactile feedback (no external files)
+    let audioCtx = null;
+    function playTone(freq, dur = 0.08, type = "sine", vol = 0.07) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // Game State
+    const MAX_ATP = 30;
+    let atp = 0;
+    let wallBuilt = false;
+    let n2FixedCount = 0;
+    let victoryShown = false;
+    let enzymeCooldown = 0;
+    let timeTick = 0;
+
+    const player = {
+      x: W / 2, y: H / 2, vx: 0, vy: 0, angle: 0,
+      rx: 34, ry: 20, wallGlow: 0, n2Pulse: 0, hitCooldown: 0
+    };
+
+    const keys = {};
+    let pointerActive = false;
+    let pointerPos = { x: W / 2, y: H / 2 };
+
+    let bigFoods = [];
+    let monomers = [];
+    let enzymes = [];
+    let nitrogens = [];
+    let particles = [];
+    let floatTexts = [];
+    let ripples = [];
+    let bgBubbles = [];
+
+    const FOOD_TYPES = [
+      { id: "starch", label: "Tinh bột", color: "#facc15", stroke: "#ca8a04", monoLabel: "Glucose", monoColor: "#fef08a", atp: 4 },
+      { id: "protein", label: "Protein", color: "#fb7185", stroke: "#be123c", monoLabel: "Amino acid", monoColor: "#fda4af", atp: 5 },
+      { id: "lipid", label: "Lipid", color: "#fb923c", stroke: "#c2410c", monoLabel: "Acid béo", monoColor: "#fdba74", atp: 5 }
+    ];
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function spawnBigFood() {
+      const t = FOOD_TYPES[Math.floor(Math.random() * FOOD_TYPES.length)];
+      let x, y, tries = 0;
+      do {
+        x = rand(80, W - 80); y = rand(95, H - 105); tries++;
+      } while (Math.hypot(x - player.x, y - player.y) < 150 && tries < 15);
+      bigFoods.push({
+        type: t, x, y,
+        vx: rand(-0.45, 0.45), vy: rand(-0.45, 0.45),
+        rot: rand(0, Math.PI * 2), vrot: rand(-0.008, 0.008),
+        r: 30, hp: 2, flash: 0
+      });
+    }
+
+    function spawnNitrogen() {
+      nitrogens.push({
+        x: rand(70, W - 70), y: rand(90, H - 100),
+        vx: rand(-0.5, 0.5), vy: rand(-0.5, 0.5),
+        rot: rand(0, Math.PI * 2), pulling: false
+      });
+    }
+
+    function addFloatText(x, y, text, color = "#fde047") {
+      floatTexts.push({ x, y, vy: -1.1, text, color, life: 1 });
+    }
+
+    function addBurst(x, y, color, count = 14, spd = 3.5) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = rand(0.8, spd);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(2.5, 5.5), color, life: 1 });
+      }
+    }
+
+    function resetGame() {
+      atp = 0; wallBuilt = false; n2FixedCount = 0; victoryShown = false;
+      player.x = W / 2; player.y = H / 2; player.vx = 0; player.vy = 0;
+      player.wallGlow = 0; player.n2Pulse = 0;
+      bigFoods = []; monomers = []; enzymes = []; nitrogens = [];
+      particles = []; floatTexts = []; ripples = [];
+      bgBubbles = Array.from({ length: 28 }, () => ({
+        x: rand(0, W), y: rand(0, H), r: rand(4, 18), vy: rand(-0.35, -0.1), a: rand(0.04, 0.14)
+      }));
+      for (let i = 0; i < 6; i++) spawnBigFood();
+      for (let i = 0; i < 5; i++) spawnNitrogen();
+      document.getElementById("victoryPopup").classList.remove("open");
+      updateHUD();
+    }
+
+    function closePopup() {
+      document.getElementById("victoryPopup").classList.remove("open");
+    }
+
+    function updateHUD() {
+      const pct = Math.min(100, Math.round((atp / MAX_ATP) * 100));
+      document.getElementById("atpFill").style.width = pct + "%";
+      document.getElementById("atpText").textContent = `${atp}/${MAX_ATP}`;
+      document.getElementById("wallCount").textContent = wallBuilt ? "1/1 ✓" : "0/1";
+      document.getElementById("n2Count").textContent = n2FixedCount >= 1 ? `${n2FixedCount}/1 ✓` : "0/1";
+      document.getElementById("wallBadge").classList.toggle("badge-done", wallBuilt);
+      document.getElementById("n2Badge").classList.toggle("badge-done", n2FixedCount >= 1);
+
+      const btnW = document.getElementById("btnWall");
+      const btnN = document.getElementById("btnN2");
+      const canWall = atp >= 12 && !wallBuilt;
+      const canN2 = atp >= 16;
+
+      btnW.classList.toggle("locked", !canWall);
+      btnW.classList.toggle("ready-pulse", canWall);
+      btnW.querySelector("span").textContent = wallBuilt ? "🛡️ Đã xây Peptidoglycan ✓" : "🛡️ Xây Peptidoglycan (-12 ATP)";
+
+      btnN.classList.toggle("locked", !canN2);
+      btnN.classList.toggle("ready-pulse", canN2 && n2FixedCount === 0);
+
+      // 1-Line Dynamic Mission Text
+      const mEl = document.getElementById("missionText");
+      if (!wallBuilt && atp < 12) {
+        mEl.textContent = "🎯 Bơi gần thức ăn to → bấm SPACE phun Enzyme cắt nhỏ rồi ăn nạp đủ 12 ATP!";
+      } else if (!wallBuilt && atp >= 12) {
+        mEl.textContent = "⚡ Đủ 12 ATP! Bấm [🛡️ Xây Peptidoglycan] (hoặc phím E) để xây thành tế bào!";
+      } else if (n2FixedCount === 0 && atp < 16) {
+        mEl.textContent = "🎯 Tuyệt vời! Tiếp tục phun Enzyme & ăn nạp đủ 16 ATP để cố định N₂!";
+      } else if (n2FixedCount === 0 && atp >= 16) {
+        mEl.textContent = "⚡ Đủ 16 ATP! Bấm [🌿 Cố định N₂] (hoặc phím Q) để chuyển N₂ → 2 NH₃!";
+      } else {
+        mEl.textContent = "🏆 Đã hoàn thành cả Phân giải ngoại bào & Tổng hợp! Bấm chơi tiếp hoặc ↺ chơi lại.";
+      }
+
+      if (wallBuilt && n2FixedCount >= 1 && !victoryShown) {
+        victoryShown = true;
+        playTone(523, 0.14, "triangle", 0.09);
+        setTimeout(() => playTone(659, 0.14, "triangle", 0.09), 120);
+        setTimeout(() => playTone(784, 0.25, "triangle", 0.1), 240);
+        addBurst(player.x, player.y, "#34d399", 28, 6);
+        addBurst(player.x, player.y, "#fde047", 24, 5.5);
+        setTimeout(() => {
+          document.getElementById("victoryPopup").classList.add("open");
+        }, 700);
+      }
+    }
+
+    // Actions
+    function shootEnzyme() {
+      if (enzymeCooldown > 0) return;
+      enzymeCooldown = 14;
+      playTone(620, 0.08, "sine", 0.06);
+      ripples.push({ x: player.x, y: player.y, r: 22, maxR: 135, color: "#22d3ee", life: 1 });
+      // Shoot 5 enzymes in a fan toward facing direction + 3 radial so aiming feels super intuitive
+      const baseAngle = player.angle;
+      for (let i = -2; i <= 2; i++) {
+        const a = baseAngle + i * 0.26;
+        enzymes.push({
+          x: player.x + Math.cos(a) * 26, y: player.y + Math.sin(a) * 26,
+          vx: Math.cos(a) * 6.8 + player.vx * 0.3, vy: Math.sin(a) * 6.8 + player.vy * 0.3,
+          life: 44
+        });
+      }
+      for (let i = 0; i < 3; i++) {
+        const a = baseAngle + Math.PI + (i - 1) * 0.9;
+        enzymes.push({
+          x: player.x + Math.cos(a) * 20, y: player.y + Math.sin(a) * 20,
+          vx: Math.cos(a) * 4.5, vy: Math.sin(a) * 4.5,
+          life: 32
+        });
+      }
+    }
+
+    function buildCellWall() {
+      if (wallBuilt || atp < 12) return;
+      atp -= 12;
+      wallBuilt = true;
+      player.wallGlow = 1;
+      playTone(440, 0.12, "triangle", 0.08);
+      setTimeout(() => playTone(660, 0.2, "triangle", 0.08), 110);
+      ripples.push({ x: player.x, y: player.y, r: 25, maxR: 170, color: "#34d399", life: 1 });
+      addBurst(player.x, player.y, "#34d399", 26, 5);
+      addFloatText(player.x, player.y - 36, "🛡️ ĐÃ XÂY THÀNH PEPTIDOGLYCAN! (-12 ATP)", "#6ee7b7");
+      updateHUD();
+    }
+
+    function fixNitrogen() {
+      if (atp < 16) return;
+      atp -= 16;
+      n2FixedCount++;
+      player.n2Pulse = 1;
+      playTone(392, 0.12, "sine", 0.08);
+      setTimeout(() => playTone(587, 0.14, "sine", 0.08), 100);
+      setTimeout(() => playTone(784, 0.2, "sine", 0.08), 200);
+      ripples.push({ x: player.x, y: player.y, r: 25, maxR: 210, color: "#a78bfa", life: 1 });
+      addBurst(player.x, player.y, "#c4b5fd", 24, 5.2);
+      addFloatText(player.x, player.y - 38, "🌿 N₂ + 16 ATP → 2 NH₃!", "#c4b5fd");
+
+      // Convert nearest N2 to sparkling NH3 burst
+      if (nitrogens.length > 0) {
+        nitrogens.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
+        const n = nitrogens.shift();
+        addBurst(n.x, n.y, "#38bdf8", 18, 4);
+        addFloatText(n.x, n.y - 12, "2 NH₃", "#7dd3fc");
+        setTimeout(spawnNitrogen, 1200);
+      }
+      updateHUD();
+    }
+
+    // Input Handling
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+      keys[e.code] = true;
+      if (e.code === "Space") shootEnzyme();
+      if (e.code === "KeyE") buildCellWall();
+      if (e.code === "KeyQ") fixNitrogen();
+      if (e.code === "KeyR") resetGame();
+    });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      window.focus();
+      pointerActive = true;
+      pointerPos.x = e.clientX; pointerPos.y = e.clientY;
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (pointerActive) { pointerPos.x = e.clientX; pointerPos.y = e.clientY; }
+    });
+    window.addEventListener("pointerup", () => { pointerActive = false; });
+
+    // ==================== 60FPS UPDATE & RENDER LOOP ====================
+    function update() {
+      timeTick++;
+      if (enzymeCooldown > 0) enzymeCooldown--;
+      if (player.hitCooldown > 0) player.hitCooldown--;
+      if (player.wallGlow > 0) player.wallGlow = Math.max(0, player.wallGlow - 0.015);
+      if (player.n2Pulse > 0) player.n2Pulse = Math.max(0, player.n2Pulse - 0.02);
+
+      // Player steering (WASD / Arrows / Drag)
+      let ax = 0, ay = 0;
+      const accel = wallBuilt ? 0.56 : 0.46;
+      if (keys["KeyW"] || keys["ArrowUp"]) ay -= accel;
+      if (keys["KeyS"] || keys["ArrowDown"]) ay += accel;
+      if (keys["KeyA"] || keys["ArrowLeft"]) ax -= accel;
+      if (keys["KeyD"] || keys["ArrowRight"]) ax += accel;
+
+      if (pointerActive && ax === 0 && ay === 0) {
+        const dx = pointerPos.x - player.x, dy = pointerPos.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 14) { ax = (dx / dist) * accel; ay = (dy / dist) * accel; }
+      }
+
+      player.vx = (player.vx + ax) * 0.9;
+      player.vy = (player.vy + ay) * 0.9;
+      player.x += player.vx;
+      player.y += player.vy;
+
+      const padX = 48, padTop = 76, padBot = 82;
+      if (player.x < padX) { player.x = padX; player.vx *= -0.4; }
+      if (player.x > W - padX) { player.x = W - padX; player.vx *= -0.4; }
+      if (player.y < padTop) { player.y = padTop; player.vy *= -0.4; }
+      if (player.y > H - padBot) { player.y = H - padBot; player.vy *= -0.4; }
+
+      if (Math.hypot(player.vx, player.vy) > 0.35) {
+        const targetA = Math.atan2(player.vy, player.vx);
+        let diff = targetA - player.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.angle += diff * 0.2;
+      }
+
+      // Ambient bubbles
+      bgBubbles.forEach(b => {
+        b.y += b.vy;
+        if (b.y < -25) { b.y = H + 25; b.x = rand(0, W); }
+      });
+
+      // Enzymes
+      for (let i = enzymes.length - 1; i >= 0; i--) {
+        const ez = enzymes[i];
+        ez.x += ez.vx; ez.y += ez.vy; ez.vx *= 0.96; ez.vy *= 0.96; ez.life--;
+        let hit = false;
+        for (let j = bigFoods.length - 1; j >= 0; j--) {
+          const f = bigFoods[j];
+          if (Math.hypot(ez.x - f.x, ez.y - f.y) < f.r + 10) {
+            f.hp--; f.flash = 10; hit = true;
+            addBurst(ez.x, ez.y, "#22d3ee", 7, 2.8);
+            playTone(760, 0.05, "square", 0.04);
+            if (f.hp <= 0) {
+              // Break macromolecule into 4 edible monomers!
+              addBurst(f.x, f.y, f.type.color, 18, 4.2);
+              addFloatText(f.x, f.y - 16, `✂️ Cắt ${f.type.label} → ${f.type.monoLabel}!`, f.type.monoColor);
+              playTone(880, 0.1, "triangle", 0.06);
+              for (let k = 0; k < 4; k++) {
+                const a = (k / 4) * Math.PI * 2 + rand(-0.3, 0.3);
+                monomers.push({
+                  x: f.x + Math.cos(a) * 14, y: f.y + Math.sin(a) * 14,
+                  vx: Math.cos(a) * rand(1.6, 2.8), vy: Math.sin(a) * rand(1.6, 2.8),
+                  color: f.type.monoColor, stroke: f.type.stroke,
+                  label: f.type.monoLabel, atp: f.type.atp, r: 9
+                });
+              }
+              bigFoods.splice(j, 1);
+              setTimeout(() => { if (bigFoods.length < 6) spawnBigFood(); }, 1800);
+            }
+            break;
+          }
+        }
+        if (hit || ez.life <= 0) enzymes.splice(i, 1);
+      }
+
+      // Big foods drift + bounce off player (too large to eat!)
+      bigFoods.forEach(f => {
+        f.x += f.vx; f.y += f.vy; f.rot += f.vrot;
+        if (f.flash > 0) f.flash--;
+        if (f.x < 55 || f.x > W - 55) f.vx *= -1;
+        if (f.y < 85 || f.y > H - 95) f.vy *= -1;
+        const dx = f.x - player.x, dy = f.y - player.y;
+        const d = Math.hypot(dx, dy);
+        if (d < f.r + 28) {
+          const nx = dx / (d || 1), ny = dy / (d || 1);
+          f.x += nx * 4; f.y += ny * 4;
+          player.vx -= nx * 1.6; player.vy -= ny * 1.6;
+          if (player.hitCooldown <= 0) {
+            player.hitCooldown = 40;
+            addFloatText(f.x, f.y - 30, "Quá to! Bấm SPACE phun Enzyme!", "#fda4af");
+            playTone(190, 0.08, "sawtooth", 0.04);
+          }
+        }
+      });
+
+      // Small monomers magnetic absorption
+      for (let i = monomers.length - 1; i >= 0; i--) {
+        const m = monomers[i];
+        m.x += m.vx; m.y += m.vy; m.vx *= 0.96; m.vy *= 0.96;
+        const dx = player.x - m.x, dy = player.y - m.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 105) { m.vx += (dx / (d || 1)) * 0.55; m.vy += (dy / (d || 1)) * 0.55; }
+        if (d < 34) {
+          atp = Math.min(MAX_ATP, atp + m.atp);
+          addBurst(m.x, m.y, "#fde047", 8, 2.5);
+          addFloatText(player.x, player.y - 26, `+${m.atp} ATP`, "#fde047");
+          playTone(540 + atp * 12, 0.07, "sine", 0.06);
+          monomers.splice(i, 1);
+          updateHUD();
+        }
+      }
+
+      // Nitrogens float
+      nitrogens.forEach(n => {
+        n.x += n.vx; n.y += n.vy; n.rot += 0.015;
+        if (n.x < 50 || n.x > W - 50) n.vx *= -1;
+        if (n.y < 85 || n.y > H - 95) n.vy *= -1;
+      });
+
+      // Ripples, particles, float texts
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i]; rp.r += (rp.maxR - rp.r) * 0.14; rp.life -= 0.04;
+        if (rp.life <= 0) ripples.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= 0.032;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i]; ft.y += ft.vy; ft.life -= 0.018;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+    }
+
+    function drawBackground() {
+      const grad = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, Math.max(W, H) * 0.72);
+      grad.addColorStop(0, "#0b2e46");
+      grad.addColorStop(1, "#041320");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle microscope reticle rings
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+      ctx.lineWidth = 1.5;
+      [140, 280, 440].forEach(rad => {
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, rad, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // Drifting micro bubbles
+      bgBubbles.forEach(b => {
+        ctx.fillStyle = `rgba(125, 211, 252, ${b.a})`;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawBigFood(f) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      const fill = f.flash > 0 ? "#ffffff" : f.type.color;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = f.type.stroke;
+      ctx.lineWidth = 2.5;
+
+      if (f.type.id === "starch") {
+        // 4 linked hex rings
+        [[-18, -8], [0, -14], [18, -6], [4, 10]].forEach(([ox, oy]) => {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = ox + Math.cos(a) * 12, py = oy + Math.sin(a) * 12;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      } else if (f.type.id === "protein") {
+        // Folded polypeptide beads
+        const pts = [[-20, 6], [-10, -14], [4, -4], [18, -12], [16, 12], [-4, 16]];
+        ctx.strokeStyle = "#fff1f2"; ctx.lineWidth = 4;
+        ctx.beginPath(); pts.forEach(([px, py], idx) => idx ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke();
+        ctx.fillStyle = fill; ctx.strokeStyle = f.type.stroke; ctx.lineWidth = 2;
+        pts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+      } else {
+        // Triglyceride E-cluster
+        ctx.fillRect(-20, -18, 10, 36); ctx.strokeRect(-20, -18, 10, 36);
+        [-12, 0, 12].forEach(oy => {
+          ctx.beginPath(); ctx.roundRect(-8, oy - 4, 30, 8, 4); ctx.fill(); ctx.stroke();
+        });
+      }
+      ctx.restore();
+
+      // Compact tag
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(f.type.label, f.x, f.y + f.r + 14);
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.angle);
+
+      // Animated flagella tails
+      ctx.strokeStyle = "rgba(94, 234, 212, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      [-8, 0, 8].forEach((offset, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(-player.rx + 4, offset);
+        for (let s = 1; s <= 5; s++) {
+          const sx = -player.rx - s * 8;
+          const sy = offset + Math.sin(timeTick * 0.28 + s * 0.9 + idx) * (4 + s * 1.1);
+          ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      });
+
+      // Optional Peptidoglycan Armored Cell Wall!
+      if (wallBuilt) {
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 8 + player.wallGlow * 8;
+        ctx.shadowColor = "#10b981";
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.roundRect(-player.rx - 5, -player.ry - 5, (player.rx + 5) * 2, (player.ry + 5) * 2, 24);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // Cell Body
+      const bodyGrad = ctx.createRadialGradient(8, -5, 4, 0, 0, 38);
+      bodyGrad.addColorStop(0, "#5eead4");
+      bodyGrad.addColorStop(1, "#0d9488");
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#ccfbf1";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-player.rx, -player.ry, player.rx * 2, player.ry * 2, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      // Coiled Nucleoid DNA inside
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.bezierCurveTo(-10, -10, 0, 10, 6, -4);
+      ctx.bezierCurveTo(10, -10, 16, 6, 12, 6);
+      ctx.stroke();
+
+      // Cute expressive eyes facing forward
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(18, -6, 3.2, 0, Math.PI * 2); ctx.arc(18, 6, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(19, -7, 1.1, 0, Math.PI * 2); ctx.arc(19, 5, 1.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      drawBackground();
+
+      // Ripples
+      ripples.forEach(rp => {
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = Math.max(0, rp.life * 0.65);
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // Nitrogen N2 molecules
+      nitrogens.forEach(n => {
+        ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(n.rot);
+        ctx.strokeStyle = "#c4b5fd"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(8, -3); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.moveTo(-8, 3); ctx.lineTo(8, 3); ctx.stroke();
+        ctx.fillStyle = "#8b5cf6";
+        ctx.beginPath(); ctx.arc(-10, 0, 7, 0, Math.PI * 2); ctx.arc(10, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = "#ddd6fe"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+        ctx.fillText("N₂", n.x, n.y + 18);
+      });
+
+      // Big macromolecules
+      bigFoods.forEach(drawBigFood);
+
+      // Small edible monomers
+      monomers.forEach(m => {
+        ctx.fillStyle = m.color;
+        ctx.strokeStyle = m.stroke;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = m.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+      });
+
+      // Enzymes (glowing cyan Pac-Man cutters)
+      enzymes.forEach(ez => {
+        ctx.save(); ctx.translate(ez.x, ez.y); ctx.rotate(Math.atan2(ez.vy, ez.vx));
+        ctx.fillStyle = "#22d3ee";
+        ctx.shadowColor = "#06b6d4"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 7.5, 0.45, Math.PI * 2 - 0.45); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      ctx.shadowBlur = 0;
+
+      // Player Bacterium
+      drawPlayer();
+
+      // Particles
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Floating Feedback Texts
+      floatTexts.forEach(ft => {
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = ft.color;
+        ctx.font = "800 13.5px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    resetGame();
+    loop();
+  </script>
+</body>
+</html>

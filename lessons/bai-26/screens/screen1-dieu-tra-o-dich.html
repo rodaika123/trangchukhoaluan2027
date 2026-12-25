@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 26 — Màn hình 1: Điều tra Ổ dịch &amp; Vật trung gian truyền bệnh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0b2238 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; }
+    .chip { background: rgba(5, 16, 29, 0.84); border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.65); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .banner.ok { border-color: #34d399; color: #a7f3d0; }
+    .banner.err { border-color: #f87171; color: #fecaca; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
+    .card { background: rgba(6,17,31,0.7); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .btn { padding: 10px 11px; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid rgba(56,189,248,0.35); background: rgba(14,165,233,0.18); color: #e0f2fe; text-align: left; transition: 0.18s; width: 100%; }
+    .btn:hover { background: rgba(14,165,233,0.34); border-color: #38bdf8; }
+    .leds { display: flex; gap: 6px; }
+    .led { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .led.safe { background: #34d399; box-shadow: 0 0 8px #34d399; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand">🗺️ BẢN ĐỒ ĐIỀU TRA Ổ DỊCH &amp; VẬT TRUNG GIAN TRUYỀN BỆNH (BÀI 26)</div></header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip">Ổ dịch đã xử lí: <span id="hudSafe" style="color:#34d399; font-family:'JetBrains Mono',monospace;">0/3</span></div>
+          <div class="chip">Bấm vào 3 điểm đỏ trên bản đồ để điều tra</div>
+        </div>
+        <div class="banner" id="banner">🔎 Chọn 1 ổ dịch đang phát cảnh báo đỏ trên bản đồ để điều tra &amp; xử lí tận gốc!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:800; color:#7dd3fc;">TRẠNG THÁI 3 KHU VỰC</span>
+            <div class="leds"><span class="led" id="ld0"></span><span class="led" id="ld1"></span><span class="led" id="ld2"></span></div>
+          </div>
+          <div class="card" id="caseCard"></div>
+        </div>
+        <button class="btn" style="text-align:center;" onclick="resetMap()">↺ Khởi động lại bản đồ điều tra</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const ZONES = [
+      {
+        id: 0, rx: 0.25, ry: 0.36, icon: "🦟", name: "Khu dân cư — Sốt xuất huyết",
+        vector: "Muỗi vằn Aedes aegypti (đẻ trứng trong chum vại, lốp xe đọng nước)",
+        opts: [
+          { txt: "Uống thuốc kháng sinh dự phòng cho cả khu phố", ok: false },
+          { txt: "Đậy kín lu vại, lật úp vật đọng nước, thả cá diệt loăng quăng & ngủ màn", ok: true },
+          { txt: "Đóng cửa kín không dọn dẹp sân vườn", ok: false }
+        ],
+        done: false
+      },
+      {
+        id: 1, rx: 0.72, ry: 0.34, icon: "🌾", name: "Cánh đồng lúa — Vàng lùn & Lùn xoắn lá",
+        vector: "Rầy nâu chích hút truyền virus từ cây bệnh sang cây khỏe",
+        opts: [
+          { txt: "Diệt rầy nâu trung gian, nhổ bỏ lúa bệnh nặng & dùng giống kháng bệnh", ok: true },
+          { txt: "Phun thuốc kháng sinh lên lá lúa", ok: false },
+          { txt: "Bón thật nhiều đạm hóa học cho lúa", ok: false }
+        ],
+        done: false
+      },
+      {
+        id: 2, rx: 0.48, ry: 0.72, icon: "🐔", name: "Trại gia cầm — Nghi Cúm A/H5N1",
+        vector: "Virus Cúm A/H5N1 lây lan nhanh trong đàn gia cầm và có thể lây sang người",
+        opts: [
+          { txt: "Bán tháo gia cầm ra chợ để thu hồi vốn", ok: false },
+          { txt: "Thả rông gia cầm sang cánh đồng khác", ok: false },
+          { txt: "Báo ngay thú y, cách li, tiêu hủy đúng quy định & khử trùng chuồng trại", ok: true }
+        ],
+        done: false
+      }
+    ];
+
+    let cur = 0, t = 0;
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function renderCase() {
+      const z = ZONES[cur];
+      const safeCount = ZONES.filter(x => x.done).length;
+      document.getElementById("hudSafe").textContent = `${safeCount}/3`;
+      ZONES.forEach((x, i) => document.getElementById("ld" + i).classList.toggle("safe", x.done));
+      document.getElementById("caseCard").innerHTML = `
+        <div style="font-size:13.5px; font-weight:800; color:${z.done ? '#34d399' : '#fca5a5'};">${z.icon} ${z.name}</div>
+        <div style="font-size:12px; color:#cbd5e1; line-height:1.45;"><b>Vật trung gian / Tác nhân:</b> ${z.vector}</div>
+        <div style="font-size:11.5px; font-weight:800; color:#fde68a; margin-top:4px;">${z.done ? "✅ Ổ DỊCH ĐÃ ĐƯỢC KHỐNG CHẾ AN TOÀN!" : "Chọn biện pháp xử lí chuẩn khoa học:"}</div>
+        ${z.done ? "" : z.opts.map((o, idx) => `<button class="btn" onclick="pickOpt(${idx})">${o.txt}</button>`).join("")}
+      `;
+    }
+
+    function pickOpt(idx) {
+      const z = ZONES[cur];
+      const b = document.getElementById("banner");
+      if (z.opts[idx].ok) {
+        z.done = true;
+        b.className = "banner ok";
+        const safeCount = ZONES.filter(x => x.done).length;
+        b.textContent = safeCount === 3 ? "🏆 Xuất sắc! Cả 3 ổ dịch virus đã được điều tra và dập tắt an toàn!" : `✅ Chính xác! Đã khống chế ${z.name}. Hãy chọn ổ dịch tiếp theo!`;
+        renderCase();
+      } else {
+        b.className = "banner err";
+        b.textContent = "❌ Chưa đúng! Biện pháp này không cắt đứt được chuỗi lây truyền virus, thử lại nhé!";
+      }
+    }
+
+    function resetMap() {
+      ZONES.forEach(z => z.done = false); cur = 0;
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = "🔎 Chọn 1 ổ dịch đang phát cảnh báo đỏ trên bản đồ để điều tra & xử lí tận gốc!";
+      renderCase();
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      ZONES.forEach((z, i) => {
+        if (Math.hypot(mx - z.rx * W, my - z.ry * H) < 52) { cur = i; renderCase(); }
+      });
+    });
+
+    function loop() {
+      t += 0.03;
+      ctx.clearRect(0, 0, W, H);
+      // Tactical map grid
+      ctx.strokeStyle = "rgba(56,189,248,0.09)"; ctx.lineWidth = 1;
+      for (let x = 40; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 40; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // Connecting roads
+      ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(ZONES[0].rx * W, ZONES[0].ry * H);
+      ctx.lineTo(ZONES[1].rx * W, ZONES[1].ry * H);
+      ctx.lineTo(ZONES[2].rx * W, ZONES[2].ry * H);
+      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+
+      ZONES.forEach((z, i) => {
+        const zx = z.rx * W, zy = z.ry * H;
+        const col = z.done ? "#34d399" : "#ef4444";
+        // Radar pulse
+        const pr = 36 + ((t * 22 + i * 16) % 38);
+        ctx.strokeStyle = col; ctx.globalAlpha = Math.max(0, 1 - (pr - 36) / 38); ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(zx, zy, pr, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1;
+
+        ctx.fillStyle = i === cur ? col + "55" : "#0f172a";
+        ctx.strokeStyle = col; ctx.lineWidth = i === cur ? 3.5 : 2;
+        ctx.beginPath(); ctx.arc(zx, zy, 34, 0, 6.28); ctx.fill(); ctx.stroke();
+        ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(z.icon, zx, zy);
+        ctx.fillStyle = "#f8fafc"; ctx.font = "700 11.5px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText(z.name.split("—")[0].trim(), zx, zy + 48);
+      });
+      requestAnimationFrame(loop);
+    }
+    resize(); renderCase(); loop();
+  </script>
+</body>
+</html>

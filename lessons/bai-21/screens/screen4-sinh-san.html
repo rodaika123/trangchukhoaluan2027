@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Màn hình 4 — Phòng Lab Sinh sản ở Vi sinh vật</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040b14;
+      --glass-bg: rgba(10, 22, 38, 0.72);
+      --glass-border: rgba(56, 189, 248, 0.24);
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --red: #f87171;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: radial-gradient(circle at 22% 18%, #0c233a 0%, #050d18 55%, #02060c 100%);
+      color: var(--text);
+      user-select: none;
+    }
+
+    .app {
+      display: flex; flex-direction: column;
+      height: 100vh; width: 100vw;
+      padding: 12px 14px; gap: 10px;
+    }
+
+    /* COMPACT TOP BAR */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-shrink: 0;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 7px 14px; border-radius: 14px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      font-size: 13px; font-weight: 800; color: #e0f2fe;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(168,85,247,0.32));
+      border: 1px solid rgba(56,189,248,0.5);
+      display: grid; place-items: center; color: #67e8f9;
+    }
+    .top-tools { display: flex; align-items: center; gap: 8px; }
+    .live-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #7dd3fc;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald); animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .icon-toggle {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      color: #bae6fd; cursor: pointer; display: grid; place-items: center;
+      backdrop-filter: blur(12px); transition: 0.18s;
+    }
+    .icon-toggle:hover { border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(34,211,238,0.28); }
+    .icon-toggle.muted { color: #64748b; border-color: rgba(148,163,184,0.2); }
+
+    /* MAIN 65 / 35 SPLIT */
+    .stage {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 13fr 7fr; gap: 12px;
+    }
+    @media (max-width: 880px) {
+      html, body { overflow-y: auto; }
+      .app { height: auto; min-height: 100vh; padding: 10px; }
+      .stage { grid-template-columns: 1fr; }
+      .viewport-card { min-height: 360px; }
+      .live-tag { display: none; }
+      .scope-banner { white-space: normal; text-align: center; border-radius: 14px; font-size: 11.5px; padding: 6px 12px; line-height: 1.35; }
+    }
+
+    /* LEFT 65%: MICROSCOPE VIEWPORT */
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #091d30 0%, #040d18 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 22px; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: border-color 0.35s, box-shadow 0.35s;
+      touch-action: none;
+    }
+    .viewport-card.heat-mode {
+      border-color: rgba(249, 115, 22, 0.85);
+      box-shadow: 0 0 34px rgba(239, 68, 68, 0.42), inset 0 0 42px rgba(234, 88, 12, 0.28);
+    }
+    #scopeCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    .scope-hud {
+      position: absolute; top: 12px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; flex-wrap: wrap;
+    }
+    .hud-chip {
+      background: rgba(5, 16, 29, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(10px);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: #e0f2fe;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .scope-banner {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(7, 19, 34, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      backdrop-filter: blur(12px);
+      color: #e0f2fe; padding: 7px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px;
+      white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .scope-banner.hot { border-color: rgba(249, 115, 22, 0.9); color: #fed7aa; }
+    .scope-banner.purple { border-color: rgba(192, 132, 252, 0.9); color: #f3e8ff; }
+    .scope-banner.ok { border-color: rgba(52, 211, 153, 0.85); color: #a7f3d0; }
+
+    /* RIGHT 35%: GLASSMORPHISM BIOTECH CONSOLE */
+    .console {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px; padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+      min-height: 0; overflow-y: auto;
+    }
+    .console-top { display: flex; flex-direction: column; gap: 11px; }
+
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .panel-title {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px;
+      text-transform: uppercase; color: #7dd3fc;
+    }
+
+    /* 4/4 LED PROGRESS BAR */
+    .led-tracker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #94a3b8;
+    }
+    .led-dots { display: flex; gap: 5px; }
+    .led-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(30, 41, 59, 0.95); border: 1.5px solid rgba(148, 163, 184, 0.4);
+      transition: 0.25s;
+    }
+    .led-dot.done {
+      background: #34d399; border-color: #a7f3d0;
+      box-shadow: 0 0 9px #34d399;
+    }
+
+    /* 4 SPECIMEN SELECTOR CARDS (2x2 GRID) */
+    .specimen-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .spec-btn {
+      position: relative; text-align: left;
+      padding: 10px 10px; border-radius: 13px;
+      background: rgba(6, 17, 31, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #cbd5e1; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      font-family: inherit; transition: all 0.2s ease;
+    }
+    .spec-btn:hover { border-color: rgba(56, 189, 248, 0.5); color: #f8fafc; }
+    .spec-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(20, 184, 166, 0.22));
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #f0f9ff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+    }
+    .spec-btn.active.purple-active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.18));
+      border-color: rgba(192, 132, 252, 0.8);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.26);
+    }
+    .spec-ico {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .spec-meta { display: flex; flex-direction: column; min-width: 0; }
+    .spec-name { font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spec-sub { font-size: 10.5px; font-weight: 600; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spec-check {
+      position: absolute; top: 6px; right: 7px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: transparent; transition: 0.2s;
+    }
+    .spec-btn.explored .spec-check { background: #34d399; box-shadow: 0 0 7px #34d399; }
+
+    /* CONTROL CARD */
+    .ctrl-card {
+      background: rgba(6, 17, 31, 0.62);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 15px; padding: 13px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .ctrl-label-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .ctrl-title { font-size: 12.5px; font-weight: 800; color: #e2e8f0; }
+    .tag-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+    }
+    .tag-pill.amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+    .tag-pill.purple { background: rgba(192, 132, 252, 0.16); border-color: rgba(192, 132, 252, 0.45); color: #e9d5ff; }
+
+    /* SUB-MODE TOGGLE (SPECIMEN 1) */
+    .seg-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 3px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .seg-btn {
+      padding: 7px 6px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: #94a3b8;
+      font-family: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: 0.2s;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(16, 185, 129, 0.25));
+      border-color: rgba(56, 189, 248, 0.55); color: #f0f9ff;
+    }
+
+    /* ACTION BUTTONS */
+    .btn {
+      padding: 10px 12px; border-radius: 12px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.18s ease; color: #f8fafc; width: 100%;
+    }
+    .btn:active:not(.disabled) { transform: scale(0.97); }
+    .btn.disabled { opacity: 0.38; pointer-events: none; filter: grayscale(0.5); }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(6, 182, 212, 0.45));
+      border-color: rgba(56, 189, 248, 0.62); color: #e0f2fe;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.22);
+    }
+    .btn-cyan:hover { box-shadow: 0 0 18px rgba(34, 211, 238, 0.4); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.48));
+      border-color: rgba(52, 211, 153, 0.65); color: #d1fae5;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22);
+    }
+    .btn-emerald:hover { box-shadow: 0 0 18px rgba(52, 211, 153, 0.42); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(217, 119, 6, 0.45));
+      border-color: rgba(251, 191, 36, 0.65); color: #fef3c7;
+    }
+    .btn-amber:hover { box-shadow: 0 0 18px rgba(251, 191, 36, 0.38); }
+
+    .btn-hot {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.42), rgba(234, 88, 12, 0.5));
+      border-color: rgba(251, 146, 60, 0.72); color: #ffedd5;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.25);
+    }
+    .btn-hot:hover { box-shadow: 0 0 20px rgba(249, 115, 22, 0.48); }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.6); border-color: rgba(148, 163, 184, 0.25); color: #cbd5e1;
+      padding: 8px 12px; font-size: 12px;
+    }
+    .btn-ghost:hover { border-color: rgba(56, 189, 248, 0.5); color: #fff; }
+
+    /* MICRO METRIC STRIP */
+    .metric-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .metric-box {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 10px; padding: 7px 9px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .metric-k { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric-v { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #e0f2fe; }
+
+    .mini-note {
+      font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.45;
+      padding: 8px 10px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55); border: 1px dashed rgba(56, 189, 248, 0.22);
+    }
+    .mini-note b { color: #e0f2fe; }
+
+    /* QUIZ MODAL (SPECIMEN 4 TRAP) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 6, 14, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: linear-gradient(160deg, rgba(12, 26, 46, 0.96), rgba(8, 18, 32, 0.98));
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 32px rgba(168, 85, 247, 0.25);
+      display: flex; flex-direction: column; gap: 14px;
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .modal-card.shake { animation: shake 0.3s ease; }
+
+    .modal-badge {
+      align-self: flex-start;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(192, 132, 252, 0.2); border: 1px solid rgba(192, 132, 252, 0.55);
+      font-size: 11px; font-weight: 800; color: #e9d5ff; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .modal-q { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-fb {
+      display: none; border-radius: 12px; padding: 10px 12px;
+      font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    }
+    .modal-fb.ok { display: block; background: rgba(6, 78, 59, 0.72); border: 1px solid rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+    .modal-fb.err { display: block; background: rgba(127, 29, 29, 0.75); border: 1px solid rgba(248, 113, 113, 0.65); color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-pill">
+        <span class="brand-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+        </span>
+        <span>PHÒNG LAB KÍNH HIỂN VI — SINH SẢN Ở VI SINH VẬT</span>
+      </div>
+      <div class="top-tools">
+        <div class="live-tag"><span class="live-dot"></span><span>BIO-SCOPE 1000×</span></div>
+        <button class="icon-toggle" id="btnSound" onclick="toggleSound()" title="Bật / Tắt âm thanh">
+          <svg id="icoSoundOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icoSoundOff" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 65 / 35 STAGE -->
+    <main class="stage">
+      <!-- LEFT 65%: MICROSCOPE VIEWPORT -->
+      <section class="viewport-card" id="viewportCard">
+        <canvas id="scopeCanvas"></canvas>
+        <div class="scope-hud" id="scopeHud"></div>
+        <div class="scope-banner" id="scopeBanner"></div>
+      </section>
+
+      <!-- RIGHT 35%: GLASSMORPHISM CONSOLE -->
+      <aside class="console">
+        <div class="console-top">
+          <div class="panel-head">
+            <span class="panel-title">CHỌN MẪU VẬT (4)</span>
+            <div class="led-tracker" title="Tiến độ khám phá 4 mẫu vật">
+              <div class="led-dots">
+                <span class="led-dot" id="progLed1"></span>
+                <span class="led-dot" id="progLed2"></span>
+                <span class="led-dot" id="progLed3"></span>
+                <span class="led-dot" id="progLed4"></span>
+              </div>
+              <span id="progTxt">0/4</span>
+            </div>
+          </div>
+
+          <!-- 4 SPECIMEN BUTTONS -->
+          <div class="specimen-grid">
+            <button class="spec-btn active" id="specBtn1" onclick="selectSpecimen(1)">
+              <span class="spec-check"></span>
+              <span class="spec-ico">🧬</span>
+              <span class="spec-meta">
+                <span class="spec-name">1. Phân đôi</span>
+                <span class="spec-sub">Vi khuẩn / Trùng giày</span>
+              </span>
+            </button>
+            <button class="spec-btn" id="specBtn2" onclick="selectSpecimen(2)">
+              <span class="spec-check"></span>
+              <span class="spec-ico">🫧</span>
+              <span class="spec-meta">
+                <span class="spec-name">2. Nảy chồi</span>
+                <span class="spec-sub">Nấm men</span>
+              </span>
+            </button>
+            <button class="spec-btn" id="specBtn3" onclick="selectSpecimen(3)">
+              <span class="spec-check"></span>
+              <span class="spec-ico">🍄</span>
+              <span class="spec-meta">
+                <span class="spec-name">3. Bào tử</span>
+                <span class="spec-sub">Vi nấm / Xạ khuẩn</span>
+              </span>
+            </button>
+            <button class="spec-btn" id="specBtn4" onclick="selectSpecimen(4)">
+              <span class="spec-check"></span>
+              <span class="spec-ico">🛡️</span>
+              <span class="spec-meta">
+                <span class="spec-name">4. Nội bào tử</span>
+                <span class="spec-sub">Bẫy kiến thức</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- SPECIMEN 1 CONTROLS -->
+          <div class="ctrl-card" id="ctrl1">
+            <div class="ctrl-label-row">
+              <span class="ctrl-title">Mẫu 1: Phân đôi</span>
+              <span class="tag-pill" id="s1Tag">NHÂN SƠ</span>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="s1ModeBac" onclick="setS1Mode('bac')">Vi khuẩn (Vô tính)</button>
+              <button class="seg-btn" id="s1ModePara" onclick="setS1Mode('para')">Trùng giày (Tiếp hợp)</button>
+            </div>
+            <button class="btn btn-cyan" id="btnS1Act" onclick="triggerS1()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="btnS1Txt">Kích hoạt phân chia</span>
+            </button>
+            <div class="metric-strip">
+              <div class="metric-box">
+                <span class="metric-k">Số tế bào</span>
+                <span class="metric-v" id="s1Count">1</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-k">Trạng thái</span>
+                <span class="metric-v" id="s1Stage" style="font-size:11.5px; color:#67e8f9;">Sẵn sàng</span>
+              </div>
+            </div>
+            <div class="mini-note" id="s1Hint">💡 Bấm nút trên hoặc <b>kéo tách trực tiếp</b> tế bào trên thị kính.</div>
+          </div>
+
+          <!-- SPECIMEN 2 CONTROLS -->
+          <div class="ctrl-card" id="ctrl2" style="display:none;">
+            <div class="ctrl-label-row">
+              <span class="ctrl-title">Mẫu 2: Nảy chồi</span>
+              <span class="tag-pill amber">S. cerevisiae</span>
+            </div>
+            <button class="btn btn-amber" id="btnS2Act" onclick="triggerBud()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              Cấp Glucose (Nảy chồi)
+            </button>
+            <div class="metric-strip">
+              <div class="metric-box">
+                <span class="metric-k">Chồi đã nảy</span>
+                <span class="metric-v" id="s2Buds" style="color:#fde68a;">0</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-k">Tổng tế bào</span>
+                <span class="metric-v" id="s2Total">1</span>
+              </div>
+            </div>
+            <div class="mini-note">💡 Bấm <b>Cấp Glucose</b> liên tiếp (hoặc click tế bào mẹ): <b>1 tế bào mẹ</b> có thể nảy ra <b>nhiều chồi con</b>.</div>
+          </div>
+
+          <!-- SPECIMEN 3 CONTROLS -->
+          <div class="ctrl-card" id="ctrl3" style="display:none;">
+            <div class="ctrl-label-row">
+              <span class="ctrl-title">Mẫu 3: Bào tử đính</span>
+              <span class="tag-pill">VI NẤM</span>
+            </div>
+            <button class="btn btn-emerald" id="btnS3Act" onclick="triggerWind()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+              Tạo luồng gió / Phát tán
+            </button>
+            <div class="metric-strip">
+              <div class="metric-box">
+                <span class="metric-k">Bào tử phát tán</span>
+                <span class="metric-v" id="s3Spores" style="color:#6ee7b7;">0</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-k">Sợi nấm nảy mầm</span>
+                <span class="metric-v" id="s3Germ" style="color:#34d399;">0</span>
+              </div>
+            </div>
+            <div class="mini-note">💡 Bấm nút trên hoặc <b>quét chuột qua cuống nấm</b> để phát tán bào tử gặp dinh dưỡng nảy mầm.</div>
+          </div>
+
+          <!-- SPECIMEN 4 CONTROLS -->
+          <div class="ctrl-card" id="ctrl4" style="display:none;">
+            <div class="ctrl-label-row">
+              <span class="ctrl-title">Mẫu 4: Nội bào tử</span>
+              <span class="tag-pill purple">Bacillus</span>
+            </div>
+            <button class="btn btn-hot" id="btnS4Heat" onclick="triggerStress()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              Sấy nóng 90°C / Khô hạn
+            </button>
+            <button class="btn btn-cyan disabled" id="btnS4Restore" onclick="triggerRestore()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              Khôi phục môi trường thuận lợi
+            </button>
+            <div class="metric-strip">
+              <div class="metric-box">
+                <span class="metric-k">Số tế bào</span>
+                <span class="metric-v" id="s4Count" style="color:#e9d5ff;">1</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-k">Nhiệt độ</span>
+                <span class="metric-v" id="s4Temp" style="color:#67e8f9;">35°C</span>
+              </div>
+            </div>
+            <div class="mini-note" id="s4Hint">💡 Quan sát kỹ <b>số lượng tế bào</b> trước và sau khi hình thành lớp vỏ tím <b>Calcium dipicolinate</b>.</div>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" onclick="resetCurrentSpecimen()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Đặt lại mẫu vật hiện tại
+        </button>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ENDOSPORE KNOWLEDGE-TRAP POPUP -->
+  <div class="modal-backdrop" id="endoModal">
+    <div class="modal-card" id="endoCard">
+      <span class="modal-badge">⚡ Câu hỏi chốt kiến thức — Bẫy SGK</span>
+      <div class="modal-q">Hiện tượng tạo nội bào tử ở vi khuẩn có phải là hình thức sinh sản không?</div>
+      <div class="modal-actions">
+        <button class="btn btn-hot" id="btnQuizYes" onclick="answerEndoQuiz(true)">Có</button>
+        <button class="btn btn-emerald" id="btnQuizNo" onclick="answerEndoQuiz(false)">Không</button>
+      </div>
+      <div class="modal-fb" id="endoFb"></div>
+      <button class="btn btn-ghost" id="btnCloseModal" style="display:none;" onclick="closeEndoModal()">Tiếp tục quan sát kính hiển vi</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== PROCEDURAL WEB AUDIO ENGINE ====================
+    let soundOn = true;
+    let actx = null;
+    function getAudio() {
+      if (!soundOn) return null;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        return actx;
+      } catch (e) { return null; }
+    }
+    function playClick() {
+      const c = getAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(760, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(520, c.currentTime + 0.045);
+      g.gain.setValueAtTime(0.05, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.05);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.055);
+    }
+    function playSplit() {
+      const c = getAudio(); if (!c) return;
+      [440, 660, 880].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, c.currentTime + i * 0.05);
+        g.gain.setValueAtTime(0.055, c.currentTime + i * 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.05 + 0.16);
+        o.connect(g); g.connect(c.destination); o.start(c.currentTime + i * 0.05); o.stop(c.currentTime + i * 0.05 + 0.18);
+      });
+    }
+    function playGeneSwap() {
+      const c = getAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(620, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1180, c.currentTime + 0.2);
+      g.gain.setValueAtTime(0.045, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.22);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.23);
+    }
+    function playDrop() {
+      const c = getAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(380, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(860, c.currentTime + 0.12);
+      g.gain.setValueAtTime(0.06, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.14);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.15);
+    }
+    function playWind() {
+      const c = getAudio(); if (!c) return;
+      const bufSize = c.sampleRate * 0.45;
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.setValueAtTime(700, c.currentTime);
+      flt.frequency.exponentialRampToValueAtTime(1900, c.currentTime + 0.35);
+      const g = c.createGain(); g.gain.setValueAtTime(0.09, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.44);
+      src.connect(flt); flt.connect(g); g.connect(c.destination); src.start();
+    }
+    function playHeat() {
+      const c = getAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(160, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(95, c.currentTime + 0.35);
+      g.gain.setValueAtTime(0.05, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.38);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4);
+    }
+    function playCrack() {
+      const c = getAudio(); if (!c) return;
+      [300, 920].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f, c.currentTime + i * 0.04);
+        o.frequency.exponentialRampToValueAtTime(f * 1.6, c.currentTime + i * 0.04 + 0.09);
+        g.gain.setValueAtTime(0.07, c.currentTime + i * 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.04 + 0.11);
+        o.connect(g); g.connect(c.destination); o.start(c.currentTime + i * 0.04); o.stop(c.currentTime + i * 0.04 + 0.12);
+      });
+    }
+    function playWin() {
+      const c = getAudio(); if (!c) return;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, c.currentTime + i * 0.075);
+        g.gain.setValueAtTime(0.06, c.currentTime + i * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.075 + 0.22);
+        o.connect(g); g.connect(c.destination); o.start(c.currentTime + i * 0.075); o.stop(c.currentTime + i * 0.075 + 0.24);
+      });
+    }
+    function playWrong() {
+      const c = getAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(210, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(140, c.currentTime + 0.18);
+      g.gain.setValueAtTime(0.055, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.2);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.22);
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("icoSoundOn").style.display = soundOn ? "block" : "none";
+      document.getElementById("icoSoundOff").style.display = soundOn ? "none" : "block";
+      document.getElementById("btnSound").classList.toggle("muted", !soundOn);
+      if (soundOn) playClick();
+    }
+
+    // ==================== CANVAS & MICROSCOPE GEOMETRY ====================
+    const canvas = document.getElementById("scopeCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 800, H = 680, CX = 400, CY = 340, PR = 280;
+    let time = 0;
+
+    let activeSpec = 1;
+    const discovered = { 1: false, 2: false, 3: false, 4: false };
+
+    // Background bokeh motes (DOF depth-of-field)
+    const bokehMotes = [];
+    function initBokeh() {
+      bokehMotes.length = 0;
+      for (let i = 0; i < 48; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.sqrt(Math.random()) * 0.94;
+        bokehMotes.push({
+          ax: Math.cos(a) * d, ay: Math.sin(a) * d,
+          r: 1.5 + Math.random() * 5.2,
+          alpha: 0.04 + Math.random() * 0.09,
+          vx: (Math.random() - 0.5) * 0.00045,
+          vy: (Math.random() - 0.5) * 0.00045,
+          phase: Math.random() * 6.28
+        });
+      }
+    }
+
+    // Shared VFX particles & shockwaves
+    let particles = [];
+    let shockwaves = [];
+    let windRibbons = [];
+
+    function spawnBurst(x, y, color, count = 14, speed = 2.6) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 0.6 + Math.random() * speed;
+        particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          r: 1.8 + Math.random() * 3.2, color, life: 1, decay: 0.02 + Math.random() * 0.02
+        });
+      }
+    }
+    function spawnShockwave(x, y, color, maxR = 95) {
+      shockwaves.push({ x, y, r: 8, maxR, color, alpha: 0.9 });
+    }
+
+    function markDiscovered(num) {
+      if (discovered[num]) return;
+      discovered[num] = true;
+      document.getElementById("progLed" + num).classList.add("done");
+      document.getElementById("specBtn" + num).classList.add("explored");
+      const total = Object.values(discovered).filter(Boolean).length;
+      document.getElementById("progTxt").textContent = `${total}/4`;
+      if (total === 4) playWin();
+    }
+
+    function setBanner(text, cls = "") {
+      const b = document.getElementById("scopeBanner");
+      b.className = "scope-banner" + (cls ? " " + cls : "");
+      b.innerHTML = text;
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width; H = rect.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      CX = W / 2; CY = H / 2;
+      PR = Math.min(W, H) * 0.43;
+    }
+    window.addEventListener("resize", () => { resize(); });
+
+    // ==================== SPECIMEN 1: BINARY FISSION & CONJUGATION ====================
+    let s1Mode = "bac"; // 'bac' | 'para'
+    let s1Cells = [];
+    let s1ParaState = null;
+
+    function initS1() {
+      particles = []; shockwaves = [];
+      if (s1Mode === "bac") {
+        s1Cells = [{
+          x: CX, y: CY, vx: 0.55, vy: 0.25, angle: 0,
+          phase: 0, state: "idle", prog: 0, tailPh: Math.random() * 6.28
+        }];
+        document.getElementById("s1Tag").textContent = "NHÂN SƠ";
+        document.getElementById("btnS1Txt").textContent = "Kích hoạt phân chia";
+        document.getElementById("s1Hint").innerHTML = "💡 Bấm nút trên hoặc <b>kéo tách trực tiếp</b> vi khuẩn trên thị kính.";
+        setBanner("🧬 Vi khuẩn nhân sơ — Phân đôi vô tính (1 tế bào → 2 tế bào con)");
+      } else {
+        s1ParaState = {
+          stage: "idle", // idle | approach | conjugate | separate | divide | done
+          timer: 0,
+          genePackets: [],
+          cells: [
+            { x: CX - 105, y: CY - 15, vx: 0.35, vy: 0.15, angle: 0.15, hue: "cyan", hybrid: false, pinch: 0, ph: 0 },
+            { x: CX + 105, y: CY + 15, vx: -0.35, vy: -0.15, angle: Math.PI - 0.15, hue: "magenta", hybrid: false, pinch: 0, ph: 2 }
+          ]
+        };
+        document.getElementById("s1Tag").textContent = "NHÂN THỰC";
+        document.getElementById("btnS1Txt").textContent = "Kích hoạt tiếp hợp";
+        document.getElementById("s1Hint").innerHTML = "💡 2 Trùng giày áp sát <b>trao đổi vật chất di truyền</b> rồi mới tách ra phân đôi.";
+        setBanner("🔬 Trùng giày (Paramecium) — Tiếp hợp hữu tính & phân đôi");
+      }
+      updateS1UI();
+    }
+
+    function setS1Mode(mode) {
+      playClick();
+      s1Mode = mode;
+      document.getElementById("s1ModeBac").classList.toggle("active", mode === "bac");
+      document.getElementById("s1ModePara").classList.toggle("active", mode === "para");
+      initS1();
+    }
+
+    function triggerS1() {
+      playClick();
+      if (s1Mode === "bac") {
+        if (s1Cells.length >= 8) {
+          initS1();
+          return;
+        }
+        let started = false;
+        s1Cells.forEach(c => {
+          if (c.state === "idle") {
+            c.state = "dividing";
+            c.prog = 0;
+            started = true;
+          }
+        });
+        if (started) {
+          playDrop();
+          setBanner("⚡ Vùng nhân DNA đang nhân đôi → Kéo dài → Thắt eo ở giữa...", "ok");
+        }
+      } else {
+        if (s1ParaState.stage === "done") { initS1(); return; }
+        if (s1ParaState.stage === "idle") {
+          s1ParaState.stage = "approach";
+          s1ParaState.timer = 0;
+          playDrop();
+          setBanner("🔄 2 Trùng giày đang bơi lại áp sát nhau để tiếp hợp...");
+        }
+      }
+      updateS1UI();
+    }
+
+    function updateS1UI() {
+      if (s1Mode === "bac") {
+        document.getElementById("s1Count").textContent = s1Cells.length;
+        const div = s1Cells.some(c => c.state === "dividing");
+        document.getElementById("s1Stage").textContent = div ? "Đang phân đôi..." : (s1Cells.length >= 8 ? "Đạt tối đa (8)" : "Sẵn sàng");
+        document.getElementById("btnS1Txt").textContent = s1Cells.length >= 8 ? "Làm mới mẫu (1 TB)" : "Kích hoạt phân chia";
+      } else if (s1ParaState) {
+        const labels = {
+          idle: "Sẵn sàng", approach: "Áp sát...", conjugate: "Trao đổi DNA!",
+          separate: "Tách nhau...", divide: "Phân đôi!", done: "Hoàn tất (4 TB)"
+        };
+        document.getElementById("s1Count").textContent = s1ParaState.cells.length;
+        document.getElementById("s1Stage").textContent = labels[s1ParaState.stage] || "Sẵn sàng";
+        document.getElementById("btnS1Txt").textContent = s1ParaState.stage === "done" ? "Chạy lại tiếp hợp" : "Kích hoạt tiếp hợp";
+      }
+    }
+
+    function updateS1(dt) {
+      if (s1Mode === "bac") {
+        const newCells = [];
+        for (let i = 0; i < s1Cells.length; i++) {
+          const c = s1Cells[i];
+          c.tailPh += dt * 11;
+          if (c.state === "dividing") {
+            c.prog += dt * 0.42;
+            c.vx *= 0.94; c.vy *= 0.94;
+            if (c.prog >= 1) {
+              // Split into 2 identical daughters!
+              const off = 28;
+              const nx = Math.cos(c.angle), ny = Math.sin(c.angle);
+              spawnBurst(c.x, c.y, "#34d399", 14, 2.5);
+              spawnShockwave(c.x, c.y, "rgba(52,211,153,0.7)", 65);
+              playSplit();
+              markDiscovered(1);
+              newCells.push(
+                { x: c.x - nx * off, y: c.y - ny * off, vx: -nx * 1.4 + (Math.random() - 0.5) * 0.5, vy: -ny * 1.4 + (Math.random() - 0.5) * 0.5, angle: c.angle + (Math.random() - 0.5) * 0.4, state: "idle", prog: 0, tailPh: Math.random() * 6.28 },
+                { x: c.x + nx * off, y: c.y + ny * off, vx: nx * 1.4 + (Math.random() - 0.5) * 0.5, vy: ny * 1.4 + (Math.random() - 0.5) * 0.5, angle: c.angle + (Math.random() - 0.5) * 0.4, state: "idle", prog: 0, tailPh: Math.random() * 6.28 }
+              );
+              continue;
+            }
+          } else {
+            // Swim smoothly
+            c.angle += (Math.random() - 0.5) * 0.05;
+            c.vx += Math.cos(c.angle) * 0.045;
+            c.vy += Math.sin(c.angle) * 0.045;
+            const sp = Math.hypot(c.vx, c.vy);
+            if (sp > 1.25) { c.vx = (c.vx / sp) * 1.25; c.vy = (c.vy / sp) * 1.25; }
+            c.x += c.vx; c.y += c.vy;
+            // Keep inside Petri
+            const dx = c.x - CX, dy = c.y - CY, dist = Math.hypot(dx, dy);
+            const maxD = PR - 44;
+            if (dist > maxD) {
+              const ang = Math.atan2(dy, dx);
+              c.x = CX + Math.cos(ang) * maxD;
+              c.y = CY + Math.sin(ang) * maxD;
+              c.angle = ang + Math.PI + (Math.random() - 0.5) * 0.7;
+              c.vx = Math.cos(c.angle) * 0.9;
+              c.vy = Math.sin(c.angle) * 0.9;
+            }
+          }
+          newCells.push(c);
+        }
+        // Soft separation
+        for (let i = 0; i < newCells.length; i++) {
+          for (let j = i + 1; j < newCells.length; j++) {
+            const a = newCells[i], b = newCells[j];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+            const minD = 58;
+            if (d < minD) {
+              const push = (minD - d) * 0.06;
+              a.x -= (dx / d) * push; a.y -= (dy / d) * push;
+              b.x += (dx / d) * push; b.y += (dy / d) * push;
+            }
+          }
+        }
+        if (newCells.length !== s1Cells.length) {
+          s1Cells = newCells;
+          setBanner(`✅ Đã phân đôi thành ${s1Cells.length} tế bào con giống hệt nhau!`, "ok");
+          updateS1UI();
+        } else {
+          s1Cells = newCells;
+        }
+      } else if (s1ParaState) {
+        const st = s1ParaState;
+        st.timer += dt;
+        if (st.stage === "idle" || st.stage === "done") {
+          st.cells.forEach(c => {
+            c.ph += dt * 10;
+            c.angle += (Math.random() - 0.5) * 0.03;
+            c.x += Math.cos(c.angle) * 0.7;
+            c.y += Math.sin(c.angle) * 0.7;
+            const dx = c.x - CX, dy = c.y - CY, d = Math.hypot(dx, dy);
+            if (d > PR - 60) {
+              const a = Math.atan2(dy, dx);
+              c.angle = a + Math.PI + (Math.random() - 0.5) * 0.5;
+            }
+          });
+        } else if (st.stage === "approach") {
+          const [a, b] = st.cells;
+          a.ph += dt * 12; b.ph += dt * 12;
+          a.x += (CX - 28 - a.x) * 0.07; a.y += (CY - a.y) * 0.07;
+          b.x += (CX + 28 - b.x) * 0.07; b.y += (CY - b.y) * 0.07;
+          a.angle += (-Math.PI / 2 - a.angle) * 0.09;
+          b.angle += (-Math.PI / 2 - b.angle) * 0.09;
+          if (Math.hypot(a.x - (CX - 28), a.y - CY) < 3.5) {
+            st.stage = "conjugate"; st.timer = 0; st.genePackets = [];
+            playGeneSwap();
+            setBanner("✨ Tiếp hợp: Trao đổi vật chất di truyền (nhân con) qua cầu tế bào chất!", "purple");
+            updateS1UI();
+          }
+        } else if (st.stage === "conjugate") {
+          const [a, b] = st.cells;
+          a.ph += dt * 6; b.ph += dt * 6;
+          if (Math.random() < 0.22) {
+            const leftToRight = Math.random() < 0.5;
+            st.genePackets.push({
+              t: 0, dir: leftToRight ? 1 : -1,
+              color: leftToRight ? "#22d3ee" : "#f472b6",
+              yOff: (Math.random() - 0.5) * 18
+            });
+          }
+          st.genePackets.forEach(p => p.t += dt * 1.4);
+          st.genePackets = st.genePackets.filter(p => p.t < 1);
+          if (st.timer > 2.4) {
+            a.hybrid = true; b.hybrid = true;
+            st.stage = "separate"; st.timer = 0;
+            spawnShockwave(CX, CY, "rgba(192,132,252,0.7)", 85);
+            playSplit();
+            setBanner("🔀 Trao đổi di truyền xong! 2 Trùng giày tách nhau ra để phân đôi...");
+            updateS1UI();
+          }
+        } else if (st.stage === "separate") {
+          const [a, b] = st.cells;
+          a.ph += dt * 10; b.ph += dt * 10;
+          a.x += (CX - 95 - a.x) * 0.07;
+          b.x += (CX + 95 - b.x) * 0.07;
+          if (st.timer > 1.2) {
+            st.stage = "divide"; st.timer = 0;
+            updateS1UI();
+          }
+        } else if (st.stage === "divide") {
+          st.cells.forEach(c => { c.ph += dt * 10; c.pinch = Math.min(1, st.timer / 1.3); });
+          if (st.timer > 1.35) {
+            const next = [];
+            st.cells.forEach(c => {
+              spawnBurst(c.x, c.y, "#c084fc", 14, 2.6);
+              next.push(
+                { x: c.x, y: c.y - 42, angle: -Math.PI / 2 + (Math.random() - 0.5) * 0.5, hue: c.hue, hybrid: true, pinch: 0, ph: Math.random() * 6 },
+                { x: c.x, y: c.y + 42, angle: Math.PI / 2 + (Math.random() - 0.5) * 0.5, hue: c.hue, hybrid: true, pinch: 0, ph: Math.random() * 6 }
+              );
+            });
+            st.cells = next;
+            st.stage = "done";
+            playWin();
+            markDiscovered(1);
+            setBanner("✅ Hoàn tất tiếp hợp & phân đôi: 4 Trùng giày con mang tổ hợp gen mới!", "ok");
+            updateS1UI();
+          }
+        }
+      }
+    }
+
+    function drawBacteriumCell(c) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+
+      const p = c.state === "dividing" ? c.prog : 0;
+      const halfLen = 20 + p * 18;
+      const rad = 11.5;
+      const pinch = p > 0.45 ? Math.min(0.85, (p - 0.45) / 0.55) : 0;
+
+      // Sinusoidal Flagella (2 tails on back end)
+      ctx.strokeStyle = "rgba(103, 232, 249, 0.55)";
+      ctx.lineWidth = 1.6;
+      [-4, 4].forEach((yOff, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(-halfLen - rad + 2, yOff);
+        for (let k = 1; k <= 12; k++) {
+          const fx = -halfLen - rad - k * 2.8;
+          const fy = yOff + Math.sin(c.tailPh + k * 0.65 + idx * 1.4) * (2.2 + k * 0.32);
+          ctx.lineTo(fx, fy);
+        }
+        ctx.stroke();
+      });
+
+      // Soft outer glow
+      ctx.shadowColor = "rgba(52, 211, 153, 0.65)";
+      ctx.shadowBlur = 16;
+
+      // 3D Capsule body (with pinching waist if dividing)
+      const grad = ctx.createLinearGradient(0, -rad, 0, rad);
+      grad.addColorStop(0, "#6ee7b7");
+      grad.addColorStop(0.45, "#10b981");
+      grad.addColorStop(1, "#064e3b");
+      ctx.fillStyle = grad;
+
+      ctx.beginPath();
+      if (pinch < 0.05) {
+        ctx.roundRect(-halfLen - rad, -rad, (halfLen + rad) * 2, rad * 2, rad);
+      } else {
+        const w = halfLen + rad;
+        const waist = rad * (1 - pinch * 0.82);
+        ctx.moveTo(-w + rad, -rad);
+        ctx.quadraticCurveTo(0, -waist, w - rad, -rad);
+        ctx.arc(w - rad, 0, rad, -Math.PI / 2, Math.PI / 2);
+        ctx.quadraticCurveTo(0, waist, -w + rad, rad);
+        ctx.arc(-w + rad, 0, rad, Math.PI / 2, -Math.PI / 2);
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Membrane specular rim
+      ctx.strokeStyle = "rgba(167, 243, 208, 0.72)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Glossy highlight
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(0, -rad * 0.42, halfLen * 0.65, rad * 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Luminous DNA nucleoid(s)
+      const drawDNA = (ox) => {
+        ctx.save();
+        ctx.translate(ox, 0);
+        ctx.strokeStyle = "#fef08a";
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let t = 0; t <= Math.PI * 2; t += 0.35) {
+          const rx = Math.cos(t) * 8 + Math.sin(t * 3) * 1.5;
+          const ry = Math.sin(t) * 4.2 + Math.cos(t * 2) * 1.2;
+          if (t === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      };
+      if (p < 0.12) {
+        drawDNA(0);
+      } else {
+        const sep = Math.min(halfLen * 0.58, p * halfLen * 0.85);
+        drawDNA(-sep);
+        drawDNA(sep);
+      }
+
+      // Bright septum glow line when pinching
+      if (pinch > 0.15) {
+        ctx.strokeStyle = `rgba(103, 232, 249, ${0.4 + pinch * 0.6})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -rad * (1 - pinch * 0.7));
+        ctx.lineTo(0, rad * (1 - pinch * 0.7));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawParamecium(c) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+
+      const L = 44 + c.pinch * 14;
+      const R = 18;
+
+      // Beating cilia around perimeter
+      ctx.strokeStyle = c.hue === "cyan" ? "rgba(103,232,249,0.55)" : "rgba(244,114,182,0.55)";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        const bx = Math.cos(a) * (L * 0.96);
+        const by = Math.sin(a) * (R * 0.96);
+        const wave = Math.sin(c.ph + i * 0.7) * 2.8;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a) * 6.5 + Math.cos(a + 1.5) * wave, by + Math.sin(a) * 6.5 + Math.sin(a + 1.5) * wave);
+        ctx.stroke();
+      }
+
+      // Translucent slipper body
+      const grad = ctx.createRadialGradient(-8, -5, 4, 0, 0, L);
+      if (c.hybrid) {
+        grad.addColorStop(0, "rgba(192, 132, 252, 0.78)");
+        grad.addColorStop(0.55, "rgba(56, 189, 248, 0.52)");
+        grad.addColorStop(1, "rgba(30, 27, 75, 0.82)");
+      } else if (c.hue === "cyan") {
+        grad.addColorStop(0, "rgba(103, 232, 249, 0.72)");
+        grad.addColorStop(1, "rgba(12, 74, 110, 0.82)");
+      } else {
+        grad.addColorStop(0, "rgba(244, 114, 182, 0.72)");
+        grad.addColorStop(1, "rgba(112, 26, 117, 0.82)");
+      }
+
+      ctx.shadowColor = c.hybrid ? "rgba(192,132,252,0.65)" : (c.hue === "cyan" ? "rgba(34,211,238,0.5)" : "rgba(244,114,182,0.5)");
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      if (c.pinch < 0.05) {
+        ctx.ellipse(0, 0, L, R, 0, 0, Math.PI * 2);
+      } else {
+        const w = R * (1 - c.pinch * 0.75);
+        ctx.moveTo(-L * 0.5, -R);
+        ctx.quadraticCurveTo(0, -w, L * 0.5, -R);
+        ctx.ellipse(L * 0.5, 0, L * 0.5, R, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.quadraticCurveTo(0, w, -L * 0.5, R);
+        ctx.ellipse(-L * 0.5, 0, L * 0.5, R, 0, Math.PI / 2, -Math.PI / 2);
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Macronucleus (kidney shape) + Micronucleus (bright dot)
+      const off = c.pinch * 18;
+      const drawNuclei = (ox) => {
+        ctx.fillStyle = "rgba(253, 224, 71, 0.65)";
+        ctx.beginPath(); ctx.ellipse(ox, -2, 10, 5.5, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.hybrid ? "#f0abfc" : "#fff";
+        ctx.shadowColor = "#fef08a"; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(ox + 7, 5, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      };
+      if (c.pinch < 0.2) drawNuclei(0);
+      else { drawNuclei(-off); drawNuclei(off); }
+      ctx.restore();
+    }
+
+    function drawS1() {
+      if (s1Mode === "bac") {
+        s1Cells.forEach(drawBacteriumCell);
+      } else if (s1ParaState) {
+        // Cytoplasmic bridge during conjugation
+        if (s1ParaState.stage === "conjugate") {
+          ctx.save();
+          ctx.fillStyle = "rgba(192, 132, 252, 0.35)";
+          ctx.fillRect(CX - 16, CY - 14, 32, 28);
+          s1ParaState.genePackets.forEach(p => {
+            const x = p.dir > 0 ? (CX - 26 + p.t * 52) : (CX + 26 - p.t * 52);
+            const y = CY + p.yOff + Math.sin(p.t * Math.PI) * 5 * p.dir;
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        }
+        s1ParaState.cells.forEach(drawParamecium);
+      }
+    }
+
+    // ==================== SPECIMEN 2: YEAST BUDDING ====================
+    let s2Mother = null;
+    let s2Buds = [];       // attached growing buds
+    let s2Daughters = [];  // detached independent daughter cells
+    let s2Glucose = [];    // falling glucose particles
+    let s2BudCount = 0;
+
+    function initS2() {
+      particles = []; shockwaves = [];
+      s2Mother = { x: CX, y: CY, rx: 40, ry: 31, scars: [], pulse: 0 };
+      s2Buds = [];
+      s2Daughters = [];
+      s2Glucose = [];
+      s2BudCount = 0;
+      updateS2UI();
+      setBanner("🫧 Nấm men Saccharomyces — Bấm Cấp Glucose hoặc click vào tế bào mẹ để nảy chồi");
+    }
+
+    function triggerBud() {
+      playDrop();
+      // Spawn glowing golden glucose droplets flying into the mother cell
+      for (let i = 0; i < 7; i++) {
+        const a = Math.random() * Math.PI * 2;
+        s2Glucose.push({
+          x: CX + Math.cos(a) * (PR * 0.72),
+          y: CY + Math.sin(a) * (PR * 0.72),
+          tx: s2Mother.x, ty: s2Mother.y, r: 3.5 + Math.random() * 2
+        });
+      }
+      // Create a new bud on the mother cell at an open angle
+      const usedAngles = s2Buds.map(b => b.angle);
+      let angle = (s2BudCount * 1.35 - 0.6) % (Math.PI * 2);
+      if (usedAngles.some(ua => Math.abs(ua - angle) < 0.5)) angle += 0.9;
+      s2Buds.push({ angle, prog: 0.05 });
+      s2Mother.pulse = 1;
+      setBanner("🍯 Đã cấp Glucose! Tế bào mẹ phình nhẹ và đang mọc chồi con mới...", "ok");
+    }
+
+    function updateS2UI() {
+      document.getElementById("s2Buds").textContent = s2BudCount;
+      document.getElementById("s2Total").textContent = 1 + s2Daughters.length;
+    }
+
+    function updateS2(dt) {
+      s2Mother.pulse = Math.max(0, s2Mother.pulse - dt * 2.5);
+      // Update glucose droplets moving to mother cell
+      for (let i = s2Glucose.length - 1; i >= 0; i--) {
+        const g = s2Glucose[i];
+        g.x += (g.tx - g.x) * 0.1;
+        g.y += (g.ty - g.y) * 0.1;
+        if (Math.hypot(g.tx - g.x, g.ty - g.y) < 16) {
+          spawnBurst(g.x, g.y, "#fbbf24", 4, 1.4);
+          s2Glucose.splice(i, 1);
+        }
+      }
+      // Grow attached buds
+      for (let i = s2Buds.length - 1; i >= 0; i--) {
+        const b = s2Buds[i];
+        b.prog += dt * 0.55;
+        if (b.prog >= 1) {
+          const bx = s2Mother.x + Math.cos(b.angle) * (s2Mother.rx + 26);
+          const by = s2Mother.y + Math.sin(b.angle) * (s2Mother.ry + 26);
+          s2Daughters.push({
+            x: bx, y: by,
+            vx: Math.cos(b.angle) * 1.4, vy: Math.sin(b.angle) * 1.4,
+            rx: 20, ry: 16, angle: b.angle
+          });
+          s2Mother.scars.push(b.angle);
+          s2BudCount++;
+          s2Buds.splice(i, 1);
+          spawnBurst(bx, by, "#fde047", 12, 2.2);
+          spawnShockwave(bx, by, "rgba(251,191,36,0.65)", 50);
+          playSplit();
+          markDiscovered(2);
+          updateS2UI();
+          setBanner(`✅ Chồi #${s2BudCount} đã tách thành tế bào độc lập! (1 tế bào mẹ → nhiều chồi con)`, "ok");
+        }
+      }
+      // Drift detached daughters smoothly
+      s2Daughters.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        d.vx *= 0.992; d.vy *= 0.992;
+        d.vx += (Math.random() - 0.5) * 0.04;
+        d.vy += (Math.random() - 0.5) * 0.04;
+        // Keep away from mother & inside Petri
+        const dm = Math.hypot(d.x - s2Mother.x, d.y - s2Mother.y) || 1;
+        if (dm < 76) {
+          d.x += ((d.x - s2Mother.x) / dm) * 1.4;
+          d.y += ((d.y - s2Mother.y) / dm) * 1.4;
+        }
+        const dp = Math.hypot(d.x - CX, d.y - CY);
+        if (dp > PR - 32) {
+          const a = Math.atan2(d.y - CY, d.x - CX);
+          d.x = CX + Math.cos(a) * (PR - 32);
+          d.y = CY + Math.sin(a) * (PR - 32);
+          d.vx *= -0.7; d.vy *= -0.7;
+        }
+      });
+    }
+
+    function drawYeastCell(x, y, rx, ry, isMother = false, scars = []) {
+      ctx.save();
+      ctx.translate(x, y);
+      const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.3, rx * 0.1, 0, 0, rx * 1.15);
+      grad.addColorStop(0, isMother ? "#fef08a" : "#fde68a");
+      grad.addColorStop(0.55, isMother ? "#d97706" : "#f59e0b");
+      grad.addColorStop(1, "#78350f");
+
+      ctx.shadowColor = "rgba(251, 191, 36, 0.55)";
+      ctx.shadowBlur = isMother ? 22 : 12;
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.75)";
+      ctx.lineWidth = isMother ? 2.2 : 1.5;
+      ctx.stroke();
+
+      // Internal vacuole + nucleus
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.beginPath(); ctx.ellipse(-rx * 0.22, ry * 0.12, rx * 0.34, ry * 0.28, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(180, 83, 9, 0.72)";
+      ctx.beginPath(); ctx.arc(rx * 0.22, -ry * 0.12, rx * 0.2, 0, Math.PI * 2); ctx.fill();
+
+      // Specular shine
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath(); ctx.ellipse(-rx * 0.25, -ry * 0.45, rx * 0.4, ry * 0.16, -0.25, 0, Math.PI * 2); ctx.fill();
+
+      // Bud scars on mother cell (authentic yeast biology!)
+      scars.forEach(a => {
+        const sx = Math.cos(a) * (rx * 0.92), sy = Math.sin(a) * (ry * 0.92);
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.75)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(sx, sy, 4.2, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawS2() {
+      // Glucose droplets
+      s2Glucose.forEach(g => {
+        ctx.save();
+        ctx.fillStyle = "#fef08a";
+        ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Detached daughter cells
+      s2Daughters.forEach(d => drawYeastCell(d.x, d.y, d.rx, d.ry, false));
+
+      // Mother cell with pulse
+      const sc = 1 + s2Mother.pulse * 0.06;
+      drawYeastCell(s2Mother.x, s2Mother.y, s2Mother.rx * sc, s2Mother.ry * sc, true, s2Mother.scars);
+
+      // Attached growing buds
+      s2Buds.forEach(b => {
+        const p = b.prog;
+        const brx = 7 + p * 14, bry = 6 + p * 11;
+        const dist = s2Mother.rx + brx * 0.65 + p * 7;
+        const bx = s2Mother.x + Math.cos(b.angle) * dist;
+        const by = s2Mother.y + Math.sin(b.angle) * dist;
+        drawYeastCell(bx, by, brx, bry, false);
+      });
+    }
+
+    // ==================== SPECIMEN 3: SPORES (CONIDIOPHORE) ====================
+    let s3Chains = [];     // attached spore chains on brush
+    let s3Flying = [];     // dispersed flying spores
+    let s3Sites = [];      // nutrient agar spots
+    let s3Hyphae = [];     // germinated mini hyphae
+    let s3Dispersed = 0;
+
+    function initS3() {
+      particles = []; shockwaves = []; windRibbons = [];
+      s3Flying = []; s3Hyphae = []; s3Dispersed = 0;
+
+      // Nutrient spots on bottom-right / scattered inside dish
+      s3Sites = [
+        { x: CX + PR * 0.42, y: CY + PR * 0.36, r: 22, used: false },
+        { x: CX + PR * 0.14, y: CY + PR * 0.56, r: 20, used: false },
+        { x: CX + PR * 0.55, y: CY - PR * 0.05, r: 19, used: false },
+        { x: CX - PR * 0.48, y: CY + PR * 0.42, r: 20, used: false }
+      ];
+
+      // Build brush-like Penicillium conidiophore chains (7 branches × 5 spores)
+      s3Chains = [];
+      const baseAngle = -Math.PI / 2;
+      for (let b = -3; b <= 3; b++) {
+        const ang = baseAngle + b * 0.22;
+        const spores = [];
+        for (let k = 0; k < 5; k++) {
+          spores.push({ attached: true, idx: k });
+        }
+        s3Chains.push({ angle: ang, spores });
+      }
+      updateS3UI();
+      setBanner("🍄 Cuống nấm mang chuỗi bào tử đính — Bấm Tạo luồng gió hoặc quét chuột qua cuống nấm");
+    }
+
+    function triggerWind() {
+      playWind();
+      // Create luminous wind ribbons sweeping across the dish
+      for (let i = 0; i < 6; i++) {
+        windRibbons.push({
+          x: CX - PR, y: CY - PR * 0.45 + i * (PR * 0.18),
+          vx: 10 + Math.random() * 5, life: 1
+        });
+      }
+      const stalkTopX = CX - PR * 0.26, stalkTopY = CY - PR * 0.08;
+      let released = 0;
+      s3Chains.forEach(ch => {
+        ch.spores.forEach(sp => {
+          if (sp.attached) {
+            sp.attached = false;
+            const d = 38 + sp.idx * 13;
+            const sx = stalkTopX + Math.cos(ch.angle) * d;
+            const sy = stalkTopY + Math.sin(ch.angle) * d;
+            s3Flying.push({
+              x: sx, y: sy,
+              vx: 2.2 + Math.random() * 3.8,
+              vy: -1.4 + Math.random() * 2.8,
+              r: 4.5, life: 1, landed: false
+            });
+            released++;
+            s3Dispersed++;
+          }
+        });
+      });
+      if (released > 0) {
+        spawnBurst(stalkTopX, stalkTopY - 30, "#34d399", 16, 3.2);
+        setBanner(`🌬️ Luồng gió phát tán ${released} bào tử! Quan sát bào tử rơi vào điểm dinh dưỡng nảy mầm...`, "ok");
+        markDiscovered(3);
+      } else {
+        setBanner("🔄 Đã phát tán hết bào tử — Bấm 'Đặt lại mẫu vật' để tạo cuống nấm mới!");
+      }
+      updateS3UI();
+    }
+
+    function updateS3UI() {
+      document.getElementById("s3Spores").textContent = s3Dispersed;
+      document.getElementById("s3Germ").textContent = s3Hyphae.length;
+    }
+
+    function updateS3(dt) {
+      // Wind ribbons
+      for (let i = windRibbons.length - 1; i >= 0; i--) {
+        const w = windRibbons[i];
+        w.x += w.vx; w.life -= dt * 1.4;
+        if (w.life <= 0) windRibbons.splice(i, 1);
+      }
+      // Flying spores
+      s3Flying.forEach(sp => {
+        if (sp.landed) return;
+        sp.x += sp.vx; sp.y += sp.vy;
+        sp.vx *= 0.985;
+        sp.vy += 0.035 + Math.sin(time * 4 + sp.x * 0.04) * 0.03;
+        // Gently steer toward unused nutrient sites if nearby
+        for (const site of s3Sites) {
+          const d = Math.hypot(site.x - sp.x, site.y - sp.y);
+          if (d < 95 && !site.used) {
+            sp.vx += (site.x - sp.x) * 0.004;
+            sp.vy += (site.y - sp.y) * 0.004;
+          }
+          if (d < site.r && !site.used) {
+            site.used = true;
+            sp.landed = true;
+            sp.x = site.x; sp.y = site.y;
+            s3Hyphae.push({ x: site.x, y: site.y, grow: 0.05 });
+            spawnShockwave(site.x, site.y, "rgba(52,211,153,0.75)", 46);
+            playSplit();
+            updateS3UI();
+            setBanner(`🌱 Bào tử gặp dinh dưỡng đã nảy mầm thành ${s3Hyphae.length} sợi nấm con mới!`, "ok");
+            break;
+          }
+        }
+        // Keep inside Petri
+        const dp = Math.hypot(sp.x - CX, sp.y - CY);
+        if (dp > PR - 14) {
+          const a = Math.atan2(sp.y - CY, sp.x - CX);
+          sp.x = CX + Math.cos(a) * (PR - 14);
+          sp.y = CY + Math.sin(a) * (PR - 14);
+          sp.vx *= -0.45; sp.vy *= -0.45;
+        }
+      });
+      // Grow germinated hyphae
+      s3Hyphae.forEach(h => { h.grow = Math.min(1, h.grow + dt * 0.5); });
+    }
+
+    function drawS3() {
+      // Nutrient agar sites
+      s3Sites.forEach(s => {
+        const g = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, s.r);
+        g.addColorStop(0, s.used ? "rgba(52,211,153,0.45)" : "rgba(251,191,36,0.42)");
+        g.addColorStop(1, "rgba(251,191,36,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = s.used ? "rgba(52,211,153,0.5)" : "rgba(251,191,36,0.35)";
+        ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.85, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Germinated hyphae
+      s3Hyphae.forEach(h => {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.strokeStyle = "#34d399";
+        ctx.shadowColor = "#34d399"; ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        for (let b = 0; b < 5; b++) {
+          const a = (b / 5) * Math.PI * 2 + 0.3;
+          const len = h.grow * 26;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(Math.cos(a + 0.3) * len * 0.55, Math.sin(a + 0.3) * len * 0.55, Math.cos(a) * len, Math.sin(a) * len);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#a7f3d0";
+        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Conidiophore stalk (cuống nấm hình chổi) gently swaying
+      const sway = Math.sin(time * 2.1) * 0.06;
+      const baseX = CX - PR * 0.28, baseY = CY + PR * 0.62;
+      const topX = CX - PR * 0.26 + Math.sin(time * 2.1) * 7, topY = CY - PR * 0.08;
+
+      ctx.save();
+      ctx.strokeStyle = "#5eead4";
+      ctx.shadowColor = "rgba(45, 212, 191, 0.5)"; ctx.shadowBlur = 12;
+      ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(baseX - 8, (baseY + topY) / 2, topX, topY);
+      ctx.stroke();
+
+      // Phialides & attached spore chains
+      s3Chains.forEach(ch => {
+        const a = ch.angle + sway;
+        const bx = topX + Math.cos(a) * 28;
+        const by = topY + Math.sin(a) * 28;
+        ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(topX, topY); ctx.lineTo(bx, by); ctx.stroke();
+
+        ch.spores.forEach(sp => {
+          if (!sp.attached) return;
+          const d = 38 + sp.idx * 12.5;
+          const sx = topX + Math.cos(a) * d;
+          const sy = topY + Math.sin(a) * d;
+          ctx.fillStyle = "#6ee7b7";
+          ctx.shadowColor = "#34d399"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.beginPath(); ctx.arc(sx - 1.5, sy - 1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+      ctx.restore();
+
+      // Flying spores
+      s3Flying.forEach(sp => {
+        ctx.save();
+        ctx.fillStyle = "#34d399";
+        ctx.shadowColor = "#10b981"; ctx.shadowBlur = 11;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Wind ribbons
+      windRibbons.forEach(w => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(125, 211, 252, ${w.life * 0.55})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(w.x, w.y);
+        ctx.quadraticCurveTo(w.x - 45, w.y - 12, w.x - 95, w.y + 4);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // ==================== SPECIMEN 4: ENDOSPORE (BACILLUS KNOWLEDGE TRAP) ====================
+    let s4State = "normal"; // normal | forming | dormant | germinating | restored
+    let s4Prog = 0;
+    let s4Heat = 0; // 0..1
+    let s4Cell = null;
+    let s4QuizShown = false;
+
+    function initS4() {
+      particles = []; shockwaves = [];
+      s4State = "normal"; s4Prog = 0; s4Heat = 0; s4QuizShown = false;
+      s4Cell = { x: CX, y: CY, vx: 0.7, vy: 0.35, angle: 0.3, tailPh: 0 };
+      document.getElementById("viewportCard").classList.remove("heat-mode");
+      document.getElementById("btnS4Heat").classList.remove("disabled");
+      document.getElementById("btnS4Restore").classList.add("disabled");
+      document.getElementById("s4Temp").textContent = "35°C";
+      document.getElementById("s4Temp").style.color = "#67e8f9";
+      document.getElementById("s4Count").textContent = "1";
+      setBanner("🦠 Vi khuẩn Bacillus đang bơi bình thường (Số tế bào: 1) — Hãy thử Sấy nóng 90°C!");
+    }
+
+    function triggerStress() {
+      if (s4State !== "normal" && s4State !== "restored") return;
+      playHeat();
+      s4State = "forming"; s4Prog = 0;
+      document.getElementById("viewportCard").classList.add("heat-mode");
+      document.getElementById("btnS4Heat").classList.add("disabled");
+      document.getElementById("s4Temp").textContent = "90°C 🔥";
+      document.getElementById("s4Temp").style.color = "#fb923c";
+      setBanner("🔥 Môi trường 90°C khắc nghiệt! Bacillus co nhân, tạo vỏ dày Calcium dipicolinate...", "hot");
+    }
+
+    function triggerRestore() {
+      if (s4State !== "dormant") return;
+      playCrack();
+      s4State = "germinating"; s4Prog = 0;
+      document.getElementById("viewportCard").classList.remove("heat-mode");
+      document.getElementById("btnS4Restore").classList.add("disabled");
+      document.getElementById("s4Temp").textContent = "35°C 💧";
+      document.getElementById("s4Temp").style.color = "#34d399";
+      spawnShockwave(s4Cell.x, s4Cell.y, "rgba(56,189,248,0.8)", 110);
+      setBanner("💧 Môi trường thuận lợi trở lại! Lớp vỏ tím nứt ra — 1 tế bào duy nhất chui ra...", "ok");
+    }
+
+    function updateS4(dt) {
+      s4Cell.tailPh += dt * (s4State === "normal" || s4State === "restored" ? 11 : 2);
+      if (s4State === "normal" || s4State === "restored") {
+        s4Heat = Math.max(0, s4Heat - dt * 1.4);
+        s4Cell.angle += (Math.random() - 0.5) * 0.05;
+        s4Cell.x += Math.cos(s4Cell.angle) * 1.05;
+        s4Cell.y += Math.sin(s4Cell.angle) * 1.05;
+        const d = Math.hypot(s4Cell.x - CX, s4Cell.y - CY);
+        if (d > PR - 55) {
+          const a = Math.atan2(s4Cell.y - CY, s4Cell.x - CX);
+          s4Cell.angle = a + Math.PI + (Math.random() - 0.5) * 0.5;
+        }
+      } else if (s4State === "forming") {
+        s4Heat = Math.min(1, s4Heat + dt * 1.3);
+        s4Cell.x += (CX - s4Cell.x) * 0.05;
+        s4Cell.y += (CY - s4Cell.y) * 0.05;
+        s4Prog += dt * 0.42;
+        if (Math.random() < 0.25) {
+          particles.push({
+            x: s4Cell.x + (Math.random() - 0.5) * 44,
+            y: s4Cell.y + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 1.2, vy: -0.5 - Math.random() * 1.2,
+            r: 2 + Math.random() * 2, color: "#f97316", life: 0.85, decay: 0.025
+          });
+        }
+        if (s4Prog >= 1) {
+          s4State = "dormant";
+          spawnShockwave(s4Cell.x, s4Cell.y, "rgba(192,132,252,0.85)", 72);
+          document.getElementById("btnS4Restore").classList.remove("disabled");
+          setBanner("🛡️ Đã tạo Nội bào tử (vỏ tím Calcium dipicolinate) — Tiềm sinh bất động! Số tế bào: 1", "purple");
+        }
+      } else if (s4State === "dormant") {
+        s4Heat = 1;
+      } else if (s4State === "germinating") {
+        s4Heat = Math.max(0, s4Heat - dt * 1.5);
+        s4Prog += dt * 0.6;
+        if (s4Prog >= 1) {
+          s4State = "restored";
+          spawnBurst(s4Cell.x, s4Cell.y, "#c084fc", 16, 2.8);
+          playSplit();
+          document.getElementById("btnS4Heat").classList.remove("disabled");
+          setBanner("✅ 1 tế bào Bacillus duy nhất chui ra bơi lại bình thường! (Số tế bào vẫn là 1)", "ok");
+          if (!s4QuizShown) {
+            s4QuizShown = true;
+            setTimeout(openEndoModal, 650);
+          }
+        }
+      }
+    }
+
+    function drawS4() {
+      // Heat shimmer overlay inside Petri when hot
+      if (s4Heat > 0.02) {
+        const hg = ctx.createRadialGradient(CX, CY, PR * 0.35, CX, CY, PR);
+        hg.addColorStop(0, "rgba(239, 68, 68, 0)");
+        hg.addColorStop(1, `rgba(234, 88, 12, ${s4Heat * 0.42})`);
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(CX, CY, PR, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(s4Cell.x, s4Cell.y);
+      ctx.rotate(s4Cell.angle);
+
+      if (s4State === "normal" || s4State === "restored") {
+        ctx.restore();
+        drawBacteriumCell({ x: s4Cell.x, y: s4Cell.y, angle: s4Cell.angle, state: "idle", prog: 0, tailPh: s4Cell.tailPh });
+        return;
+      }
+
+      if (s4State === "forming") {
+        const p = s4Prog;
+        // Dissolving outer vegetative shell
+        ctx.globalAlpha = Math.max(0, 1 - p * 0.92);
+        ctx.strokeStyle = "rgba(110, 231, 183, 0.8)";
+        ctx.fillStyle = "rgba(16, 185, 129, 0.28)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(-32, -12, 64, 24, 12); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Growing thick purple endospore cortex inside
+        const erx = 8 + p * 14, ery = 6 + p * 10;
+        ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 18;
+        const eg = ctx.createRadialGradient(-3, -3, 2, 0, 0, erx);
+        eg.addColorStop(0, "#f5d0fe");
+        eg.addColorStop(0.55, "#9333ea");
+        eg.addColorStop(1, "#3b0764");
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.ellipse(0, 0, erx, ery, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 2.5 + p * 2.5;
+        ctx.stroke();
+      } else if (s4State === "dormant") {
+        // Thick glowing purple Calcium dipicolinate Endospore
+        const pulse = 1 + Math.sin(time * 3) * 0.03;
+        ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 24;
+        const eg = ctx.createRadialGradient(-4, -4, 3, 0, 0, 24);
+        eg.addColorStop(0, "#fae8ff");
+        eg.addColorStop(0.45, "#a855f7");
+        eg.addColorStop(1, "#3b0764");
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.ellipse(0, 0, 22 * pulse, 16 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        // Multi-layer thick coat
+        ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 4.5; ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 15, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (s4State === "germinating") {
+        const p = s4Prog;
+        // Emerging single green bacterium sliding out of cracked purple coat
+        ctx.save();
+        ctx.translate(p * 24, 0);
+        const grad = ctx.createLinearGradient(0, -11, 0, 11);
+        grad.addColorStop(0, "#6ee7b7"); grad.addColorStop(1, "#059669");
+        ctx.fillStyle = grad; ctx.shadowColor = "#34d399"; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.roundRect(-24, -10.5, 48, 21, 10.5); ctx.fill();
+        ctx.restore();
+
+        // Cracked purple shell halves fading away
+        ctx.globalAlpha = Math.max(0, 1 - p * 1.15);
+        ctx.strokeStyle = "#d8b4fe"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(-6 - p * 14, -4 - p * 8, 14, Math.PI * 0.6, Math.PI * 1.7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-6 - p * 14, 4 + p * 8, 14, Math.PI * 0.3, Math.PI * 1.4); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
+    // ==================== ENDOSPORE QUIZ MODAL ====================
+    function openEndoModal() {
+      const m = document.getElementById("endoModal");
+      const fb = document.getElementById("endoFb");
+      fb.className = "modal-fb"; fb.textContent = "";
+      document.getElementById("btnCloseModal").style.display = "none";
+      document.getElementById("btnQuizYes").classList.remove("disabled");
+      document.getElementById("btnQuizNo").classList.remove("disabled");
+      m.classList.add("open");
+    }
+    function closeEndoModal() {
+      playClick();
+      document.getElementById("endoModal").classList.remove("open");
+    }
+    function answerEndoQuiz(choseYes) {
+      const fb = document.getElementById("endoFb");
+      const card = document.getElementById("endoCard");
+      if (choseYes) {
+        playWrong();
+        card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+        fb.className = "modal-fb err";
+        fb.textContent = "❌ Chưa đúng! Hãy nhìn lại: từ 1 tế bào mẹ chỉ tạo ra 1 nội bào tử rồi nở lại thành 1 tế bào duy nhất (số lượng không tăng). Thử chọn lại nhé!";
+      } else {
+        playWin();
+        fb.className = "modal-fb ok";
+        fb.textContent = "✅ Chính xác! Nội bào tử chỉ giúp vi khuẩn chống chịu điều kiện bất lợi, không làm tăng số lượng tế bào.";
+        document.getElementById("btnQuizYes").classList.add("disabled");
+        document.getElementById("btnQuizNo").classList.add("disabled");
+        document.getElementById("btnCloseModal").style.display = "inline-flex";
+        markDiscovered(4);
+      }
+    }
+
+    // ==================== DIRECT CANVAS INTERACTIONS ====================
+    let pointerDown = false;
+    let dragStart = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      pointerDown = true;
+      dragStart = { x, y };
+      if (activeSpec === 2) {
+        if (Math.hypot(x - s2Mother.x, y - s2Mother.y) < 58) triggerBud();
+      }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointerDown) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (activeSpec === 1 && dragStart && Math.hypot(x - dragStart.x, y - dragStart.y) > 42) {
+        dragStart = null;
+        triggerS1();
+      } else if (activeSpec === 3 && dragStart && Math.hypot(x - dragStart.x, y - dragStart.y) > 35) {
+        dragStart = null;
+        triggerWind();
+      }
+    });
+    window.addEventListener("pointerup", () => { pointerDown = false; dragStart = null; });
+
+    // ==================== SPECIMEN SWITCHING & RESET ====================
+    function selectSpecimen(num) {
+      playClick();
+      activeSpec = num;
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById("specBtn" + i);
+        b.classList.toggle("active", i === num);
+        b.classList.toggle("purple-active", i === 4 && num === 4);
+        document.getElementById("ctrl" + i).style.display = i === num ? "flex" : "none";
+      }
+      document.getElementById("viewportCard").classList.remove("heat-mode");
+      if (num === 1) initS1();
+      if (num === 2) initS2();
+      if (num === 3) initS3();
+      if (num === 4) initS4();
+      updateScopeHud();
+    }
+
+    function resetCurrentSpecimen() {
+      playClick();
+      if (activeSpec === 1) initS1();
+      if (activeSpec === 2) initS2();
+      if (activeSpec === 3) initS3();
+      if (activeSpec === 4) initS4();
+      updateScopeHud();
+    }
+
+    function updateScopeHud() {
+      const hud = document.getElementById("scopeHud");
+      if (activeSpec === 1) {
+        const n = s1Mode === "bac" ? s1Cells.length : (s1ParaState ? s1ParaState.cells.length : 2);
+        hud.innerHTML = `<div class="hud-chip">🧬 Mẫu 1: <span class="mono">${s1Mode === "bac" ? "Vi khuẩn" : "Trùng giày"}</span></div>
+                         <div class="hud-chip">Số tế bào: <span class="mono" style="color:#34d399;">${n}</span></div>`;
+      } else if (activeSpec === 2) {
+        hud.innerHTML = `<div class="hud-chip">🫧 Mẫu 2: <span class="mono">Nấm men</span></div>
+                         <div class="hud-chip">Chồi đã nảy: <span class="mono" style="color:#fde68a;">${s2BudCount}</span></div>`;
+      } else if (activeSpec === 3) {
+        hud.innerHTML = `<div class="hud-chip">🍄 Mẫu 3: <span class="mono">Bào tử đính</span></div>
+                         <div class="hud-chip">Nảy mầm: <span class="mono" style="color:#34d399;">${s3Hyphae.length}</span></div>`;
+      } else {
+        const stTxt = s4State === "dormant" ? "Nội bào tử (Tiềm sinh)" : (s4State === "forming" ? "Đang tạo vỏ tím..." : "Tế bào sinh dưỡng");
+        hud.innerHTML = `<div class="hud-chip">🛡️ Mẫu 4: <span class="mono">Bacillus</span></div>
+                         <div class="hud-chip">Số tế bào: <span class="mono" style="color:#e9d5ff;">1</span> · <span>${stTxt}</span></div>`;
+      }
+    }
+
+    // ==================== PROCEDURAL MICROSCOPE VIEWPORT RENDER ====================
+    function drawMicroscopeBack() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Deep radial medium inside Petri dish
+      const bg = ctx.createRadialGradient(CX - PR * 0.16, CY - PR * 0.18, PR * 0.08, CX, CY, PR);
+      if (activeSpec === 4 && s4Heat > 0.3) {
+        bg.addColorStop(0, "#241118");
+        bg.addColorStop(0.7, "#14090e");
+        bg.addColorStop(1, "#090407");
+      } else {
+        bg.addColorStop(0, "#0b243b");
+        bg.addColorStop(0.68, "#061626");
+        bg.addColorStop(1, "#030b14");
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.arc(CX, CY, PR, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+      ctx.clip();
+
+      // DOF background bokeh motes
+      bokehMotes.forEach(m => {
+        m.ax += m.vx; m.ay += m.vy;
+        if (Math.hypot(m.ax, m.ay) > 0.96) { m.vx *= -1; m.vy *= -1; }
+        const mx = CX + m.ax * PR, my = CY + m.ay * PR;
+        const a = m.alpha * (0.7 + 0.3 * Math.sin(time * 1.4 + m.phase));
+        ctx.fillStyle = `rgba(125, 211, 252, ${a})`;
+        ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Subtle microscope reticle (crosshair + concentric measurement rings)
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.09)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(CX - PR, CY); ctx.lineTo(CX + PR, CY);
+      ctx.moveTo(CX, CY - PR); ctx.lineTo(CX, CY + PR);
+      ctx.stroke();
+      [0.36, 0.68].forEach(f => {
+        ctx.beginPath(); ctx.arc(CX, CY, PR * f, 0, Math.PI * 2); ctx.stroke();
+      });
+      // Reticle ticks
+      for (let t = -8; t <= 8; t++) {
+        if (t === 0) continue;
+        const off = (t / 9) * PR;
+        ctx.beginPath();
+        ctx.moveTo(CX + off, CY - 4); ctx.lineTo(CX + off, CY + 4);
+        ctx.moveTo(CX - 4, CY + off); ctx.lineTo(CX + 4, CY + off);
+        ctx.stroke();
+      }
+    }
+
+    function drawMicroscopeFront() {
+      // Shared shockwaves & VFX particles inside clip
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.r += 3.2; s.alpha *= 0.93;
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = s.alpha;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (s.r >= s.maxR || s.alpha < 0.04) shockwaves.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Curved specular glass highlight inside top-left rim
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(CX, CY, PR - 10, -Math.PI * 0.78, -Math.PI * 0.34); ctx.stroke();
+
+      ctx.restore(); // end circular clip
+
+      // 3D beveled glass rim
+      ctx.save();
+      ctx.strokeStyle = activeSpec === 4 && s4Heat > 0.3 ? "rgba(249, 115, 22, 0.72)" : "rgba(56, 189, 248, 0.48)";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(CX, CY, PR, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(CX, CY, PR + 6, 0, Math.PI * 2); ctx.stroke();
+
+      // 100 µm scale bar bottom-right
+      const sbX = W - 76, sbY = H - 20;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(sbX, sbY); ctx.lineTo(sbX + 52, sbY);
+      ctx.moveTo(sbX, sbY - 4); ctx.lineTo(sbX, sbY + 1);
+      ctx.moveTo(sbX + 52, sbY - 4); ctx.lineTo(sbX + 52, sbY + 1);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.75)";
+      ctx.font = "600 10px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("100 µm", sbX + 26, sbY - 6);
+      ctx.restore();
+    }
+
+    // ==================== MAIN 60FPS ANIMATION LOOP ====================
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      time += dt;
+
+      if (activeSpec === 1) updateS1(dt);
+      else if (activeSpec === 2) updateS2(dt);
+      else if (activeSpec === 3) updateS3(dt);
+      else if (activeSpec === 4) updateS4(dt);
+
+      drawMicroscopeBack();
+      if (activeSpec === 1) drawS1();
+      else if (activeSpec === 2) drawS2();
+      else if (activeSpec === 3) drawS3();
+      else if (activeSpec === 4) drawS4();
+      drawMicroscopeFront();
+
+      updateScopeHud();
+      requestAnimationFrame(loop);
+    }
+
+    // Boot
+    resize();
+    initBokeh();
+    initS1();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

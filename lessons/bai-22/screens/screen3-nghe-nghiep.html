@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 22 — Màn hình 3: Thành tựu hiện đại & Nghề nghiệp VSV</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a1f36 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.65); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow-y: auto; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .node-btn { padding: 11px 10px; border-radius: 13px; background: rgba(6,17,31,0.65); border: 1px solid rgba(56,189,248,0.25); color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s; }
+    .node-btn.active { background: linear-gradient(135deg, rgba(14,165,233,0.32), rgba(16,185,129,0.28)); border-color: #38bdf8; color: #fff; box-shadow: 0 0 16px rgba(34,211,238,0.24); }
+    .detail { background: rgba(6,17,31,0.7); border: 1px solid rgba(52,211,153,0.32); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
+    .detail h3 { font-size: 14px; color: #34d399; }
+    .detail p { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+    .career-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.45); color: #fde68a; font-size: 11.5px; font-weight: 700; align-self: flex-start; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🚀 THÀNH TỰU HIỆN ĐẠI &amp; NGHỀ NGHIỆP CÔNG NGHỆ VI SINH (BÀI 22)</div>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="banner" id="banner">✨ Bấm vào 4 trạm công nghệ vi sinh trên radar hoặc cột phải để khám phá!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">4 TRỤ CỘT CÔNG NGHỆ VI SINH HIỆN ĐẠI</div>
+          <div class="grid2">
+            <button class="node-btn active" id="b0" onclick="pick(0)">💉 Y dược tái tổ hợp</button>
+            <button class="node-btn" id="b1" onclick="pick(1)">🌾 Nông nghiệp sinh học</button>
+            <button class="node-btn" id="b2" onclick="pick(2)">♻️ Công nghệ Môi trường</button>
+            <button class="node-btn" id="b3" onclick="pick(3)">🧀 Thực phẩm &amp; Enzyme</button>
+          </div>
+          <div class="detail" id="detailBox"></div>
+        </div>
+        <div style="font-size:11.5px; color:#94a3b8; background:rgba(15,23,42,0.6); padding:9px 11px; border-radius:11px;">
+          💡 Giáo viên có thể bấm nút <b>Admin</b> trong phòng 3D để thay thế màn hình này bằng <b>Video YouTube</b> giới thiệu nghề nghiệp nếu muốn.
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const DATA = [
+      { icon: "💉", title: "Y dược & Công nghệ Gene", color: "#38bdf8", desc: "Chuyển gene tổng hợp Insulin người vào vi khuẩn E. coli sản xuất thuốc trị tiểu đường giá rẻ, sản xuất vaccine và kháng sinh thế hệ mới.", career: "👩‍⚕️ Nghề nghiệp: Nhà Vi sinh Y học / Dược sĩ sinh học" },
+      { icon: "🌾", title: "Nông nghiệp Sinh học bền vững", color: "#34d399", desc: "Sản xuất phân bón vi sinh cố định đạm (Rhizobium, Azotobacter) và thuốc trừ sâu sinh học Bt (Bacillus thuringiensis) an toàn cho đất.", career: "🌱 Nghề nghiệp: Kĩ sư Nông nghiệp Công nghệ cao" },
+      { icon: "♻️", title: "Xử lí Ô nhiễm & Năng lượng sạch", color: "#fbbf24", desc: "Ứng dụng vi sinh vật phân hủy dầu loang trên biển, xử lí nước thải công nghiệp và tạo khí sinh học Biogas (CH₄), nhiên liệu sinh học.", career: "🌍 Nghề nghiệp: Kĩ sư Công nghệ Môi trường" },
+      { icon: "🧀", title: "Thực phẩm chức năng & Enzyme", color: "#c084fc", desc: "Lên men công nghiệp sản xuất men vi sinh Probiotics, amino acid (mì chính), enzyme amylase/protease ứng dụng trong giặt tẩy và thực phẩm.", career: "🧪 Nghề nghiệp: Kĩ sư Công nghệ Thực phẩm & Kiểm nghiệm" }
+    ];
+    let cur = 0, t = 0;
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function pick(i) {
+      cur = i;
+      DATA.forEach((_, k) => document.getElementById("b" + k).classList.toggle("active", k === i));
+      const d = DATA[i];
+      document.getElementById("detailBox").innerHTML = `<h3>${d.icon} ${d.title}</h3><p>${d.desc}</p><span class="career-tag">${d.career}</span>`;
+      document.getElementById("banner").textContent = `${d.icon} ${d.title} — ${d.career}`;
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.31;
+      DATA.forEach((_, i) => {
+        const a = t * 0.35 + (i * Math.PI) / 2;
+        if (Math.hypot(mx - (cx + Math.cos(a) * rad), my - (cy + Math.sin(a) * rad)) < 46) pick(i);
+      });
+    });
+
+    function loop() {
+      t += 0.016;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.31;
+      // Radar rings
+      [0.45, 0.75, 1.05].forEach(f => {
+        ctx.strokeStyle = "rgba(56,189,248,0.16)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, rad * f, 0, 6.28); ctx.stroke();
+      });
+      // Center hub
+      const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 52);
+      cg.addColorStop(0, "#38bdf8"); cg.addColorStop(1, "rgba(14,165,233,0.08)");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, 52, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("CÔNG NGHỆ", cx, cy - 4); ctx.fillText("VI SINH 4.0", cx, cy + 14);
+
+      DATA.forEach((d, i) => {
+        const a = t * 0.35 + (i * Math.PI) / 2;
+        const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+        ctx.strokeStyle = i === cur ? d.color : "rgba(148,163,184,0.22)";
+        ctx.lineWidth = i === cur ? 2.5 : 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+
+        ctx.save();
+        ctx.shadowColor = d.color; ctx.shadowBlur = i === cur ? 28 : 10;
+        ctx.fillStyle = i === cur ? d.color : "#0f172a";
+        ctx.strokeStyle = d.color; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(x, y, i === cur ? 42 : 34, 0, 6.28); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(d.icon, x, y + 1);
+        ctx.restore();
+      });
+      requestAnimationFrame(loop);
+    }
+    resize(); pick(0); loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 23 — Màn hình 2: Phòng Lab Muối Dưa Chua</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a2036 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .chip { background: rgba(5, 16, 29, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .banner.ok { border-color: #34d399; color: #a7f3d0; }
+    .banner.err { border-color: #f87171; color: #fecaca; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
+    .card { background: rgba(6, 17, 31, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+    .s-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: #fbbf24; cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,0.75); border: 1px solid rgba(56,189,248,0.28); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(251,191,36,0.65); background: linear-gradient(135deg, rgba(245,158,11,0.38), rgba(217,119,6,0.48)); color: #fef3c7; width: 100%; }
+    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; font-size: 12px; padding: 9px; }
+    .res { display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.48; }
+    .res.ok { display: block; background: rgba(6,78,59,0.72); border: 1px solid #34d399; color: #a7f3d0; }
+    .res.err { display: block; background: rgba(127,29,29,0.75); border: 1px solid #f87171; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🥬 PHÒNG LAB THỰC HÀNH MUỐI DƯA CHUA (KỊ KHÍ)</div>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip">Môi trường: <span class="mono" id="hudEnv" style="color:#34d399;">Kị khí ✓</span></div>
+          <div class="chip">pH nước dưa: <span class="mono" id="hudPh" style="color:#fde68a;">6.5</span></div>
+        </div>
+        <div class="banner" id="banner">🧂 Pha nồng độ muối/đường, nén ngập nước rồi bấm Muối dưa!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="card">
+            <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">THÔNG SỐ MUỐI DƯA CHUA</div>
+            <div><div class="s-row"><span>🧂 Nồng độ muối ăn</span><span class="mono" id="vSalt">3%</span></div><input type="range" id="rSalt" min="0" max="12" value="3" oninput="syncVals()" /></div>
+            <div><div class="s-row"><span>🍯 Lượng đường bổ sung</span><span class="mono" id="vSug">1.5%</span></div><input type="range" id="rSug" min="0" max="5" step="0.5" value="1.5" oninput="syncVals()" /></div>
+            <div><div class="s-row"><span>📅 Thời gian ủ</span><span class="mono" id="vDay">3 ngày</span></div><input type="range" id="rDay" min="1" max="7" value="3" oninput="syncVals()" /></div>
+            <label class="toggle-row">
+              <span>🪨 Nén chặt ngập nước (Kị khí)</span>
+              <input type="checkbox" id="chkSub" checked onchange="syncVals()" style="width:18px; height:18px; accent-color:#34d399;" />
+            </label>
+            <button class="btn" onclick="startPickle()">▶ Bắt đầu muối dưa chua</button>
+          </div>
+          <div class="res" id="resBox"></div>
+        </div>
+        <button class="btn btn-ghost" onclick="resetLab()">↺ Rửa vại muối mẻ mới</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(f1, f2, d = 0.1) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
+        g.gain.setValueAtTime(0.055, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560, salt = 3, sug = 1.5, days = 3, sub = true, running = false, prog = 0, ph = 6.5, state = "idle";
+    let bubbles = [];
+    for (let i = 0; i < 24; i++) bubbles.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 3.5 });
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function syncVals() {
+      salt = +document.getElementById("rSalt").value;
+      sug = +document.getElementById("rSug").value;
+      days = +document.getElementById("rDay").value;
+      sub = document.getElementById("chkSub").checked;
+      document.getElementById("vSalt").textContent = salt + "%";
+      document.getElementById("vSug").textContent = sug + "%";
+      document.getElementById("vDay").textContent = days + " ngày";
+      document.getElementById("hudEnv").textContent = sub ? "Kị khí ✓" : "Hở khí (O₂) ⚠️";
+      document.getElementById("hudEnv").style.color = sub ? "#34d399" : "#f87171";
+    }
+
+    function startPickle() {
+      beep(420, 740, 0.12);
+      running = true; prog = 0; ph = 6.5; state = "running";
+      document.getElementById("resBox").className = "res";
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = "⏱️ Đang lên men dưa cải... Quan sát màu lá dưa và bề mặt nước!";
+    }
+
+    function resetLab() {
+      beep(600, 400, 0.07);
+      running = false; prog = 0; ph = 6.5; state = "idle";
+      document.getElementById("resBox").className = "res";
+      document.getElementById("hudPh").textContent = "6.5";
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = "🧂 Pha nồng độ muối/đường, nén ngập nước rồi bấm Muối dưa!";
+    }
+
+    function evaluate() {
+      running = false;
+      const box = document.getElementById("resBox"), ban = document.getElementById("banner");
+      if (!sub) {
+        state = "mold"; beep(200, 110, 0.18);
+        box.className = "res err"; box.innerHTML = "❌ <b>Dưa bị mốc trắng &amp; khú!</b> Do không nén ngập nước, O₂ tạo điều kiện cho <b>nấm mốc hiếu khí</b> phát triển trên mặt vại!";
+        ban.className = "banner err"; ban.textContent = "🦠 Lên váng mốc trắng do không nén ngập nước kị khí!";
+      } else if (salt < 2) {
+        state = "rot"; beep(200, 110, 0.18);
+        box.className = "res err"; box.innerHTML = "❌ <b>Thiếu muối (<2%):</b> Không đủ ức chế vi khuẩn gây thối nên dưa bị nhớt và hỏng!";
+        ban.className = "banner err"; ban.textContent = "❌ Dưa bị nhớt hỏng do nồng độ muối quá thấp!";
+      } else if (salt > 6) {
+        state = "salty"; beep(220, 130, 0.16);
+        box.className = "res err"; box.innerHTML = "❌ <b>Quá mặn (>6%):</b> Áp suất thẩm thấu cao gây co nguyên sinh, ức chế cả vi khuẩn lactic nên dưa mặn chát và không chua!";
+        ban.className = "banner err"; ban.textContent = "🧂 Quá mặn! Vi khuẩn lactic bị ức chế không lên men được!";
+      } else if (days < 2) {
+        state = "raw"; beep(240, 160, 0.15);
+        box.className = "res err"; box.innerHTML = "⚠️ <b>Chưa đủ thời gian (<2 ngày):</b> Dưa còn xanh và cay hăng, cần ủ đủ 2–3 ngày!";
+        ban.className = "banner err"; ban.textContent = "⏱️ Dưa chưa kịp chín vàng, hãy tăng thời gian lên 2–3 ngày!";
+      } else {
+        state = "ok"; beep(523, 1046, 0.22);
+        box.className = "res ok"; box.innerHTML = "✅ <b>DƯA CHUA VÀNG GIÒN HOÀN HẢO!</b> Nồng độ muối 2–4% + chút đường + nén ngập nước tạo môi trường <b>kị khí</b> giúp vi khuẩn lactic phát triển mạnh, tạo vị chua thơm và ức chế nấm mốc!";
+        ban.className = "banner ok"; ban.textContent = "🏆 Thành công! Dưa vàng ươm, giòn ngon, pH ≈ 4.0!";
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      if (running) {
+        prog += 0.013;
+        const ok = sub && salt >= 2 && salt <= 6;
+        const targetPh = ok ? Math.max(3.8, 6.5 - days * 0.85) : 6.1;
+        ph = 6.5 + (targetPh - 6.5) * Math.min(1, prog);
+        document.getElementById("hudPh").textContent = ph.toFixed(1);
+        if (prog >= 1) evaluate();
+      }
+
+      const cx = W / 2, cy = H / 2 + 10, jw = Math.min(W * 0.46, 260), jh = Math.min(H * 0.62, 310);
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 32, 54, 0.72)"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(cx - jw / 2, cy - jh / 2, jw, jh, 26); ctx.fill(); ctx.stroke();
+
+      // Brine liquid
+      const brineTop = sub ? cy - jh * 0.3 : cy - jh * 0.12;
+      ctx.fillStyle = state === "ok" ? "rgba(250, 204, 21, 0.32)" : (state === "rot" ? "rgba(120, 53, 15, 0.45)" : "rgba(56, 189, 248, 0.22)");
+      ctx.beginPath(); ctx.roundRect(cx - jw / 2 + 7, brineTop, jw - 14, (cy + jh / 2 - 7) - brineTop, 20); ctx.fill();
+
+      // Cabbage leaves inside jar
+      const leafCol = state === "ok" ? "#eab308" : (state === "rot" ? "#713f12" : "#22c55e");
+      for (let i = 0; i < 8; i++) {
+        const lx = cx - jw * 0.32 + (i % 4) * (jw * 0.21);
+        const ly = (sub ? cy + jh * 0.06 : cy - jh * 0.15) + Math.floor(i / 4) * 44;
+        ctx.fillStyle = leafCol;
+        ctx.beginPath(); ctx.ellipse(lx, ly, 24, 15, (i % 2 ? 0.35 : -0.35), 0, 6.28); ctx.fill();
+      }
+
+      // Pressing weight stone if submerged
+      if (sub) {
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath(); ctx.roundRect(cx - jw * 0.36, brineTop + 14, jw * 0.72, 18, 9); ctx.fill();
+      }
+
+      // White mold layer on top if not submerged and finished
+      if (state === "mold") {
+        ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
+        for (let m = 0; m < 10; m++) {
+          ctx.beginPath(); ctx.arc(cx - jw * 0.38 + m * (jw * 0.085), brineTop, 11 + (m % 3) * 4, 0, 6.28); ctx.fill();
+        }
+      }
+
+      // Fermentation bubbles
+      if (state === "ok" || running) {
+        bubbles.forEach(b => {
+          b.y -= 0.006; if (b.y < 0.05) b.y = 0.95;
+          ctx.fillStyle = "rgba(254, 240, 138, 0.7)";
+          ctx.beginPath(); ctx.arc(cx - jw * 0.38 + b.x * jw * 0.76, brineTop + b.y * ((cy + jh / 2) - brineTop - 12), b.r, 0, 6.28); ctx.fill();
+        });
+      }
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    resize(); syncVals(); loop();
+  </script>
+</body>
+</html>

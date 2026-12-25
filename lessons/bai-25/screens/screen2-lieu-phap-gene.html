@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 25 — Màn hình 2: Lắp ghép Vector Virus &amp; Liệu pháp Gene</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #a7f3d0; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a2036 0%, #040d18 100%); border: 1px solid rgba(52, 211, 153, 0.32); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.92); border: 1.5px solid rgba(52, 211, 153, 0.7); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #a7f3d0; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
+    .step { padding: 10px 12px; border-radius: 12px; background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); color: #94a3b8; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; width: 100%; transition: 0.2s; }
+    .step.active { background: linear-gradient(135deg, rgba(16,185,129,0.34), rgba(14,165,233,0.3)); border-color: #34d399; color: #fff; }
+    .step.done { border-color: rgba(52,211,153,0.6); color: #a7f3d0; }
+    .note { font-size: 11.5px; color: #cbd5e1; line-height: 1.5; background: rgba(15,23,42,0.65); padding: 10px; border-radius: 12px; border: 1px dashed rgba(56,189,248,0.3); }
+    .note b { color: #fde68a; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand">🧬 XƯỞNG LẮP GHÉP VECTOR VIRUS &amp; LIỆU PHÁP GENE (BÀI 25)</div></header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="banner" id="banner">🔧 Bấm lần lượt 4 bước bên phải để biến Virus thành Vector chuyển Gene chữa bệnh!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">QUY TRÌNH LIỆU PHÁP GENE (SGK TR.151)</div>
+          <button class="step active" id="st1" onclick="setStep(1)">1. ✂️ Cắt bỏ gene gây bệnh của Virus</button>
+          <button class="step" id="st2" onclick="setStep(2)">2. 🧬 Gắn Gene lành (Gene điều trị) vào Vector</button>
+          <button class="step" id="st3" onclick="setStep(3)">3. 💉 Đưa Vector Virus xâm nhập tế bào bệnh</button>
+          <button class="step" id="st4" onclick="setStep(4)">4. ✨ Thay thế gene hỏng → Tế bào khỏe mạnh!</button>
+          <div class="note" id="stepInfo"><b>Bước 1:</b> Loại bỏ hoàn toàn các đoạn gene gây hại của virus để đảm bảo virus không thể gây bệnh hay nhân lên mất kiểm soát.</div>
+        </div>
+        <div class="note" style="border-style:solid; border-color:rgba(251,191,36,0.35);">
+          <b>Ứng dụng khác của Virus:</b> Sản xuất <b>Vaccine</b> phòng bệnh chủ động &amp; <b>Thuốc trừ sâu sinh học NPV</b> diệt sâu hại an toàn cho môi trường.
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const INFO = [
+      "",
+      "<b>Bước 1:</b> Cắt bỏ hoàn toàn đoạn gene gây bệnh (màu đỏ) trong lõi virus, chỉ giữ lại vỏ capsid có khả năng xâm nhập tế bào.",
+      "<b>Bước 2:</b> Gắn <b>gene lành (màu xanh ngọc)</b> vào lõi virus tạo thành <b>Vector virus chuyển gene</b> an toàn.",
+      "<b>Bước 3:</b> Vector virus nhận biết thụ thể và đưa gene lành vào nhân tế bào người bệnh đang mang gene đột biến.",
+      "<b>Bước 4:</b> Gene lành hoạt động tổng hợp protein bình thường, giúp chữa khỏi bệnh di truyền hiểm nghèo!"
+    ];
+    let step = 1, t = 0;
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function setStep(n) {
+      step = n;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById("st" + i).classList.toggle("active", i === n);
+        document.getElementById("st" + i).classList.toggle("done", i < n);
+      }
+      document.getElementById("stepInfo").innerHTML = INFO[n];
+      document.getElementById("banner").textContent = n === 4 ? "🏆 Hoàn thành Liệu pháp Gene! Tế bào bệnh đã phục hồi khỏe mạnh!" : `🧬 Đang thực hiện Bước ${n}/4 của quy trình tạo Vector Virus...`;
+    }
+
+    function loop() {
+      t += 0.025;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+
+      if (step <= 2) {
+        // Virus capsid center
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4; ctx.fillStyle = "rgba(14,165,233,0.18)";
+        ctx.beginPath(); ctx.arc(cx, cy, 88, 0, 6.28); ctx.fill(); ctx.stroke();
+        if (step === 1) {
+          // Red harmful gene being cut out
+          ctx.strokeStyle = "#f87171"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(cx + Math.sin(t * 3) * 18, cy, 34, 0, 4.8); ctx.stroke();
+          ctx.fillStyle = "#fecaca"; ctx.font = "700 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("✂️ Đang cắt bỏ Gene gây bệnh", cx, cy + 120);
+        } else {
+          // Healthy emerald gene glowing inside
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 5; ctx.shadowColor = "#34d399"; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(cx, cy, 38, t, t + 5.2); ctx.stroke(); ctx.shadowBlur = 0;
+          ctx.fillStyle = "#a7f3d0"; ctx.font = "800 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("🧬 Vector Virus mang Gene lành!", cx, cy + 120);
+        }
+      } else {
+        // Patient cell on right, Vector docking from left
+        const cellX = cx + 65, cellY = cy;
+        ctx.fillStyle = step === 4 ? "rgba(16,185,129,0.28)" : "rgba(239,68,68,0.18)";
+        ctx.strokeStyle = step === 4 ? "#34d399" : "#f87171"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cellX, cellY, 102, 0, 6.28); ctx.fill(); ctx.stroke();
+        // Nucleus
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cellX, cellY, 46, 0, 6.28); ctx.stroke();
+        // Gene inside nucleus
+        ctx.strokeStyle = step === 4 ? "#34d399" : "#f87171"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(cellX, cellY, 24, 0, 5.2); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "800 12.5px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(step === 4 ? "✅ Tế bào khỏe mạnh!" : "Tế bào mang gene bệnh", cellX, cellY + 128);
+
+        if (step === 3) {
+          const vx = cx - 125 + ((t * 28) % 90);
+          ctx.fillStyle = "#0ea5e9"; ctx.beginPath(); ctx.arc(vx, cy, 28, 0, 6.28); ctx.fill();
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(vx, cy, 13, 0, 5); ctx.stroke();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    resize(); setStep(1); loop();
+  </script>
+</body>
+</html>

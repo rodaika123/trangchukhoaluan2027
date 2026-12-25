@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 24 — Màn hình 3: Virus vs Vi khuẩn — Kháng sinh có diệt Virus?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a1f36 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.92); border: 1.5px solid rgba(251, 191, 36, 0.7); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fef08a; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
+    .btn { padding: 12px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(34,211,238,0.65); background: linear-gradient(135deg, rgba(14,165,233,0.38), rgba(6,182,212,0.48)); color: #e0f2fe; width: 100%; }
+    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; font-size: 12px; padding: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; background: rgba(6,17,31,0.65); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid rgba(56,189,248,0.16); text-align: left; }
+    th { background: rgba(14,165,233,0.16); color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand">💊 THÍ NGHIỆM: KHÁNG SINH CÓ DIỆT ĐƯỢC VIRUS KHÔNG?</div></header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="banner" id="banner">🧪 Bấm "Nhỏ Kháng sinh (Penicillin)" vào cả 2 đĩa Vi khuẩn &amp; Virus để quan sát!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <button class="btn" onclick="dropAntibiotic()">💊 Nhỏ Kháng sinh (Penicillin) vào cả 2 đĩa</button>
+          <table>
+            <thead><tr><th>Đặc điểm</th><th>Vi khuẩn</th><th>Virus</th></tr></thead>
+            <tbody>
+              <tr><td>Cấu tạo tế bào</td><td style="color:#34d399;">Có (Nhân sơ)</td><td style="color:#f472b6;">Không</td></tr>
+              <tr><td>Thành tế bào</td><td style="color:#34d399;">Peptidoglycan</td><td style="color:#f472b6;">Không có</td></tr>
+              <tr><td>Ribosome</td><td style="color:#34d399;">Có (70S)</td><td style="color:#f472b6;">Không có</td></tr>
+              <tr><td>Kháng sinh diệt?</td><td style="color:#34d399;"><b>CÓ ✓</b></td><td style="color:#f87171;"><b>KHÔNG ✕</b></td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:12px; color:#cbd5e1; line-height:1.5; background:rgba(6,17,31,0.65); padding:10px; border-radius:12px; border:1px solid rgba(248,113,113,0.35);">
+            <b>Kết luận:</b> Tuyệt đối <b>không tự ý uống kháng sinh</b> khi bị cảm cúm do virus, vì kháng sinh không diệt được virus mà còn gây <b>kháng kháng sinh</b>!
+          </div>
+        </div>
+        <button class="btn btn-ghost" onclick="resetExp()">↺ Làm lại thí nghiệm</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560, bacs = [], virs = [], drugs = [], parts = [], t = 0;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function resetExp() {
+      bacs = []; virs = []; drugs = []; parts = [];
+      for (let i = 0; i < 10; i++) bacs.push({ x: (Math.random() - 0.5) * 150, y: (Math.random() - 0.5) * 150, a: Math.random() * 6.28, alive: true });
+      for (let i = 0; i < 10; i++) virs.push({ x: (Math.random() - 0.5) * 150, y: (Math.random() - 0.5) * 150, a: Math.random() * 6.28 });
+      document.getElementById("banner").textContent = "🧪 Bấm 'Nhỏ Kháng sinh (Penicillin)' vào cả 2 đĩa Vi khuẩn & Virus để quan sát!";
+    }
+
+    function dropAntibiotic() {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 6.28;
+        drugs.push({ side: 0, x: 0, y: 0, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 1 });
+        drugs.push({ side: 1, x: 0, y: 0, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 1 });
+      }
+      document.getElementById("banner").textContent = "💥 Kháng sinh phá vỡ thành tế bào Vi khuẩn (trái), nhưng HOÀN TOÀN VÔ HẠI với Virus (phải)!";
+    }
+
+    function loop() {
+      t += 0.02;
+      ctx.clearRect(0, 0, W, H);
+      const R = Math.min(W * 0.22, H * 0.34, 155);
+      const lx = W * 0.27, rx = W * 0.73, cy = H * 0.48;
+
+      [{ x: lx, title: "🦠 ĐĨA 1: VI KHUẨN", col: "#34d399" }, { x: rx, title: "🔴 ĐĨA 2: VIRUS", col: "#f472b6" }].forEach(d => {
+        ctx.fillStyle = "rgba(7, 19, 34, 0.85)"; ctx.strokeStyle = d.col; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(d.x, cy, R, 0, 6.28); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = d.col; ctx.font = "800 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(d.title, d.x, cy - R - 14);
+      });
+
+      // Bacteria left
+      bacs.forEach(b => {
+        if (!b.alive) return;
+        b.x += Math.cos(b.a) * 0.7; b.y += Math.sin(b.a) * 0.7;
+        if (Math.hypot(b.x, b.y) > R - 24) b.a += Math.PI;
+        ctx.save(); ctx.translate(lx + b.x, cy + b.y); ctx.rotate(b.a);
+        ctx.fillStyle = "#10b981"; ctx.beginPath(); ctx.roundRect(-14, -6, 28, 12, 6); ctx.fill();
+        ctx.restore();
+      });
+
+      // Viruses right (unaffected!)
+      virs.forEach(v => {
+        v.x += Math.cos(v.a) * 0.9; v.y += Math.sin(v.a) * 0.9;
+        if (Math.hypot(v.x, v.y) > R - 20) v.a += Math.PI;
+        ctx.save(); ctx.translate(rx + v.x, cy + v.y);
+        ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.6;
+        for (let k = 0; k < 6; k++) { const ka = (k / 6) * 6.28 + t; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ka) * 14, Math.sin(ka) * 14); ctx.stroke(); }
+        ctx.restore();
+      });
+
+      // Drugs
+      for (let i = drugs.length - 1; i >= 0; i--) {
+        const d = drugs[i]; d.x += d.vx; d.y += d.vy; d.life -= 0.015;
+        const cx = d.side === 0 ? lx : rx;
+        if (d.side === 0) {
+          bacs.forEach(b => {
+            if (b.alive && Math.hypot(b.x - d.x, b.y - d.y) < 22) {
+              b.alive = false;
+              for (let p = 0; p < 8; p++) parts.push({ x: lx + b.x, y: cy + b.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, col: "#34d399", life: 1 });
+            }
+          });
+        }
+        ctx.fillStyle = "#22d3ee"; ctx.beginPath(); ctx.arc(cx + d.x, cy + d.y, 4.5, 0, 6.28); ctx.fill();
+        if (d.life <= 0 || Math.hypot(d.x, d.y) > R) drugs.splice(i, 1);
+      }
+
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(loop);
+    }
+    resize(); resetExp(); loop();
+  </script>
+</body>
+</html>

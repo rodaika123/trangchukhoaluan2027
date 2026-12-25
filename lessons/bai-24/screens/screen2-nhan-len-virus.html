@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 24 — Màn hình 2: 5 giai đoạn nhân lên của Virus (Sinh tan &amp; Tiềm tan)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #1c1438 0%, #070d1c 60%, #02050c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tabs { display: inline-flex; padding: 4px; gap: 4px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 13px; }
+    .tab { padding: 7px 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #94a3b8; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, rgba(236,72,153,0.34), rgba(168,85,247,0.34)); border-color: #f472b6; color: #fff; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #141232 0%, #050a16 100%); border: 1px solid rgba(244, 114, 182, 0.3); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .chip { background: rgba(5, 12, 26, 0.82); border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 14, 28, 0.9); border: 1.5px solid rgba(244, 114, 182, 0.65); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fce7f3; max-width: 92%; text-align: center; pointer-events: none; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
+    .step-btn { padding: 10px 12px; border-radius: 11px; background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); color: #94a3b8; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; display: flex; justify-content: space-between; transition: 0.2s; width: 100%; }
+    .step-btn.active { background: linear-gradient(135deg, rgba(14,165,233,0.34), rgba(168,85,247,0.32)); border-color: #38bdf8; color: #fff; }
+    .step-btn.done { border-color: rgba(52,211,153,0.55); color: #a7f3d0; }
+    .btn-uv { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; border: 1px solid rgba(251,191,36,0.75); background: linear-gradient(135deg, rgba(245,158,11,0.4), rgba(239,68,68,0.45)); color: #fef3c7; width: 100%; }
+    .note { font-size: 11.5px; color: #cbd5e1; line-height: 1.48; background: rgba(15,23,42,0.65); padding: 9px 11px; border-radius: 11px; border: 1px dashed rgba(244,114,182,0.35); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="tabs">
+        <button class="tab active" id="t1" onclick="setCycle('lytic')">💥 Chu kì Sinh tan (5 bước)</button>
+        <button class="tab" id="t2" onclick="setCycle('lyso')">🧬 Chu kì Tiềm tan (Prophage)</button>
+      </div>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip" id="hudCycle">Chu kì Sinh tan</div>
+          <div class="chip">Phage con: <span id="hudNum" style="color:#fbbf24; font-family:'JetBrains Mono',monospace;">1</span></div>
+        </div>
+        <div class="banner" id="banner">▶ Bấm lần lượt 5 giai đoạn bên phải để điều khiển Phage nhân lên!</div>
+      </section>
+      <aside class="console">
+        <div id="lyticPanel" style="display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">ĐIỀU KHIỂN 5 GIAI ĐOẠN NHÂN LÊN</div>
+          <button class="step-btn active" id="s1" onclick="goStep(1)"><span>1. Hấp phụ</span><span>Bám thụ thể</span></button>
+          <button class="step-btn" id="s2" onclick="goStep(2)"><span>2. Xâm nhập</span><span>Bơm DNA vào TB</span></button>
+          <button class="step-btn" id="s3" onclick="goStep(3)"><span>3. Tổng hợp</span><span>Nhân DNA &amp; vỏ</span></button>
+          <button class="step-btn" id="s4" onclick="goStep(4)"><span>4. Lắp ráp</span><span>Tạo Phage mới</span></button>
+          <button class="step-btn" id="s5" onclick="goStep(5)"><span>5. Giải phóng</span><span>Phá vỡ tế bào!</span></button>
+        </div>
+        <div id="lysoPanel" style="display:none; flex-direction:column; gap:10px;">
+          <div style="font-size:11.5px; font-weight:800; color:#c084fc;">CHU KÌ TIỀM TAN (PROPHAGE)</div>
+          <div class="note">DNA của Phage cài xen vào NST vi khuẩn tạo thành <b>Prophage</b>. Tế bào chủ vẫn phân đôi bình thường mang theo gene virus mà <b>chưa bị phá vỡ</b>.</div>
+          <button class="btn-uv" onclick="triggerUV()">☀️ Kích hoạt Tia UV / Stress → Chuyển sang Sinh tan!</button>
+        </div>
+        <div class="note" id="stageDesc"><b>Giai đoạn 1 (Hấp phụ):</b> Sợi lông đuôi của Phage nhận biết và bám đặc hiệu lên thụ thể bề mặt tế bào vi khuẩn.</div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(f1, f2, d = 0.09) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
+        g.gain.setValueAtTime(0.05, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    const DESCS = [
+      "",
+      "<b>1. Hấp phụ:</b> Phage bám đặc hiệu lên thụ thể bề mặt tế bào vi khuẩn.",
+      "<b>2. Xâm nhập:</b> Bao đuôi co rút bơm lõi DNA của virus vào trong tế bào chất vi khuẩn, để lại vỏ capsid bên ngoài.",
+      "<b>3. Tổng hợp:</b> Virus chiếm quyền điều khiển tế bào chủ để nhân đôi DNA virus và tổng hợp protein vỏ capsid.",
+      "<b>4. Lắp ráp:</b> Các thành phần DNA, đầu, đuôi tự lắp ráp thành hàng loạt virus (Phage) hoàn chỉnh.",
+      "<b>5. Giải phóng:</b> Enzyme lysozyme phá vỡ thành tế bào chủ, giải phóng hàng loạt virus mới tiếp tục lây nhiễm!"
+    ];
+
+    let cycle = "lytic", step = 1, t = 0, burstParticles = [], uvFlash = 0;
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560;
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function setCycle(c) {
+      beep(660, 480, 0.06);
+      cycle = c;
+      document.getElementById("t1").classList.toggle("active", c === "lytic");
+      document.getElementById("t2").classList.toggle("active", c === "lyso");
+      document.getElementById("lyticPanel").style.display = c === "lytic" ? "flex" : "none";
+      document.getElementById("lysoPanel").style.display = c === "lyso" ? "flex" : "none";
+      document.getElementById("hudCycle").textContent = c === "lytic" ? "Chu kì Sinh tan" : "Chu kì Tiềm tan (Prophage)";
+      if (c === "lytic") goStep(1);
+      else {
+        document.getElementById("hudNum").textContent = "Prophage";
+        document.getElementById("banner").textContent = "🧬 DNA virus đã cài vào NST vi khuẩn! Bấm Tia UV / Stress để chuyển pha Sinh tan!";
+        document.getElementById("stageDesc").innerHTML = "<b>Chu kì tiềm tan:</b> Tế bào chủ sống chung với Prophage và truyền gene virus cho các tế bào con khi phân đôi.";
+      }
+    }
+
+    function goStep(n) {
+      beep(420 + n * 95, 580 + n * 100, 0.11);
+      step = n;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById("s" + i);
+        el.classList.toggle("active", i === n);
+        el.classList.toggle("done", i < n);
+      }
+      document.getElementById("stageDesc").innerHTML = DESCS[n];
+      document.getElementById("hudNum").textContent = n >= 4 ? (n === 5 ? "12+ 💥" : "8") : "1";
+      document.getElementById("banner").textContent = n === 5 ? "💥 Tế bào chủ đã tan vỡ, giải phóng hàng loạt virus mới!" : `Giai đoạn ${n}/5 đang diễn ra trên kính hiển vi!`;
+      if (n === 5) {
+        burstParticles = [];
+        for (let i = 0; i < 24; i++) {
+          const a = Math.random() * 6.28, sp = 1.5 + Math.random() * 3.5;
+          burstParticles.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: i % 2 ? "#f472b6" : "#34d399", life: 1 });
+        }
+      }
+    }
+
+    function triggerUV() {
+      beep(920, 320, 0.25);
+      uvFlash = 1;
+      setTimeout(() => { setCycle("lytic"); goStep(3); }, 650);
+    }
+
+    function drawMiniPhage(x, y, s = 0.55, rot = 0) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-8, 28); ctx.lineTo(-22, 44); ctx.moveTo(8, 28); ctx.lineTo(22, 44); ctx.stroke();
+      ctx.fillStyle = "#ec4899"; ctx.fillRect(-5, 6, 10, 24);
+      ctx.fillStyle = "#c084fc"; ctx.beginPath(); ctx.arc(0, -10, 18, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      t += 0.02;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2 + 12;
+
+      if (uvFlash > 0) {
+        ctx.fillStyle = `rgba(192, 132, 252, ${uvFlash * 0.45})`;
+        ctx.fillRect(0, 0, W, H);
+        uvFlash = Math.max(0, uvFlash - 0.03);
+      }
+
+      if (cycle === "lyso") {
+        // Two dividing daughter bacteria both carrying pink Prophage segment in green DNA ring
+        [-95, 95].forEach((ox, idx) => {
+          ctx.save(); ctx.translate(cx + ox, cy + Math.sin(t * 2 + idx) * 6);
+          ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-70, -36, 140, 72, 36); ctx.fill(); ctx.stroke();
+          // Host chromosome + pink prophage insert
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 22, 0.8, 5.8); ctx.stroke();
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 5; ctx.shadowColor = "#f472b6"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(0, 0, 22, -0.5, 0.8); ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        // Host bacterium
+        ctx.save();
+        if (step < 5) {
+          ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(cx - 135, cy - 68, 270, 136, 68); ctx.fill(); ctx.stroke();
+          // Host DNA (fragmented at step >= 3)
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.5;
+          if (step < 3) { ctx.beginPath(); ctx.ellipse(cx, cy + 10, 58, 26, 0, 0, 6.28); ctx.stroke(); }
+        } else {
+          // Lysed broken membrane arcs
+          ctx.strokeStyle = "rgba(52,211,153,0.6)"; ctx.lineWidth = 3; ctx.setLineDash([14, 14]);
+          ctx.beginPath(); ctx.roundRect(cx - 142, cy - 72, 284, 144, 70); ctx.stroke(); ctx.setLineDash([]);
+        }
+        ctx.restore();
+
+        if (step === 1) {
+          drawMiniPhage(cx, cy - 102 + Math.sin(t * 4) * 3, 0.9, 0);
+        } else if (step === 2) {
+          drawMiniPhage(cx, cy - 96, 0.9, 0);
+          // Injecting pink DNA strand
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 4; ctx.shadowColor = "#f472b6"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.moveTo(cx, cy - 68);
+          for (let y = 0; y < 78; y += 6) ctx.lineTo(cx + Math.sin(y * 0.25 + t * 8) * 10, cy - 68 + y);
+          ctx.stroke(); ctx.shadowBlur = 0;
+        } else if (step === 3) {
+          // Synthesizing DNA & capsid parts inside
+          for (let i = 0; i < 6; i++) {
+            const px = cx - 80 + (i % 3) * 80, py = cy - 22 + Math.floor(i / 3) * 44;
+            ctx.fillStyle = "#c084fc"; ctx.beginPath(); ctx.arc(px, py, 11, 0, 6.28); ctx.fill();
+            ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px + 18, py + 6, 8, 0, 4.5); ctx.stroke();
+          }
+        } else if (step === 4) {
+          for (let i = 0; i < 6; i++) {
+            const px = cx - 82 + (i % 3) * 82, py = cy - 18 + Math.floor(i / 3) * 42;
+            drawMiniPhage(px, py, 0.45, Math.sin(t * 3 + i) * 0.2);
+          }
+        } else if (step === 5) {
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * 6.28 + t * 0.4;
+            const d = 80 + ((t * 40) % 95);
+            drawMiniPhage(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0.45, a + Math.PI / 2);
+          }
+        }
+      }
+
+      // Burst particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.02;
+        if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    resize(); setCycle("lytic"); loop();
+  </script>
+</body>
+</html>

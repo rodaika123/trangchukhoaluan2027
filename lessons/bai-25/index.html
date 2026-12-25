@@ -2,938 +2,2032 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bài 25: Một số bệnh do virus và các thành tựu nghiên cứu ứng dụng virus</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Phòng Trưng Bày 3D - Bài 25: Một số bệnh do Virus và ứng dụng của Virus</title>
   <style>
-    :root {
-      --mint-50: #f0fdf9; --mint-100: #ccfbf1; --mint-200: #99f6e4;
-      --mint-500: #14b8a6; --mint-600: #0d9488; --mint-700: #0f766e;
-      --sky-50: #f0f9ff; --sky-100: #e0f2fe; --sky-200: #bae6fd;
-      --sky-500: #0ea5e9; --sky-600: #0284c7; --sky-700: #0369a1;
-      --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-500: #f59e0b; --amber-700: #b45309;
-      --rose-100: #ffe4e6; --rose-600: #e11d48;
-      --green-100: #dcfce7; --green-700: #15803d;
-      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0;
-      --slate-400: #94a3b8; --slate-600: #475569; --slate-800: #1e293b;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-      background: #f2f9ff;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(45, 212, 191, 0.14) 0px, transparent 50%);
-      color: var(--slate-800); line-height: 1.6; padding: 16px;
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #08111e;
+      color: #f1f5f9;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, #0369a1, #0284c7 55%, #0d9488);
-      color: #fff; border-radius: 24px; padding: 24px 28px;
-      box-shadow: 0 12px 30px -10px rgba(3, 105, 161, 0.35);
-      margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
     }
-    .hero-badge { display: inline-flex; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
-    .hero h1 { font-size: clamp(1.25rem, 2.4vw, 1.8rem); font-weight: 800; line-height: 1.25; }
-    .hero p { font-size: 0.92rem; opacity: 0.95; margin-top: 6px; max-width: 690px; }
-    .progress-pill { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 12px 16px; min-width: 210px; }
-    .progress-pill .lbl { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
-    .progress-bar { height: 8px; background: rgba(255,255,255,0.28); border-radius: 999px; margin-top: 8px; overflow: hidden; }
-    .progress-bar > div { height: 100%; background: #fef08a; border-radius: 999px; width: 0%; transition: width 0.35s; }
 
-    .main-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-    @media (max-width: 760px) { .main-tabs { grid-template-columns: repeat(2, 1fr); } }
-    .main-tab { background: #fff; border: 2px solid var(--slate-200); border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer; transition: 0.2s; font-family: inherit; }
-    .main-tab:hover { border-color: var(--sky-500); transform: translateY(-2px); }
-    .main-tab.active { background: linear-gradient(135deg, #f0f9ff, #f0fdf9); border-color: var(--sky-600); box-shadow: 0 8px 20px -8px rgba(2,132,199,0.25); }
-    .main-tab .step-num { font-size: 11px; font-weight: 800; color: var(--sky-700); text-transform: uppercase; }
-    .main-tab .step-title { font-size: 14px; font-weight: 800; color: var(--slate-800); margin-top: 2px; }
+    /* Thanh tiêu đề phía trên kiểu DigiBio 3D */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      width: min(92vw, 720px);
+    }
+    .brand-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #38bdf8;
+      border-top: none;
+      padding: 4px 18px;
+      border-radius: 0 0 14px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+    }
+    .lesson-banner {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      padding: 10px 24px;
+      border-radius: 16px;
+      border: 2px solid #0ea5e9;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+    .lesson-banner .sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .lesson-banner .title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Nút điều khiển góc trên bên phải */
+    .top-right-controls {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { background: #0284c7; color: #fff; }
+    .icon-btn.admin-active { background: #059669; border-color: #34d399; color: #fff; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; display: inline-block; }
+    .sync-dot.syncing { background: #fbbf24; }
+    .sync-dot.error { background: #f87171; }
 
-    .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); margin-bottom: 16px; }
-    .card-title { font-size: 1.08rem; font-weight: 800; color: var(--sky-700); margin-bottom: 12px; display: block; line-height: 1.4; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-sim { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .grid-2, .grid-sim { grid-template-columns: 1fr; } }
+    /* Bảng điều hướng Hoạt động bên trái */
+    .sidebar-panel {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      width: 268px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 11px 14px;
+      background: rgba(2, 132, 199, 0.25);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #38bdf8;
+    }
+    .sidebar-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .sidebar-panel.collapsed .sidebar-list { display: none; }
+    .nav-item {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      color: #e2e8f0;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(2, 132, 199, 0.45);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .nav-badge {
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-    .checklist { display: flex; flex-direction: column; gap: 10px; }
-    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); cursor: pointer; font-size: 0.92rem; }
-    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--sky-600); }
-    .check-item.checked { background: var(--sky-50); border-color: var(--sky-500); }
+    /* Cụm phím di chuyển (D-Pad) cho điện thoại & chuột */
+    .dpad-container {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 5px;
+      opacity: 0.88;
+    }
+    .dpad-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 12px;
+      color: #38bdf8;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    .dpad-btn:active, .dpad-btn.pressed { background: #0284c7; color: #fff; transform: scale(0.94); }
+    .dpad-center { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 50%; font-size: 11px; color: #94a3b8; }
 
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .sub-tab { padding: 9px 15px; border-radius: 12px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 13px; color: var(--slate-600); cursor: pointer; font-family: inherit; }
-    .sub-tab.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
-    .sub-panel { display: none; }
-    .sub-panel.active { display: block; }
+    /* Hướng dẫn thao tác góc dưới phải */
+    .hint-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-width: 245px;
+      line-height: 1.45;
+      pointer-events: none;
+    }
 
-    .control-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 13px; }
-    .ctrl-group label { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-800); margin-bottom: 5px; }
-    .ctrl-group label span.val { font-family: 'JetBrains Mono', monospace; color: var(--sky-700); background: var(--sky-100); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
-    input[type="range"] { width: 100%; accent-color: var(--sky-600); cursor: pointer; }
-    select, input[type="text"] { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px; background: #fff; }
-    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill-btn { flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; color: var(--slate-600); }
-    .pill-btn.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+    /* Nút mở nhanh màn hình khi đứng gần */
+    .interact-prompt {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: 2px solid #7dd3fc;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.6);
+      display: none;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: 0.2s; }
-    .btn-primary { background: var(--sky-600); color: #fff; }
-    .btn-primary:hover { background: var(--sky-700); }
-    .btn-mint { background: var(--mint-600); color: #fff; }
-    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+    /* Modal chung */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
 
-    canvas { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--slate-200); background: #fff; }
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
-    .stat-card { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px; }
-    .stat-card .k { font-size: 11px; color: var(--slate-600); font-weight: 600; }
-    .stat-card .v { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--slate-800); margin-top: 2px; }
+    .sim-modal {
+      width: min(96vw, 1140px);
+      height: min(92vh, 780px);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .sim-modal-header {
+      padding: 11px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sim-modal-title { font-size: 15px; font-weight: 700; color: #38bdf8; }
+    .sim-modal-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 7px 13px; border-radius: 9px; border: none; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s; font-family: inherit; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
 
-    .mission-box { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
-    .mission-box h4 { font-size: 13.5px; font-weight: 800; color: var(--amber-700); margin-bottom: 6px; }
-    .mission-box ol { margin-left: 18px; font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
-    .reveal-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #fff; border-left: 4px solid var(--sky-600); font-size: 13px; display: none; }
+    .sim-body {
+      flex: 1;
+      position: relative;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sim-iframe { width: 100%; height: 100%; border: none; background: #ffffff; flex: 1; }
+    .empty-sim-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; color: #94a3b8; gap: 12px;
+    }
 
-    table.bio-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    table.bio-table th, table.bio-table td { border: 1px solid var(--slate-200); padding: 10px 12px; text-align: left; }
-    table.bio-table th { background: var(--sky-100); color: var(--sky-700); font-weight: 800; }
+    /* Khu vực chỉnh sửa dành riêng cho Admin */
+    .admin-editor-drawer {
+      background: #1e293b;
+      border-top: 2px solid #10b981;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 58%;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .admin-editor-drawer.open { display: flex; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .form-control {
+      background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+      padding: 8px 10px; color: #f8fafc; font-size: 13px; font-family: inherit;
+      user-select: text; -webkit-user-select: text;
+    }
+    textarea.form-control { min-height: 95px; font-family: monospace; font-size: 12px; resize: vertical; }
 
-    .student-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: var(--sky-50); border: 1.5px solid var(--sky-200); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
-    .student-bar .f { flex: 1; min-width: 190px; }
-    .student-bar label { display: block; font-size: 12px; font-weight: 700; color: var(--sky-700); margin-bottom: 4px; }
-    .q-block { padding: 15px 0; border-bottom: 1px dashed var(--slate-200); }
-    .q-text { font-weight: 700; font-size: 0.96rem; margin-bottom: 10px; }
-    .opt-grid { display: grid; gap: 8px; }
-    .opt-label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
-    .opt-label:hover { border-color: var(--sky-500); background: var(--sky-50); }
-    .exp-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; }
-    .exp-box.correct { background: var(--green-100); border-left: 4px solid var(--green-700); color: #14532d; }
-    .exp-box.wrong { background: var(--rose-100); border-left: 4px solid var(--rose-600); color: #881337; }
+    .small-modal {
+      width: min(94vw, 500px);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .small-modal h3 { font-size: 16px; color: #38bdf8; }
+    .error-msg { color: #f87171; font-size: 12.5px; display: none; }
 
-    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; background: var(--slate-100); border: 2px dashed var(--slate-400); border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 52px; }
-    .drag-chip { background: #fff; color: var(--sky-700); border: 2px solid var(--sky-600); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; user-select: none; }
-    .drag-chip.selected { background: var(--sky-600); color: #fff; }
-    .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 145px; min-height: 34px; padding: 4px 10px; margin: 2px 4px; border: 2px dashed var(--mint-600); border-radius: 8px; background: var(--mint-50); color: var(--mint-700); font-weight: 700; font-size: 13px; cursor: pointer; vertical-align: middle; }
-    .drop-zone.filled { background: #fff; border-style: solid; border-color: var(--sky-600); color: var(--sky-700); }
+    .goal-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 9px 11px; border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 13px; color: #e2e8f0; cursor: pointer;
+    }
+    .goal-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: #14b8a6; }
 
-    #result-panel { display: none; background: #fff; border: 2px solid var(--sky-600); border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 18px; }
-    .score-ring { width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 12px; background: var(--sky-50); border: 5px solid var(--sky-600); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .score-ring .num { font-size: 2rem; font-weight: 800; color: var(--sky-700); line-height: 1; }
-    .score-ring .sub { font-size: 12px; font-weight: 700; color: var(--slate-600); margin-top: 4px; }
+    /* Toast */
+    .toast-box {
+      position: fixed; top: 68px; right: 14px; z-index: 80;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #34d399;
+      color: #ecfdf5; padding: 9px 14px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 768px) {
+      .lesson-banner { padding: 6px 12px; margin-top: 5px; }
+      .lesson-banner .sub { font-size: 9.5px; }
+      .lesson-banner .title { font-size: 12px; }
+      .sidebar-panel { top: auto; bottom: 18px; right: 14px; left: auto; width: 220px; }
+      .sidebar-panel.collapsed { width: auto; }
+      .hint-box { display: none; }
+      .dpad-container { bottom: 14px; left: 14px; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+      .top-right-controls { top: 8px; right: 8px; }
+      .icon-btn span.btn-text { display: none; }
+    }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div>
-        <div class="hero-badge">🛡️ SINH HỌC 10 • CHƯƠNG 7: VIRUS • SGK TRANG 145–154</div>
-        <h1>Bài 25: Một số bệnh do virus và thành tựu nghiên cứu ứng dụng virus</h1>
-        <p>Tự điều chỉnh biến số để khám phá nguyên nhân virus RNA dễ đột biến, tiến triển HIV/AIDS &amp; hiệu quả vaccine phòng dịch cúm, liệu pháp gene (vector virus) và thuốc trừ sâu sinh học từ virus.</p>
-      </div>
-      <div class="progress-pill">
-        <div class="lbl"><span>Tiến độ tự học</span><span id="progressText">0%</span></div>
-        <div class="progress-bar"><div id="progressFill"></div></div>
-      </div>
-    </header>
+  <!-- Khung 3D -->
+  <div id="canvas-container"></div>
 
-    <nav class="main-tabs">
-      <button class="main-tab active" onclick="switchMainTab('goals', this)">
-        <div class="step-num">Bước 1 • Định hướng</div>
-        <div class="step-title">🎯 Mục tiêu tự học</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('lab', this)">
-        <div class="step-num">Bước 2 • Khám phá</div>
-        <div class="step-title">🧪 Mô phỏng biến số (3 TN)</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('summary', this)">
-        <div class="step-num">Bước 3 • Hệ thống hoá</div>
-        <div class="step-title">📘 Kiến thức cốt lõi</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('quiz', this)">
-        <div class="step-num">Bước 4 • Tự đánh giá</div>
-        <div class="step-title">✅ Trắc nghiệm &amp; Gửi điểm</div>
-      </button>
-    </nav>
-
-    <!-- TAB 1: GOALS -->
-    <section id="tab-goals" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">🎯 Yêu cầu cần đạt &amp; Tự theo dõi mục tiêu (SGK tr.145)</div>
-          <div class="checklist" id="goalChecklist">
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Giải thích được cơ chế gây bệnh chung do virus (phá huỷ tế bào/mô, độc tố, đột biến gây ung thư; sốt &amp; đau nhức là đáp ứng miễn dịch).</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Giải thích được vì sao bệnh do virus thường lây lan nhanh, rộng và có nhiều biến thể (70% là virus RNA ít sửa sai + tái tổ hợp vật chất di truyền).</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Trình bày được cấu tạo, chu trình nhân lên, phương thức lây truyền và cách phòng chống HIV/AIDS, bệnh cúm A và bệnh virus ở thực vật.</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Kể tên và nêu nguyên lí các thành tựu ứng dụng virus: chế tạo vaccine, thuốc trừ sâu sinh học (<em>Nucleo pohedrosis</em>), vector chuyển gene / liệu pháp gene.</span></label>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">💬 Câu hỏi vận dụng mở đầu (SGK tr.154)</div>
-          <div style="background:var(--sky-50); border:1.5px solid var(--sky-200); border-radius:14px; padding:14px; font-size:13.5px;">
-            <p><strong>Tình huống thực tế:</strong> Bạn B bị cảm cúm do virus cúm A gây ra. Có thể sử dụng <strong>thuốc kháng sinh</strong> để chữa trị bệnh cúm hay không?</p>
-            <div class="pill-row" style="margin-top:10px;">
-              <button class="pill-btn" type="button" onclick="checkWarmup(false)">Có — kháng sinh diệt cả virus</button>
-              <button class="pill-btn" type="button" onclick="checkWarmup(true)">Không — kháng sinh chỉ tác động lên vi khuẩn</button>
-            </div>
-            <div id="warmupFb" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
-          </div>
-          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-            <button class="btn btn-primary" onclick="switchMainTab('lab', document.querySelectorAll('.main-tab')[1])">Khám phá 3 Thí nghiệm biến số →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: INTERACTIVE LAB -->
-    <section id="tab-lab" class="tab-panel">
-      <div class="sub-tabs">
-        <button class="sub-tab active" onclick="switchSubTab('mut', this)">🧬 TN 1: Đột biến RNA &amp; Tái tổ hợp Cúm A (H 25.1)</button>
-        <button class="sub-tab" onclick="switchSubTab('hiv', this)">🩺 TN 2: Tiến triển HIV/AIDS &amp; Vaccine Phòng Cúm</button>
-        <button class="sub-tab" onclick="switchSubTab('app', this)">💉 TN 3: Liệu pháp Gene (H 25.6) &amp; Thuốc trừ sâu Virus</button>
-      </div>
-
-      <!-- EXP 1: RNA MUTATION & REASSORTMENT -->
-      <div id="sub-mut" class="sub-panel active">
-        <div class="card">
-          <div class="card-title">🧬 Thí nghiệm 1: Vì sao Virus dễ tạo biến thể mới? (Hình 25.1 &amp; 25.4, SGK tr.146, 149)</div>
-          <div class="grid-sim">
-            <div class="control-box">
-              <div class="ctrl-group">
-                <label>Loại vật chất di truyền của virus</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="genRna" onclick="setGenome('rna')">Virus RNA (~70% loài)</button>
-                  <button class="pill-btn" id="genDna" onclick="setGenome('dna')">Virus DNA (Sửa sai tốt)</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Số chu kì nhân lên liên tiếp <span class="val" id="genCycleVal">10 chu kì</span></label>
-                <input type="range" id="genCycleRange" min="1" max="20" value="10" oninput="updateMut()">
-              </div>
-              <div class="ctrl-group">
-                <label>Đồng nhiễm tế bào lợn (Virus người + Virus vịt)</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="reasOff" onclick="setReassort(false)">Nhiễm đơn lẻ</button>
-                  <button class="pill-btn" id="reasOn" onclick="setReassort(true)">Đồng nhiễm tái tổ hợp</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Tổ hợp gai Virus Cúm A: H<span id="hVal">1</span>N<span id="nVal">1</span></label>
-                <div style="display:flex; gap:8px;">
-                  <input type="range" id="hRange" min="1" max="16" value="1" oninput="updateMut()">
-                  <input type="range" id="nRange" min="1" max="9" value="1" oninput="updateMut()">
-                </div>
-                <span style="font-size:11.5px; color:var(--slate-600);">Gai H (1–16): nhận biết thụ thể | Gai N (1–9): enzyme phá TB chủ giải phóng virus.</span>
-              </div>
-            </div>
-
-            <div>
-              <canvas id="mutCanvas" width="680" height="295" style="height:295px;"></canvas>
-              <div class="stat-grid">
-                <div class="stat-card"><div class="k">Số đột biến tích lũy</div><div class="v" id="mutCount">28 đột biến</div></div>
-                <div class="stat-card"><div class="k">Phân nhóm Cúm A</div><div class="v" id="fluSub">H1N1 (144 tổ hợp)</div></div>
-                <div class="stat-card"><div class="k">Khả năng né vaccine cũ</div><div class="v" id="escapeRisk" style="font-size:13px; color:var(--rose-600);">Rất cao</div></div>
-              </div>
-              <div id="mutExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13.5px;"></div>
-
-              <div class="mission-box">
-                <h4>🧭 Nhiệm vụ tự học — Trả lời câu hỏi SGK tr.146 &amp; 153:</h4>
-                <ol>
-                  <li>So sánh số đột biến giữa <strong>Virus RNA</strong> và <strong>Virus DNA</strong> sau 15 chu kì: Vì sao cần tiêm chủng <strong>vaccine cúm mùa mỗi năm</strong> trong khi vaccine quai bị chỉ cần tiêm một lần?</li>
-                  <li>Bật chế độ <strong>Đồng nhiễm tái tổ hợp ở tế bào lợn</strong>: Giải thích cơ chế hình thành chủng virus cúm mới có khả năng truyền từ động vật sang người (Hình 25.1b).</li>
-                </ol>
-                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev25a')">👀 Đối chiếu kết luận chuẩn SGK</button>
-                <div class="reveal-box" id="rev25a">
-                  <strong>Kết luận chuẩn (SGK tr.146, 149):</strong> Khoảng <strong>70% virus có vật chất di truyền là RNA</strong>; enzyme nhân bản RNA sao chép thiếu chính xác và ít/không có khả năng sửa sai nên phát sinh rất nhiều đột biến biến đổi gai kháng nguyên H, N (16 loại H × 9 loại N). Ngoài ra khi 2 virus khác nhau cùng nhiễm 1 tế bào (như tế bào lợn), vật chất di truyền của chúng <strong>tái tổ hợp</strong> tạo chủng mới, vì vậy cần cập nhật tiêm vaccine cúm hằng năm.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- EXP 2: HIV PROGRESSION & FLU EPIDEMIC CONTROL -->
-      <div id="sub-hiv" class="sub-panel">
-        <div class="card">
-          <div class="card-title">🩺 Thí nghiệm 2: Tiến triển HIV/AIDS (SGK tr.147–148) &amp; Phòng dịch Cúm cộng đồng</div>
-          <div class="grid-sim">
-            <div class="control-box">
-              <div class="ctrl-group">
-                <label>Chọn mô hình theo dõi</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="mHiv" onclick="setMedMode('hiv')">HIV/AIDS (Tế bào T4)</button>
-                  <button class="pill-btn" id="mFlu" onclick="setMedMode('flu')">Phòng dịch Cúm A</button>
-                </div>
-              </div>
-
-              <div id="hivCtrls" style="display:flex; flex-direction:column; gap:12px;">
-                <div class="ctrl-group">
-                  <label>Thời gian sau khi nhiễm HIV <span class="val" id="hivYearVal">5.0 năm</span></label>
-                  <input type="range" id="hivYearRange" min="0" max="12" step="0.5" value="5" oninput="updateMed()">
-                </div>
-                <div class="ctrl-group">
-                  <label>Điều trị thuốc kháng virus (ức chế enzyme HIV)</label>
-                  <div class="pill-row">
-                    <button class="pill-btn active" id="artNo" onclick="setArt(false)">Chưa điều trị</button>
-                    <button class="pill-btn" id="artYes" onclick="setArt(true)">Điều trị sớm &amp; tuân thủ</button>
-                  </div>
-                </div>
-              </div>
-
-              <div id="fluCtrls" style="display:none; flex-direction:column; gap:12px;">
-                <div class="ctrl-group">
-                  <label>Tỉ lệ cộng đồng tiêm Vaccine cúm <span class="val" id="vacVal">50%</span></label>
-                  <input type="range" id="vacRange" min="0" max="95" step="5" value="50" oninput="updateMed()">
-                </div>
-                <div class="ctrl-group">
-                  <label>Đeo khẩu trang, rửa tay xà phòng &amp; giữ khoảng cách <span class="val" id="maskVal">60%</span></label>
-                  <input type="range" id="maskRange" min="0" max="100" step="10" value="60" oninput="updateMed()">
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <canvas id="medCanvas" width="680" height="295" style="height:295px;"></canvas>
-              <div class="stat-grid">
-                <div class="stat-card"><div class="k" id="medS1K">Giai đoạn nhiễm HIV</div><div class="v" id="medS1V" style="font-size:13px;">Không triệu chứng</div></div>
-                <div class="stat-card"><div class="k" id="medS2K">Bạch cầu T4 (tế bào/mm³)</div><div class="v" id="medS2V">480 TB</div></div>
-                <div class="stat-card"><div class="k" id="medS3K">Nguy cơ bệnh cơ hội</div><div class="v" id="medS3V" style="font-size:13px;">Trung bình</div></div>
-              </div>
-              <div id="medExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;"></div>
-
-              <div class="mission-box">
-                <h4>🧭 Nhiệm vụ tự học — Phân tích lâm sàng chuẩn SGK:</h4>
-                <ol>
-                  <li>Kéo thanh thời gian HIV qua cả 3 giai đoạn: <code>0–0.25 năm</code> (Sơ nhiễm/Cửa sổ), <code>1–9 năm</code> (Không triệu chứng), <code>&gt;10 năm</code> (AIDS) khi <em>Chưa điều trị</em> vs <em>Điều trị sớm</em>. Nguyên nhân tử vong thực chất ở giai đoạn AIDS là gì?</li>
-                  <li>Chuyển sang <strong>Phòng dịch Cúm A</strong> và tăng đồng thời <strong>Tiêm vaccine</strong> + <strong>Đeo khẩu trang/rửa tay</strong>: Quan sát đỉnh dịch giảm xuống mức kiểm soát.</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- EXP 3: GENE THERAPY & VIRAL BIOPESTICIDE -->
-      <div id="sub-app" class="sub-panel">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">🧬 Mô phỏng Liệu pháp Gene bằng Vector Virus (Hình 25.6, SGK tr.152–153)</div>
-            <div class="control-box" style="margin-bottom:12px;">
-              <div class="ctrl-group">
-                <label>Bước 1: Cắt bỏ gene có hại của Vector Adenovirus?</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="cutYes" onclick="setCutHarmful(true)">Đã cắt bỏ gene hại</button>
-                  <button class="pill-btn" id="cutNo" onclick="setCutHarmful(false)">Chưa cắt bỏ</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Bước 2: Tiến trình chuyển gene lành vào TB gốc tuỷ xương <span class="val" id="gtStepVal">Bước 3 / 4</span></label>
-                <input type="range" id="gtStepRange" min="1" max="4" value="3" oninput="updateGeneTherapy()">
-              </div>
-            </div>
-            <canvas id="gtCanvas" width="460" height="215" style="height:215px;"></canvas>
-            <div id="gtExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">🐛 So sánh Thuốc trừ sâu Virus (<em>Nucleo pohedrosis</em>) vs Hoá học (tr.152)</div>
-            <div class="control-box" style="margin-bottom:12px;">
-              <div class="ctrl-group">
-                <label>Chọn phương pháp phòng trừ sâu khoang trên rau muống nước</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="pestBio" onclick="setPest('bio')">Chế phẩm Virus Nucleo pohedrosis</button>
-                  <button class="pill-btn" id="pestChem" onclick="setPest('chem')">Thuốc trừ sâu hoá học</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Liều lượng phun trên ruộng rau <span class="val" id="pestDoseVal">Chuẩn (80%)</span></label>
-                <input type="range" id="pestDoseRange" min="10" max="100" value="80" oninput="updatePest()">
-              </div>
-            </div>
-            <canvas id="pestCanvas" width="460" height="215" style="height:215px;"></canvas>
-            <div id="pestExplain" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13px;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SUMMARY -->
-    <section id="tab-summary" class="tab-panel">
-      <div class="card">
-        <div class="card-title">📘 Hệ thống hoá kiến thức cốt lõi Bài 25 (SGK tr.145–154)</div>
-        <div style="overflow-x:auto;">
-          <table class="bio-table">
-            <thead><tr><th>Nội dung</th><th>Kiến thức chuẩn SGK</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><strong>Cơ chế gây bệnh &amp; Biến thể</strong></td>
-                <td>(1) Phá huỷ TB &amp; mô (sinh tan); (2) Sản sinh độc tố / protein vỏ ngoài; (3) Tiềm tan gây đột biến dẫn đến ung thư (~10% ca ung thư: Viêm gan B → ung thư gan; HPV → ung thư cổ tử cung). 70% virus là RNA → dễ đột biến; 2 virus cùng nhiễm 1 TB có thể tái tổ hợp tạo chủng mới.</td>
-              </tr>
-              <tr>
-                <td><strong>HIV/AIDS (H 25.2–25.3)</strong></td>
-                <td>Virus RNA (2 mạch RNA + 2 enzyme phiên mã ngược + integrase + enzyme phân giải protein), phá huỷ <strong>bạch cầu T4 &amp; đại thực bào</strong>. Lây qua <strong>3 đường: máu, tình dục, mẹ sang con</strong>. 3 giai đoạn: cửa sổ (2 tuần–3 tháng), không triệu chứng (1–10 năm), AIDS (tử vong do <strong>bệnh cơ hội</strong>).</td>
-              </tr>
-              <tr>
-                <td><strong>Cúm A (H 25.4) &amp; Virus thực vật</strong></td>
-                <td><strong>Cúm A:</strong> 7–8 đoạn RNA, gai <strong>H (16 nhóm)</strong> nhận biết thụ thể, gai <strong>N (9 nhóm)</strong> giải phóng virus; chỉ theo <strong>chu kì sinh tan</strong>; lây qua giọt bắn.<br><strong>Virus thực vật:</strong> Chỉ có vỏ capsid, không có vỏ ngoài; truyền <strong>hàng ngang</strong> (côn trùng như rầy nâu truyền RSV, vết thương, cầu sinh chất) và <strong>hàng dọc</strong> (cây mẹ sang con). Phòng bằng diệt côn trùng, tiêu huỷ cây bệnh, chọn giống kháng.</td>
-              </tr>
-              <tr>
-                <td><strong>Thành tựu ứng dụng &amp; Viroid/Prion</strong></td>
-                <td><strong>Vaccine:</strong> Jevax (viêm não Nhật Bản), Havax (viêm gan A), Gene-HBvax (viêm gan B), HPV. <strong>Thuốc trừ sâu virus:</strong> <em>Nucleo pohedrosis</em> (đặc hiệu, bảo vệ côn trùng có lợi). <strong>Vector chuyển gene / Liệu pháp gene</strong> (H 25.6).<br><em>Mở rộng (tr.153):</em> <strong>Viroid</strong> (chỉ là RNA trần, gây bệnh cây trồng); <strong>Prion</strong> (chỉ là protein biến dạng, gây bệnh bò điên &amp; thoái hoá não).</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-primary" onclick="switchMainTab('quiz', document.querySelectorAll('.main-tab')[3])">Chuyển sang Tự đánh giá &amp; Gửi điểm →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: QUIZ + EMAIL WEBHOOK -->
-    <section id="tab-quiz" class="tab-panel">
-      <div class="card">
-        <div class="card-title">✅ Tự đánh giá Bài 25 (Chấm điểm tức thì &amp; gửi về Email giáo viên)</div>
-        <div class="student-bar">
-          <div class="f"><label for="student-name">Họ và tên học sinh *</label><input type="text" id="student-name" placeholder="VD: Nguyễn Văn An"></div>
-          <div class="f"><label for="student-class">Lớp *</label><input type="text" id="student-class" placeholder="VD: 10A1"></div>
-          <div style="font-size:12px; color:var(--slate-600); max-width:260px;">Kết quả làm bài sẽ tự động gửi về Gmail giáo viên ngay sau khi em bấm <strong>Nộp bài</strong>.</div>
-        </div>
-
-        <div id="result-panel">
-          <h3 style="color:var(--sky-700); margin-bottom:10px;">🎉 KẾT QUẢ TỰ ĐÁNH GIÁ BÀI 25</h3>
-          <div class="score-ring"><span class="num" id="final-score">0/10</span><span class="sub" id="correct-count">0/16 ý</span></div>
-          <p id="feedback-message" style="font-weight:700; margin-bottom:10px;"></p>
-          <div id="wrong-questions" style="display:none; text-align:left; max-width:620px; margin:0 auto 12px; padding:12px 14px; border-radius:10px; background:var(--rose-100); color:#881337; font-size:13.5px;"></div>
-          <p id="status-message" style="font-size:13.5px; font-weight:700; color:var(--green-700); margin-bottom:14px;"></p>
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-            <button type="button" class="btn btn-mint" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
-            <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
-          </div>
-        </div>
-
-        <form id="quiz-form">
-          <h4 style="color:var(--sky-700); margin-bottom:8px;">PHẦN 1 (6 điểm): Trắc nghiệm nhiều lựa chọn (8 câu × 0,75 điểm)</h4>
-          <div id="mcq-container"></div>
-
-          <h4 style="color:var(--sky-700); margin:20px 0 8px;">PHẦN 2 (4 điểm): Ghép đúng thuật ngữ sinh học chuẩn SGK Bài 25 (8 ô × 0,5 điểm)</h4>
-          <div class="word-bank" id="word-bank"></div>
-          <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:14px; padding:16px; line-height:2.35; font-size:14px;">
-            1. HIV tấn công và phá huỷ các tế bào miễn dịch là <span class="drop-zone" data-label="Ô 1 (bạch cầu T4)" data-answer="bạch cầu T4">Chọn từ</span> và đại thực bào; nguyên nhân tử vong ở giai đoạn AIDS thực chất là do các <span class="drop-zone" data-label="Ô 2 (bệnh cơ hội)" data-answer="bệnh cơ hội">Chọn từ</span>.<br>
-            2. Trên vỏ ngoài virus cúm A, gai nhận biết thụ thể là <span class="drop-zone" data-label="Ô 3 (gai H)" data-answer="gai glycoprotein H">Chọn từ</span>, còn enzyme phá huỷ tế bào giải phóng virus là <span class="drop-zone" data-label="Ô 4 (gai N)" data-answer="gai glycoprotein N">Chọn từ</span>.<br>
-            3. Virus thực vật lan từ tế bào này sang tế bào khác qua <span class="drop-zone" data-label="Ô 5 (cầu sinh chất)" data-answer="cầu sinh chất">Chọn từ</span>.<br>
-            4. Chế phẩm sinh học diệt sâu khoang trên rau muống nước chứa virus <span class="drop-zone" data-label="Ô 6 (Nucleo pohedrosis)" data-answer="Nucleo pohedrosis">Chọn từ</span>.<br>
-            5. Tác nhân chỉ gồm 1 phân tử RNA trần gây bệnh ở cây trồng gọi là <span class="drop-zone" data-label="Ô 7 (Viroid)" data-answer="Viroid">Chọn từ</span>; tác nhân chỉ là protein biến dạng gây bệnh bò điên gọi là <span class="drop-zone" data-label="Ô 8 (Prion)" data-answer="Prion">Chọn từ</span>.
-          </div>
-          <div class="exp-box" id="exp-drag"></div>
-
-          <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:14px; font-size:15px;">✅ Nộp bài, Xem giải thích &amp; Gửi điểm về Email giáo viên</button>
-        </form>
-      </div>
-    </section>
+  <!-- Tiêu đề phía trên -->
+  <div class="top-header">
+    <div class="brand-pill">DigiBio 3D • Phòng Thí Nghiệm Ảo</div>
+    <div class="lesson-banner">
+      <div class="sub">Sinh học 10 • Chương 7: Virus (SGK tr.145–154)</div>
+      <div class="title">Bài 25: Một số bệnh do Virus và ứng dụng của Virus</div>
+    </div>
   </div>
 
+  <!-- Nút Mục tiêu, Cloud, Admin & Cài đặt góc phải -->
+  <div class="top-right-controls">
+    <button id="btn-goals" class="icon-btn" title="Mục tiêu tự học & tiến độ khám phá">
+      <span>🎯</span> <span class="btn-text" id="goal-progress-lbl">Mục tiêu (0/4)</span>
+    </button>
+    <button id="btn-cloud-sync" class="icon-btn" title="Tải dữ liệu màn hình mới nhất từ Google Apps Script Cloud">
+      <span class="sync-dot" id="sync-dot"></span> <span class="btn-text" id="sync-label">Cloud</span>
+    </button>
+    <button id="btn-admin-toggle" class="icon-btn" title="Đăng nhập Admin để gắn mô phỏng / link YouTube">
+      <span>🔐</span> <span class="btn-text" id="admin-status-label">Admin</span>
+    </button>
+    <button id="btn-export-html" class="icon-btn" style="display:none; border-color:#34d399; color:#6ee7b7;" title="Xuất file HTML chia sẻ">
+      <span>💾</span> <span class="btn-text">Xuất file</span>
+    </button>
+    <button id="btn-reset-pos" class="icon-btn" title="Về vị trí trung tâm">
+      <span>🏠</span>
+    </button>
+  </div>
+
+  <!-- Bảng điều hướng 4 màn hình bên trái -->
+  <div id="sidebar-panel" class="sidebar-panel">
+    <div class="sidebar-header" id="sidebar-toggle">
+      <span>☰ HOẠT ĐỘNG (4 MÀN HÌNH)</span>
+      <span id="sidebar-arrow">▼</span>
+    </div>
+    <div class="sidebar-list" id="sidebar-list"></div>
+  </div>
+
+  <!-- Nút mở nhanh khi đứng gần màn hình -->
+  <button id="interact-prompt" class="interact-prompt"></button>
+
+  <!-- Cụm nút di chuyển D-Pad cho điện thoại -->
+  <div class="dpad-container" aria-label="Điều khiển di chuyển">
+    <div></div>
+    <button class="dpad-btn" data-key="KeyW" title="Tiến lên">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-key="KeyA" title="Sang trái">◀</button>
+    <div class="dpad-btn dpad-center" id="btn-look-reset" title="Nhìn thẳng">●</div>
+    <button class="dpad-btn" data-key="KeyD" title="Sang phải">▶</button>
+    <div></div>
+    <button class="dpad-btn" data-key="KeyS" title="Lùi lại">▼</button>
+    <div></div>
+  </div>
+
+  <!-- Hướng dẫn thao tác -->
+  <div class="hint-box">
+    <b>Điều khiển phòng 3D:</b><br>
+    • Phím <b>W A S D</b> hoặc <b>Mũi tên</b> để đi lại<br>
+    • Kéo chuột / vuốt màn hình để xoay góc nhìn<br>
+    • Chọn menu trái hoặc chạm <b>Màn hình 1–4</b> để mở
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-box" class="toast-box"></div>
+
+  <!-- Modal hiển thị & chỉnh sửa mô phỏng của từng màn hình -->
+  <div id="sim-modal-backdrop" class="modal-backdrop">
+    <div class="sim-modal">
+      <div class="sim-modal-header">
+        <div class="sim-modal-title" id="modal-screen-title">Màn hình tương tác</div>
+        <div class="sim-modal-actions">
+          <button id="btn-toggle-editor" class="btn btn-success" style="display:none;">✏️ Gắn / Sửa mô phỏng &amp; YouTube</button>
+          <button id="btn-fullscreen-sim" class="btn btn-primary">⛶ Toàn màn hình</button>
+          <button id="btn-close-sim" class="btn btn-danger">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="sim-body">
+        <iframe id="sim-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" style="display:none;"></iframe>
+        <div id="empty-sim-state" class="empty-sim-state" style="display:none;">
+          <div style="font-size:40px;">🔬</div>
+          <div style="font-size:16px; font-weight:700; color:#e2e8f0;">Màn hình này chưa được gắn nội dung</div>
+          <div style="font-size:13px; max-width:440px;">Giáo viên đăng nhập chế độ <b>Admin</b> để dán mã HTML, đường dẫn mô phỏng hoặc link Video YouTube rồi lưu đồng bộ lên đám mây.</div>
+        </div>
+
+        <!-- Khu vực Admin nhập mô phỏng / Video YouTube -->
+        <div id="admin-editor-drawer" class="admin-editor-drawer">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên hoạt động / Tiêu đề màn hình</label>
+              <input type="text" id="edit-title" class="form-control">
+            </div>
+            <div class="form-group" style="max-width:250px;">
+              <label>Nguồn hiển thị trên màn hình này</label>
+              <select id="edit-type" class="form-control">
+                <option value="url">🔗 Đường link mô phỏng (URL / ./screens/...)</option>
+                <option value="youtube">🎬 Video YouTube + Câu hỏi tự học</option>
+                <option value="html">💻 Dán mã HTML trực tiếp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" id="group-url">
+            <label>Đường dẫn mô phỏng (URL GitHub Pages hoặc đường dẫn tương đối ./screens/...):</label>
+            <input type="text" id="edit-url" class="form-control" placeholder="./screens/screen1-trao-doi-chat.html hoặc https://...">
+          </div>
+
+          <div class="form-group" id="group-youtube" style="display:none;">
+            <label>Dán link Video YouTube (watch?v=..., youtu.be/..., shorts/...) hoặc để trống để hiện khung gợi ý từ khóa:</label>
+            <input type="text" id="edit-youtube-url" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+            <label style="margin-top:6px;">Câu hỏi định hướng tự học hiển thị dưới Video (mỗi dòng 1 câu):</label>
+            <textarea id="edit-youtube-notes" class="form-control" style="min-height:66px; font-family:inherit;" placeholder="1. Quan sát quá trình...&#10;2. Giải thích cơ sở khoa học..."></textarea>
+          </div>
+
+          <div class="form-group" id="group-html" style="display:none;">
+            <label>Dán toàn bộ mã HTML mô phỏng (hoặc tải file .html lên):</label>
+            <input type="file" id="upload-html-file" accept=".html,.htm" style="font-size:12px; color:#94a3b8; margin-bottom:4px;">
+            <textarea id="edit-html" class="form-control" placeholder="&lt;!DOCTYPE html&gt;&lt;html&gt;...&lt;/html&gt;"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button id="btn-restore-default" class="btn btn-secondary">↺ Khôi phục bản gốc màn hình này</button>
+              <button id="btn-clear-slot" class="btn btn-danger">Xóa nội dung</button>
+            </div>
+            <button id="btn-save-slot" class="btn btn-success">💾 Lưu &amp; Đồng bộ Cloud</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mục tiêu tự học Bài 25 (SGK tr.122) -->
+  <div id="goals-modal-backdrop" class="modal-backdrop">
+    <div class="small-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🎯 Mục tiêu tự học Bài 25 (SGK tr.145)</h3>
+        <button id="btn-close-goals" class="btn btn-secondary" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:#94a3b8; line-height:1.45;">
+        Di chuyển lần lượt qua <b>4 màn hình</b> trong phòng trưng bày 3D, thao tác biến số rút ra kiến thức rồi làm bài kiểm tra ở <b>Màn hình 4</b>. Tích chọn các mục tiêu em đã hoàn thành:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;" id="goals-list">
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 1:</b> Trình bày cơ chế gây bệnh, đường lây truyền và cách phòng chống HIV, Cúm A (đột biến gai H/N) và Virus thực vật.</span></label>
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 2:</b> Thực hành lắp ghép Vector virus trong Liệu pháp gene, sản xuất Vaccine & thuốc trừ sâu sinh học.</span></label>
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 3:</b> Quan sát tư liệu/Video phòng chống bệnh do virus và trả lời câu hỏi định hướng.</span></label>
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 4:</b> Hoàn thành bài tự đánh giá và gửi kết quả về Email giáo viên.</span></label>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="btn-done-goals" class="btn btn-primary">Tiếp tục khám phá Phòng 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập Admin -->
+  <div id="login-modal-backdrop" class="modal-backdrop">
+    <div class="small-modal">
+      <h3>🔐 Đăng nhập Quản trị viên (Admin)</h3>
+      <p style="font-size:13px; color:#94a3b8; line-height:1.4;">
+        Nhập mật khẩu Admin để chỉnh sửa nội dung, gắn link Video YouTube hoặc mã HTML vào 4 màn hình và tự động đồng bộ lên Google Apps Script Cloud.
+      </p>
+      <div class="form-group">
+        <label>Mật khẩu Admin</label>
+        <input type="password" id="admin-password-input" class="form-control" placeholder="Nhập mật khẩu...">
+      </div>
+      <div id="login-error" class="error-msg">Mật khẩu không chính xác! Vui lòng thử lại.</div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button id="btn-cancel-login" class="btn btn-secondary">Hủy</button>
+        <button id="btn-submit-login" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dữ liệu bản gốc cố định cho 4 màn hình Bài 25 -->
+  <script id="embedded-screens-data" type="application/json" data-use-embedded="">
+[
+  {
+    "id": 1,
+    "title": "I. Cơ chế lây truyền & Phòng chống bệnh Virus",
+    "subtitle": "Màn hình 1 • Tường trái",
+    "type": "url",
+    "url": "./screens/screen1-benh-virus.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": "1. HIV tấn công loại tế bào miễn dịch nào?\n2. Vì sao cần tiêm nhắc vaccine cúm hằng năm?"
+  },
+  {
+    "id": 2,
+    "title": "II. Lắp ghép Vector Virus & Liệu pháp Gene",
+    "subtitle": "Màn hình 2 • Tường chính diện",
+    "type": "url",
+    "url": "./screens/screen2-lieu-phap-gene.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": "1. Mô tả nguyên lí dùng Vector virus thay thế gene bệnh bằng gene lành."
+  },
+  {
+    "id": 3,
+    "title": "III. Tư liệu Video & Ứng dụng phòng dịch",
+    "subtitle": "Màn hình 3 • Tường phải sau",
+    "type": "youtube",
+    "url": "",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": "1. Kể tên 3 biện pháp hiệu quả nhất giúp cắt đứt đường lây truyền virus hô hấp.\n2. Giáo viên có thể bấm nút Admin để dán link Video YouTube minh họa và lưu Cloud."
+  },
+  {
+    "id": 4,
+    "title": "IV. Luyện tập & Gửi điểm Email",
+    "subtitle": "Màn hình 4 • Tường phải trước",
+    "type": "url",
+    "url": "./screens/screen4-luyen-tap.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": ""
+  }
+]
+  </script>
+
   <script>
-    const visitedExps = new Set(["mut"]);
-    let quizCompleted = false;
+    // ==========================================
+    // 1. QUẢN LÝ DỮ LIỆU, ADMIN & ĐỒNG BỘ CLOUD
+    // ==========================================
+    const LESSON_ID = "bai-25";
+    const ADMIN_PASS = "xuanloc";
+    const STORAGE_KEY = "digibio_bai25_screens_v1";
+    const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyjqHL-qmNaTbJXQs5YWi8LDNIY3Baz3qB2pmtBG26eDlssf8PjmPyfnxJhxSI_UsNm9w/exec";
+    let isAdmin = false;
+    let currentEditingIndex = 0;
 
-    function switchMainTab(id, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
-      updateProgress();
-      if (id === "lab") { updateMut(); updateMed(); updateGeneTherapy(); updatePest(); }
+    const DEFAULT_SCREENS = JSON.parse(document.getElementById("embedded-screens-data").textContent);
+
+    function loadScreensData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === DEFAULT_SCREENS.length) return parsed;
+        } catch (e) {}
+      }
+      return DEFAULT_SCREENS.map(s => ({ ...s }));
     }
-    function switchSubTab(id, btn) {
-      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById("sub-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
-      visitedExps.add(id);
-      updateProgress();
-      if (id === "hiv") updateMed();
-      if (id === "app") { updateGeneTherapy(); updatePest(); }
+
+    let screensData = loadScreensData();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3400);
     }
-    function toggleReveal(id) {
-      const el = document.getElementById(id);
-      el.style.display = el.style.display === "block" ? "none" : "block";
+
+    function setSyncUI(state, label) {
+      const dot = document.getElementById("sync-dot");
+      const lbl = document.getElementById("sync-label");
+      dot.className = "sync-dot" + (state === "syncing" ? " syncing" : state === "error" ? " error" : "");
+      lbl.textContent = label;
     }
-    function updateProgress() {
-      const checks = document.querySelectorAll("#goalChecklist input[type='checkbox']");
-      let c = 0;
-      checks.forEach(x => { x.closest(".check-item").classList.toggle("checked", x.checked); if (x.checked) c++; });
-      const total = Math.round((c / checks.length) * 35 + (visitedExps.size / 3) * 35 + (quizCompleted ? 30 : 0));
-      document.getElementById("progressText").textContent = total + "%";
-      document.getElementById("progressFill").style.width = total + "%";
+
+    function saveLocalScreens() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(screensData));
+      renderSidebar();
+      updateAllScreenTextures();
     }
-    function checkWarmup(ok) {
-      const fb = document.getElementById("warmupFb");
-      if (ok) {
-        fb.style.color = "#15803d";
-        fb.textContent = "✅ Chính xác! Kháng sinh chỉ ức chế tổng hợp thành tế bào, protein hay nucleic acid của vi khuẩn; virus không có cấu tạo tế bào nên kháng sinh không diệt được virus cúm, lại dễ gây kháng thuốc (SGK tr.127, 154).";
-      } else {
-        fb.style.color = "#b45309";
-        fb.textContent = "⚠️ Chưa đúng! Kháng sinh chỉ có tác dụng diệt vi khuẩn, KHÔNG có tác dụng với virus gây bệnh cúm. Điều trị cúm chủ yếu là tăng sức đề kháng, nghỉ ngơi và phòng bệnh bằng vaccine.";
+
+    // Đồng bộ 2 chiều an toàn với Google Apps Script (lưu gọn trong mục bài 21 của mảng simulations, không ghi đè các bài khác)
+    async function syncRoomFromCloud(manual = false) {
+      setSyncUI("syncing", "Đang tải...");
+      try {
+        const res = await fetch(`${GAS_ENDPOINT}?action=get&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const sims = Array.isArray(data) ? data : (data.simulations || data.data || []);
+        const roomEntry = sims.find(s => s.lessonId === LESSON_ID);
+        if (roomEntry && Array.isArray(roomEntry.screens) && roomEntry.screens.length === DEFAULT_SCREENS.length) {
+          screensData = roomEntry.screens;
+          saveLocalScreens();
+          if (manual) showToast("✅ Đã tải cấu hình 4 màn hình Bài 25 mới nhất từ Cloud!");
+        } else if (manual) {
+          showToast("ℹ️ Đang dùng 4 màn hình bản gốc Repo (chưa có bản chỉnh sửa riêng trên Cloud).");
+        }
+        setSyncUI("ok", "Cloud ✓");
+      } catch (err) {
+        setSyncUI("ok", "Cục bộ");
+        if (manual) showToast("⚠️ Không kết nối được Cloud, đang dùng dữ liệu cục bộ/bản gốc Repo.");
       }
     }
 
-    // ==================== EXP 1: MUTATION & REASSORTMENT ====================
-    let genomeType = "rna";
-    let reassortOn = false;
-    function setGenome(g) {
-      genomeType = g;
-      document.getElementById("genRna").classList.toggle("active", g === "rna");
-      document.getElementById("genDna").classList.toggle("active", g === "dna");
-      updateMut();
-    }
-    function setReassort(v) {
-      reassortOn = v;
-      document.getElementById("reasOff").classList.toggle("active", !v);
-      document.getElementById("reasOn").classList.toggle("active", v);
-      updateMut();
-    }
-    function updateMut() {
-      const cyc = Number(document.getElementById("genCycleRange").value);
-      const h = Number(document.getElementById("hRange").value);
-      const n = Number(document.getElementById("nRange").value);
-      document.getElementById("genCycleVal").textContent = cyc + " chu kì";
-      document.getElementById("hVal").textContent = h;
-      document.getElementById("nVal").textContent = n;
+    async function saveRoomToCloud() {
+      setSyncUI("syncing", "Đang lưu...");
+      try {
+        let existingSims = [];
+        try {
+          const getRes = await fetch(`${GAS_ENDPOINT}?action=get&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          if (getRes.ok) {
+            const d = await getRes.json();
+            existingSims = Array.isArray(d) ? d : (d.simulations || d.data || []);
+          }
+        } catch (e) {}
 
-      const baseRate = genomeType === "rna" ? 2.6 : 0.25;
-      const muts = Math.round(cyc * baseRate) + (reassortOn ? 18 : 0);
-      document.getElementById("mutCount").textContent = muts + " biến đổi";
-      document.getElementById("fluSub").textContent = `H${h}N${n}`;
-      const risk = muts >= 20 ? "Rất cao (Cần cập nhật vaccine)" : muts >= 8 ? "Trung bình" : "Thấp (Ổn định)";
-      document.getElementById("escapeRisk").textContent = risk;
-      document.getElementById("escapeRisk").style.color = muts >= 20 ? "#e11d48" : muts >= 8 ? "#b45309" : "#15803d";
-
-      document.getElementById("mutExplain").innerHTML = reassortOn
-        ? `<strong>Tái tổ hợp vật chất di truyền (Hình 25.1b, SGK tr.146):</strong> Khi lợn đồng nhiễm virus cúm từ người và virus cúm từ vịt, 7–8 đoạn RNA của hai virus tái tổ hợp tạo ra <strong>chủng virus cúm mới (H${h}N${n})</strong> có khả năng lây truyền sang người!`
-        : (genomeType === "rna"
-          ? `<strong>Virus RNA (chiếm ~70% các loài virus):</strong> Enzyme nhân bản RNA thường sao chép không chính xác và ít/không sửa sai → sau ${cyc} chu kì tích lũy ${muts} đột biến làm biến đổi kháng nguyên gai H${h}N${n}.`
-          : `<strong>Virus DNA:</strong> Có cơ chế sửa sai khi sao chép nên tỉ lệ đột biến thấp hơn nhiều (${muts} biến đổi sau ${cyc} chu kì), kháng nguyên ổn định hơn.`);
-
-      // Draw Canvas
-      const c = document.getElementById("mutCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
-
-      if (reassortOn) {
-        // Draw H25.1b pig cell reassortment diagram
-        ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.arc(110, 85, 42, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#0369a1"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif"; ctx.fillText("Virus từ người", 64, 145);
-
-        ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(110, 210, 42, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#b45309"; ctx.fillText("Virus từ vịt", 76, 270);
-
-        // Pig cell center
-        ctx.fillStyle = "#dcfce7"; ctx.beginPath(); ctx.ellipse(355, 148, 108, 76, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#15803d"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#14532d"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Tế bào của lợn", 308, 138);
-        ctx.font = "11.5px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Tái tổ hợp đoạn RNA", 296, 158);
-        ctx.fillText("của hai loại virus", 306, 176);
-
-        // Arrows
-        ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(158, 95); ctx.lineTo(242, 130); ctx.moveTo(158, 200); ctx.lineTo(242, 165); ctx.moveTo(468, 148); ctx.lineTo(525, 148); ctx.stroke();
-
-        // New hybrid virus
-        ctx.fillStyle = "#ffe4e6"; ctx.beginPath(); ctx.arc(590, 148, 52, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 4; ctx.stroke();
-        for (let i = 0; i < 10; i++) {
-          const a = (i / 10) * Math.PI * 2;
-          ctx.fillStyle = i % 2 === 0 ? "#0284c7" : "#d97706";
-          ctx.beginPath(); ctx.arc(590 + Math.cos(a) * 60, 148 + Math.sin(a) * 60, 6, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = "#881337"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
-        ctx.fillText(`Chủng mới H${h}N${n}`, 536, 228);
-      } else {
-        // Draw mutation accumulation chart comparing RNA vs DNA
-        const gx = 55, gy = 30, gw = 580, gh = 220;
-        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
-        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Tốc độ tích lũy đột biến theo số chu kì nhân lên (RNA vs DNA)", gx + 70, 22);
-
-        // RNA curve
-        ctx.strokeStyle = "#e11d48"; ctx.lineWidth = genomeType === "rna" ? 4 : 1.8;
-        ctx.beginPath();
-        for (let i = 0; i <= cyc; i++) {
-          const px = gx + (i / 20) * (gw - 20);
-          const py = gy + gh - Math.min(1, (i * 2.6) / 60) * (gh - 18);
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-
-        // DNA curve
-        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = genomeType === "dna" ? 4 : 1.8;
-        ctx.beginPath();
-        for (let i = 0; i <= cyc; i++) {
-          const px = gx + (i / 20) * (gw - 20);
-          const py = gy + gh - Math.min(1, (i * 0.25) / 60) * (gh - 18);
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-
-        ctx.fillStyle = "#e11d48"; ctx.fillText("— Virus RNA (Ít/không sửa sai → nhiều biến thể)", gx + 20, gy + gh + 24);
-        ctx.fillStyle = "#0284c7"; ctx.fillText("— Virus DNA (Ổn định hơn)", gx + 370, gy + gh + 24);
-      }
-    }
-
-    // ==================== EXP 2: HIV/AIDS & FLU EPIDEMIC ====================
-    let medMode = "hiv";
-    let artOn = false;
-    function setMedMode(m) {
-      medMode = m;
-      document.getElementById("mHiv").classList.toggle("active", m === "hiv");
-      document.getElementById("mFlu").classList.toggle("active", m === "flu");
-      document.getElementById("hivCtrls").style.display = m === "hiv" ? "flex" : "none";
-      document.getElementById("fluCtrls").style.display = m === "flu" ? "flex" : "none";
-      updateMed();
-    }
-    function setArt(v) {
-      artOn = v;
-      document.getElementById("artNo").classList.toggle("active", !v);
-      document.getElementById("artYes").classList.toggle("active", v);
-      updateMed();
-    }
-    function updateMed() {
-      const c = document.getElementById("medCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
-
-      if (medMode === "hiv") {
-        const yr = Number(document.getElementById("hivYearRange").value);
-        document.getElementById("hivYearVal").textContent = yr.toFixed(1) + " năm";
-
-        function calcT4(y) {
-          if (artOn) return Math.max(580, 1000 - y * 28);
-          if (y <= 0.5) return 1000 - y * 420;
-          if (y <= 1.5) return 790 + (y - 0.5) * 60;
-          return Math.max(40, 850 - (y - 1.5) * 76);
-        }
-        const t4 = Math.round(calcT4(yr));
-        let st = "", opp = "", exp = "";
-        if (yr <= 0.5) {
-          st = "1. Sơ nhiễm (Cửa sổ)"; opp = "Thấp";
-          exp = "<strong>Giai đoạn sơ nhiễm / cửa sổ (2 tuần – 3 tháng, SGK tr.148):</strong> Người bệnh thường không có triệu chứng hoặc rất nhẹ; HIV nhân lên mạnh trong tế bào bạch cầu T4.";
-        } else if (t4 >= 200) {
-          st = artOn ? "Kiểm soát tốt (Đang dùng thuốc)" : "2. Không triệu chứng"; opp = artOn ? "Rất thấp" : "Tăng dần";
-          exp = artOn
-            ? "<strong>Điều trị sớm bằng thuốc ức chế enzyme HIV (SGK tr.148):</strong> Ngăn chặn sự nhân lên của virus giúp duy trì số lượng bạch cầu T4 ổn định. Tuy nhiên do HIV tích hợp trong hệ gene tế bào người nên thuốc chưa loại bỏ hoàn toàn HIV."
-            : "<strong>Giai đoạn không triệu chứng (1 – 10 năm, SGK tr.148):</strong> Số lượng tế bào bạch cầu (lympho) T4 giảm dần theo từng năm nhưng người bệnh chưa biểu hiện triệu chứng rõ.";
+        let idx = existingSims.findIndex(s => s.lessonId === LESSON_ID);
+        if (idx >= 0) {
+          existingSims[idx] = { ...existingSims[idx], screens: screensData, updatedAt: new Date().toISOString() };
         } else {
-          st = "3. Giai đoạn cuối (AIDS)"; opp = "Rất cao (Nguy hiểm)";
-          exp = "⚠️ <strong>Giai đoạn biểu hiện AIDS (T4 &lt; 200 TB/mm³):</strong> Hệ miễn dịch suy sụp, bệnh nhân bị tấn công bởi các <strong>bệnh cơ hội</strong> (lao, tiêu chảy, ung thư, viêm da, sốt kéo dài...). Nguyên nhân tử vong thực chất là do các bệnh cơ hội gây ra (SGK tr.148).";
+          existingSims.push({
+            id: "sim-bai25-interactive",
+            lessonId: LESSON_ID,
+            title: "Phòng trưng bày 3D – Bài 25: Một số bệnh do Virus và ứng dụng của Virus",
+            description: "Phòng trưng bày 3D gồm 4 màn hình tương tác chuẩn SGK Sinh học 10 Bài 25.",
+            type: "url",
+            url: "./lessons/bai-25/index.html",
+            htmlCode: "",
+            height: 680,
+            screens: screensData,
+            createdAt: new Date().toISOString()
+          });
         }
-        document.getElementById("medS1K").textContent = "Giai đoạn nhiễm HIV";
-        document.getElementById("medS1V").textContent = st;
-        document.getElementById("medS2K").textContent = "Bạch cầu lympho T4";
-        document.getElementById("medS2V").textContent = t4 + " TB/mm³";
-        document.getElementById("medS3K").textContent = "Nguy cơ bệnh cơ hội";
-        document.getElementById("medS3V").textContent = opp;
-        document.getElementById("medExplain").innerHTML = exp;
 
-        // Draw T4 curve
-        const gx = 55, gy = 30, gw = 580, gh = 220;
-        // AIDS danger zone (T4 < 200)
-        const dangerY = gy + gh - (200 / 1100) * (gh - 15);
-        ctx.fillStyle = "rgba(225, 29, 72, 0.12)";
-        ctx.fillRect(gx, dangerY, gw - 15, gy + gh - dangerY);
-        ctx.fillStyle = "#e11d48"; ctx.font = "11px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Ngưỡng AIDS (T4 < 200 — Bùng phát bệnh cơ hội)", gx + 14, dangerY + 18);
+        const payload = {
+          action: "save",
+          updatedAt: new Date().toISOString(),
+          simulations: existingSims
+        };
 
-        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
-
-        ctx.strokeStyle = artOn ? "#0d9488" : "#0284c7"; ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        for (let y = 0; y <= yr; y += 0.25) {
-          const px = gx + (y / 12) * (gw - 20);
-          const py = gy + gh - (calcT4(y) / 1100) * (gh - 15);
-          if (y === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        try {
+          const postRes = await fetch(GAS_ENDPOINT, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          if (!postRes.ok) throw new Error("HTTP " + postRes.status);
+        } catch (corsErr) {
+          await fetch(GAS_ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
         }
-        ctx.stroke();
-        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Diễn biến số lượng tế bào bạch cầu lympho T4 theo năm (0–12 năm)", gx + 65, 20);
-      } else {
-        const vac = Number(document.getElementById("vacRange").value);
-        const mask = Number(document.getElementById("maskRange").value);
-        document.getElementById("vacVal").textContent = vac + "%";
-        document.getElementById("maskVal").textContent = mask + "%";
-
-        const rEff = Math.max(0.25, 3.2 * (1 - vac / 110) * (1 - mask / 135));
-        const peakCases = Math.min(95, Math.round(rEff * 26));
-        document.getElementById("medS1K").textContent = "Hệ số lây lan hiệu quả";
-        document.getElementById("medS1V").textContent = "R = " + rEff.toFixed(2);
-        document.getElementById("medS2K").textContent = "Tỉ lệ nhiễm đỉnh dịch";
-        document.getElementById("medS2V").textContent = peakCases + "% dân số";
-        document.getElementById("medS3K").textContent = "Trạng thái dịch cúm";
-        document.getElementById("medS3V").textContent = rEff < 1 ? "Đã kiểm soát ✅" : "Đang bùng phát ⚠️";
-        document.getElementById("medExplain").innerHTML = rEff < 1
-          ? "✅ <strong>Kiểm soát dịch hiệu quả!</strong> Kết hợp tiêm phòng vaccine cúm định kì, đeo khẩu trang, rửa tay xà phòng và vệ sinh môi trường cắt đứt chuỗi lây truyền qua giọt bắn (SGK tr.150)."
-          : "⚠️ <strong>Virus cúm A đang lây lan nhanh (R ≥ 1):</strong> Hãy tăng tỉ lệ tiêm vaccine định kì và đeo khẩu trang, rửa tay xà phòng để đưa R &lt; 1.";
-
-        // Epidemic curve
-        const gx = 55, gy = 30, gw = 580, gh = 220;
-        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
-        ctx.fillStyle = rEff < 1 ? "rgba(13, 148, 136, 0.22)" : "rgba(225, 29, 72, 0.2)";
-        ctx.strokeStyle = rEff < 1 ? "#0d9488" : "#e11d48"; ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        for (let d = 0; d <= 60; d++) {
-          const px = gx + (d / 60) * (gw - 20);
-          const bell = Math.exp(-Math.pow((d - 24) / 11, 2)) * peakCases;
-          const py = gy + gh - (bell / 100) * (gh - 20);
-          if (d === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-        ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
-        ctx.fillText("Đường cong ca nhiễm cúm A trong cộng đồng theo thời gian (60 ngày)", gx + 60, 20);
+        setSyncUI("ok", "Đã lưu Cloud");
+        showToast("✅ Đã lưu màn hình & đồng bộ lên Google Apps Script Cloud!");
+      } catch (err) {
+        setSyncUI("error", "Lỗi Cloud");
+        showToast("⚠️ Đã lưu cục bộ trên máy nhưng chưa đẩy được lên Cloud.");
       }
     }
 
-    // ==================== EXP 3: GENE THERAPY & BIOPESTICIDE ====================
-    let cutHarmful = true;
-    function setCutHarmful(v) {
-      cutHarmful = v;
-      document.getElementById("cutYes").classList.toggle("active", v);
-      document.getElementById("cutNo").classList.toggle("active", !v);
-      updateGeneTherapy();
-    }
-    function updateGeneTherapy() {
-      const st = Number(document.getElementById("gtStepRange").value);
-      document.getElementById("gtStepVal").textContent = `Bước ${st} / 4`;
-      const c = document.getElementById("gtCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
+    document.getElementById("btn-cloud-sync").addEventListener("click", () => syncRoomFromCloud(true));
 
-      // Vector Adenovirus
-      ctx.fillStyle = cutHarmful ? "#ccfbf1" : "#ffe4e6";
-      ctx.strokeStyle = cutHarmful ? "#0d9488" : "#e11d48"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(95, 105, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = cutHarmful ? "#0f766e" : "#be123c"; ctx.font = "bold 11px Be Vietnam Pro, sans-serif";
-      ctx.fillText(cutHarmful ? "Vector +" : "Còn gene", 68, 102);
-      ctx.fillText(cutHarmful ? "Gene lành" : "gây bệnh!", 66, 118);
+    // ==========================================
+    // 2. KHỞI TẠO CẢNH 3D VIBRANT SCI-FI BIO-LAB (THREE.JS — 5 MÀN HÌNH)
+    // ==========================================
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3a4d8f);
+    scene.fog = new THREE.FogExp2(0x3a4d8f, 0.014);
 
-      // Arrow to stem cell
-      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(145, 105); ctx.lineTo(220, 105); ctx.stroke();
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 100);
+    const INITIAL_POS = new THREE.Vector3(0, 1.7, 7.6);
+    camera.position.copy(INITIAL_POS);
 
-      // Target stem cell
-      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(325, 105, 76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Nucleus
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#6366f1"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(325, 105, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
 
-      ctx.strokeStyle = st >= 3 && cutHarmful ? "#16a34a" : "#e11d48"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(300, 105); ctx.lineTo(350, 105); ctx.stroke();
-      ctx.fillStyle = "#1e293b"; ctx.font = "bold 11.5px Be Vietnam Pro, sans-serif";
-      ctx.fillText(st >= 3 && cutHarmful ? "Gene lành đã thay thế!" : "Gene bệnh trong nhân", 258, 198);
+    // Hệ thống ánh sáng tươi sáng: trần cyan mát + điểm nhấn LED cam/vàng ấm
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x6366f1, 1.25));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight.position.set(3, 10, 6);
+    scene.add(dirLight);
 
-      const msgs = [
-        "Bước 1: Cắt bỏ các gene có hại ở vector virus (Adenovirus/RNA) và gắn <strong>gene lành</strong> vào vector.",
-        "Bước 2: Phân lập tế bào gốc tuỷ xương người bệnh nuôi trong ống nghiệm và cho nhiễm vector mang gene lành.",
-        "Bước 3: Vector virus chuyển gene lành vào nhân tế bào để thay thế cho gene bệnh (Hình 25.6).",
-        "Bước 4: Sàng lọc, nhân bản các tế bào đã mang gene lành rồi tiêm trở lại người bệnh để điều trị bệnh di truyền tế bào máu!"
-      ];
-      document.getElementById("gtExplain").innerHTML = !cutHarmful
-        ? "⚠️ <strong>Cảnh báo an toàn!</strong> Bắt buộc phải cắt bỏ các gene có hại của virus trước khi dùng làm vector chuyển gene (SGK tr.152)."
-        : `✅ <strong>${msgs[st - 1]}</strong>`;
-    }
+    const holoLight = new THREE.PointLight(0x22d3ee, 2.2, 13);
+    holoLight.position.set(0, 1.9, -0.5);
+    scene.add(holoLight);
 
-    let pestMode = "bio";
-    function setPest(m) {
-      pestMode = m;
-      document.getElementById("pestBio").classList.toggle("active", m === "bio");
-      document.getElementById("pestChem").classList.toggle("active", m === "chem");
-      updatePest();
-    }
-    function updatePest() {
-      const dose = Number(document.getElementById("pestDoseRange").value);
-      document.getElementById("pestDoseVal").textContent = dose + "%";
-      const pestSurvive = Math.max(5, 100 - dose * 0.92);
-      const beeSurvive = pestMode === "bio" ? 98 : Math.max(8, 100 - dose * 0.88);
-      const safety = pestMode === "bio" ? 96 : Math.max(15, 100 - dose * 0.82);
+    const warmAccentL = new THREE.PointLight(0xfb923c, 1.1, 15);
+    warmAccentL.position.set(-4.5, 4.1, -3.5);
+    scene.add(warmAccentL);
 
-      const c = document.getElementById("pestCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, c.width, c.height);
-      const bars = [
-        { lbl: "Sâu khoang gây hại còn sống (%)", val: Math.round(pestSurvive), col: "#e11d48" },
-        { lbl: "Côn trùng có lợi / Thiên địch sống sót (%)", val: Math.round(beeSurvive), col: "#16a34a" },
-        { lbl: "Độ an toàn nông sản & môi trường (%)", val: Math.round(safety), col: "#0284c7" }
-      ];
-      bars.forEach((b, i) => {
-        const y = 38 + i * 60;
-        ctx.fillStyle = "#334155"; ctx.font = "600 12px Be Vietnam Pro, sans-serif";
-        ctx.fillText(`${b.lbl}: ${b.val}%`, 20, y);
-        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.roundRect(20, y + 8, 420, 18, 8); ctx.fill();
-        ctx.fillStyle = b.col; ctx.beginPath(); ctx.roundRect(20, y + 8, Math.max(8, b.val * 4.2), 18, 8); ctx.fill();
+    const warmAccentR = new THREE.PointLight(0xfbbf24, 1.1, 15);
+    warmAccentR.position.set(4.5, 4.1, 2.5);
+    scene.add(warmAccentR);
+
+    // Texture sàn phòng lab sáng bóng màu xanh băng / tím lavender
+    function createLabFloorTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#c7d2fe";
+      g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "#e0e7ff";
+      g.fillRect(6, 6, 244, 244);
+      g.fillRect(262, 262, 244, 244);
+      g.fillStyle = "#d4ddfc";
+      g.fillRect(262, 6, 244, 244);
+      g.fillRect(6, 262, 244, 244);
+      g.strokeStyle = "rgba(79, 70, 229, 0.32)";
+      g.lineWidth = 4;
+      g.strokeRect(2, 2, 508, 508);
+      g.beginPath();
+      g.moveTo(256, 0); g.lineTo(256, 512);
+      g.moveTo(0, 256); g.lineTo(512, 256);
+      g.stroke();
+      g.fillStyle = "rgba(56, 189, 248, 0.65)";
+      [[4,4],[256,256],[508,4],[4,508],[508,508]].forEach(([px,py]) => {
+        g.beginPath(); g.arc(px, py, 5, 0, Math.PI * 2); g.fill();
       });
-      document.getElementById("pestExplain").innerHTML = pestMode === "bio"
-        ? "✅ <strong>Thuốc trừ sâu từ virus <em>Nucleo pohedrosis</em> (SGK tr.152):</strong> Tác dụng đặc hiệu tiêu diệt sâu khoang trên rau muống nước nhưng <strong>không tiêu diệt côn trùng có lợi</strong>, an toàn cho môi trường!"
-        : "⚠️ <strong>Thuốc trừ sâu hoá học:</strong> Diệt sâu nhưng đồng thời tiêu diệt hàng loạt côn trùng có lợi (ong, thiên địch) và gây tồn dư hoá chất độc hại.";
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(7, 9);
+      return tex;
     }
 
-    // ==================== QUIZ + EMAIL WEBHOOK ====================
-    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
-    const LESSON_LABEL = "Bài 25: Một số bệnh do virus và thành tựu ứng dụng virus";
-    let isSubmitted = false, lastReportData = null;
+    // Texture tường phòng lab xanh dương - tím công nghệ tươi sáng
+    function createWallPanelTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      const grd = g.createLinearGradient(0, 0, 0, 512);
+      grd.addColorStop(0, "#4f46e5");
+      grd.addColorStop(0.28, "#6366f1");
+      grd.addColorStop(0.75, "#818cf8");
+      grd.addColorStop(1, "#4338ca");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 512, 512);
+      // Khung panel kiến trúc sáng
+      g.fillStyle = "rgba(224, 231, 255, 0.16)";
+      g.fillRect(22, 84, 468, 300);
+      g.strokeStyle = "rgba(186, 230, 253, 0.42)";
+      g.lineWidth = 3;
+      g.strokeRect(22, 84, 468, 300);
+      // Đường chỉ ngang công nghệ
+      g.fillStyle = "rgba(30, 27, 75, 0.25)";
+      g.fillRect(0, 415, 512, 97);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 1);
+      return tex;
+    }
 
-    const mcqData = [
-      { id: "q1", question: "Câu 1: Vì sao các virus có vật chất di truyền là RNA (chiếm ~70% các loài virus) dễ phát sinh nhiều chủng đột biến mới?", options: ["Vì enzyme nhân bản RNA sao chép thiếu chính xác và ít hoặc không có khả năng sửa sai.", "Vì virus RNA không có vỏ capsid.", "Vì virus RNA chỉ kí sinh ở thực vật.", "Vì virus RNA không bao giờ nhân lên."], correct: 0, explanation: "Các enzyme nhân bản RNA thường sao chép không chính xác và ít/không có khả năng sửa chữa sai sót nên tạo nhiều đột biến (SGK tr.146)." },
-      { id: "q2", question: "Câu 2: Biểu hiện sốt cao, đau nhức cơ thể khi mắc bệnh do virus chủ yếu là do:", options: ["Đáp ứng của hệ thống miễn dịch cơ thể chống lại virus (tăng thân nhiệt hạn chế virus nhân lên).", "Virus trực tiếp làm tăng nhiệt độ môi trường bên ngoài.", "Cơ thể dư thừa vitamin.", "Do uống quá nhiều nước."], correct: 0, explanation: "Sốt cao, đau nhức là đáp ứng của hệ miễn dịch chống lại virus nhằm ngăn chặn sự nhân lên và phát tán virus (SGK tr.146)." },
-      { id: "q3", question: "Câu 3: HIV lây truyền từ người sang người qua 3 con đường nào sau đây (SGK tr.148)?", options: ["Đường hô hấp, đường tiêu hoá, muỗi đốt.", "Đường máu, đường tình dục, mẹ truyền sang con (nhau thai và sữa mẹ).", "Bắt tay, dùng chung bát đũa, ôm hôn xã giao.", "Tiếp xúc không khí nơi công cộng."], correct: 1, explanation: "HIV lây qua 3 con đường: đường máu, đường tình dục và mẹ truyền sang con (SGK tr.148)." },
-      { id: "q4", question: "Câu 4: Điểm khác biệt quan trọng giữa chu trình nhân lên của virus cúm và HIV trong tế bào người là:", options: ["Virus cúm chỉ nhân lên theo chu kì sinh tan, KHÔNG tích hợp vào hệ gene tế bào người như HIV.", "Virus cúm tích hợp vào DNA người còn HIV thì không.", "HIV không có vỏ ngoài còn virus cúm có vỏ ngoài.", "Cả hai đều là virus thực vật."], correct: 0, explanation: "Virus cúm nhân lên theo chu kì sinh tan và không tích hợp vào hệ gene người như HIV (SGK tr.149–150)." },
-      { id: "q5", question: "Câu 5: Virus gây bệnh ở thực vật có đặc điểm cấu tạo và lây truyền nào sau đây?", options: ["Có lớp vỏ ngoài phospholipid và xâm nhập bằng thực bào.", "Chỉ có vỏ capsid không có vỏ ngoài; lây theo hàng ngang (vết thương, côn trùng) và hàng dọc (mẹ sang con).", "Chỉ lây qua đường hô hấp.", "Đã có thuốc đặc trị hiệu quả 100%."], correct: 1, explanation: "Virus thực vật không có vỏ ngoài glycoprotein, lây truyền theo hàng ngang (côn trùng chích hút, vết thương, cầu sinh chất) và hàng dọc (SGK tr.151)." },
-      { id: "q6", question: "Câu 6: Loại vaccine nào sau đây đã được Việt Nam sản xuất để phòng bệnh viêm não Nhật Bản (SGK tr.152)?", options: ["Jevax.", "Havax.", "Gene-HBvax.", "Penicillin."], correct: 0, explanation: "Việt Nam đã sản xuất Jevax (viêm não Nhật Bản), Havax (viêm gan A), Gene-HBvax (viêm gan B) (SGK tr.152)." },
-      { id: "q7", question: "Câu 7: Ưu việt nổi bật của thuốc trừ sâu sinh học từ virus (như Nucleo pohedrosis) so với thuốc trừ sâu hoá học là:", options: ["Tiêu diệt tất cả mọi loài sinh vật trên đồng ruộng.", "Tác dụng đặc hiệu lên côn trùng gây hại mà không tiêu diệt các loài côn trùng có lợi.", "Gây ô nhiễm nguồn nước lâu dài.", "Chỉ dùng được cho động vật có vú."], correct: 1, explanation: "Thuốc trừ sâu virus tác dụng đặc hiệu lên côn trùng gây hại, bảo vệ côn trùng có lợi và an toàn môi trường (SGK tr.152)." },
-      { id: "q8", question: "Câu 8: Vì sao một số virus nhân lên theo kiểu tiềm tan (như virus viêm gan B, HPV) có thể dẫn đến ung thư?", options: ["Vì chúng gây đột biến gene ở tế bào chủ dẫn đến mất kiểm soát phân chia (ung thư).", "Vì chúng làm hạ thân nhiệt quá thấp.", "Vì chúng làm tế bào quang hợp quá mạnh.", "Vì chúng chỉ sống ngoài không khí."], correct: 0, explanation: "Một số virus tiềm tan gây đột biến gene ở tế bào chủ dẫn đến ung thư (~10% ca ung thư ở người: viêm gan B → ung thư gan, HPV → ung thư cổ tử cung) (SGK tr.145–146)." }
+    // Texture biểu tượng Biohazard ☣ cho hộp mẫu sinh học
+    function createBiohazardTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 160;
+      const g = c.getContext("2d");
+      const grd = g.createLinearGradient(0, 0, 0, 160);
+      grd.addColorStop(0, "#fbbf24");
+      grd.addColorStop(1, "#f97316");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = "#7c2d12";
+      g.lineWidth = 8;
+      g.strokeRect(6, 6, 244, 148);
+      g.fillStyle = "#1e1b4b";
+      g.font = "bold 92px sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("☣", 128, 86);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Texture màn hình Laptop phòng lab mini
+    function createLaptopScreenTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 160;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0f2557";
+      g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 3;
+      g.strokeRect(6, 6, 244, 148);
+      // Vẽ vòng tế bào cyan
+      g.fillStyle = "rgba(34, 211, 238, 0.25)";
+      g.beginPath(); g.arc(82, 80, 42, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#22d3ee"; g.lineWidth = 3;
+      g.beginPath(); g.arc(82, 80, 32, 0, Math.PI * 2); g.stroke();
+      // Cột dữ liệu DNA
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = i % 2 === 0 ? "#38bdf8" : "#34d399";
+        g.fillRect(145, 28 + i * 19, 86, 9);
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createLabFloorTexture(),
+      roughness: 0.16,
+      metalness: 0.22
+    });
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: createWallPanelTexture(),
+      roughness: 0.4,
+      metalness: 0.12
+    });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e2b58, roughness: 0.28, metalness: 0.55 });
+    const brushedMetalMat = new THREE.MeshStandardMaterial({ color: 0x47558c, roughness: 0.3, metalness: 0.45 });
+    const labWhiteMat = new THREE.MeshStandardMaterial({ color: 0xeef2ff, roughness: 0.22, metalness: 0.12 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x263466, roughness: 0.32, metalness: 0.5 });
+    const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const neonAquaMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    const neonAmberMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+    const neonGoldMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const neonEmeraldMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+
+    // Sàn gạch phòng lab sáng bóng (14 × 18)
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 18), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    // Đường dẫn ánh sáng xanh cyan trên sàn
+    const walkwayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.26 });
+    const mainWalkway = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 14.2), walkwayMat);
+    mainWalkway.rotation.x = -Math.PI / 2;
+    mainWalkway.position.set(0, 0.012, 0.2);
+    scene.add(mainWalkway);
+
+    function createFloorArrow(x, z, rotY) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.42); shape.lineTo(-0.28, 0.05); shape.lineTo(-0.1, 0.05);
+      shape.lineTo(-0.1, -0.35); shape.lineTo(0.1, -0.35); shape.lineTo(0.1, 0.05); shape.lineTo(0.28, 0.05);
+      shape.closePath();
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.72 }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = rotY;
+      mesh.position.set(x, 0.018, z);
+      scene.add(mesh);
+    }
+    createFloorArrow(0, 5.4, 0);
+    createFloorArrow(0, 2.6, 0);
+    createFloorArrow(-2.6, 2.4, Math.PI / 2);
+    createFloorArrow(2.6, 2.4, -Math.PI / 2);
+    createFloorArrow(0, -3.4, 0);
+    createFloorArrow(-2.6, -3.4, Math.PI / 2);
+    createFloorArrow(2.6, -3.4, -Math.PI / 2);
+
+    // 4 bức tường bao quanh
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.2, 0.4), wallMat);
+    backWall.position.set(0, 2.6, -8.5);
+    scene.add(backWall);
+
+    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.2, 0.4), wallMat);
+    frontWall.position.set(0, 2.6, 9.2);
+    scene.add(frontWall);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 18), wallMat);
+    leftWall.position.set(-6.8, 2.6, 0.35);
+    scene.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 18), wallMat);
+    rightWall.position.set(6.8, 2.6, 0.35);
+    scene.add(rightWall);
+
+    // Dải đèn LED cam/vàng ấm chạy viền trên tường (giống dải LED cam nổi bật trong ảnh mẫu)
+    const warmStripBack = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.12, 0.08), neonAmberMat);
+    warmStripBack.position.set(0, 4.48, -8.26);
+    scene.add(warmStripBack);
+    [-6.56, 6.56].forEach(xPos => {
+      const warmSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 17.0), neonAmberMat);
+      warmSide.position.set(xPos, 4.48, 0.35);
+      scene.add(warmSide);
+      const cyanBase = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 17.2), neonCyanMat);
+      cyanBase.position.set(xPos, 0.08, 0.35);
+      scene.add(cyanBase);
+    });
+    const backBaseStrip = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.1, 0.08), neonCyanMat);
+    backBaseStrip.position.set(0, 0.08, -8.26);
+    scene.add(backBaseStrip);
+
+    // Trần vòm công nghệ sáng với các đèn panel cyan & dải LED cam ấm
+    const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.38, metalness: 0.3 });
+    const ceilingDeck = new THREE.Mesh(new THREE.PlaneGeometry(14, 18), ceilingMat);
+    ceilingDeck.rotation.x = Math.PI / 2;
+    ceilingDeck.position.y = 5.2;
+    scene.add(ceilingDeck);
+
+    // Các đèn trần LED chữ nhật phát sáng cyan rực rỡ
+    for (let z = -6.0; z <= 6.5; z += 3.0) {
+      [-3.2, 3.2].forEach(lx => {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.65), neonCyanMat);
+        panel.position.set(lx, 5.12, z);
+        scene.add(panel);
+      });
+      const centerPanel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.5), neonGoldMat);
+      centerPanel.position.set(0, 5.12, z);
+      scene.add(centerPanel);
+    }
+
+    // Dầm dọc & trụ cột công nghệ viền LED giữa các màn hình
+    [-5.3, 5.3].forEach(xPos => {
+      const longBeam = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 17.6), darkMetalMat);
+      longBeam.position.set(xPos, 4.98, 0.35);
+      scene.add(longBeam);
+    });
+
+    function createTechArchPillar(zPos) {
+      [-6.46, 6.46].forEach(xPos => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.46, 5.05, 0.5), darkMetalMat);
+        col.position.set(xPos, 2.52, zPos);
+        scene.add(col);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.7, 0.1), neonCyanMat);
+        led.position.set(xPos + (xPos < 0 ? 0.24 : -0.24), 2.45, zPos);
+        scene.add(led);
+        const capB = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 0.66), labWhiteMat);
+        capB.position.set(xPos, 0.11, zPos);
+        scene.add(capB);
+        const capT = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.66), labWhiteMat);
+        capT.position.set(xPos, 4.9, zPos);
+        scene.add(capT);
+      });
+      const archCurve = new THREE.Mesh(new THREE.TorusGeometry(6.46, 0.14, 10, 32, Math.PI), darkMetalMat);
+      archCurve.position.set(0, 4.45, zPos);
+      archCurve.scale.set(1, 0.14, 1);
+      scene.add(archCurve);
+
+      const archNeon = new THREE.Mesh(new THREE.TorusGeometry(6.38, 0.04, 8, 32, Math.PI), neonCyanMat);
+      archNeon.position.set(0, 4.42, zPos);
+      archNeon.scale.set(1, 0.14, 1);
+      scene.add(archNeon);
+    }
+    createTechArchPillar(5.4);
+    createTechArchPillar(-0.5);
+    createTechArchPillar(-6.5);
+
+    // ==========================================
+    // 2B. LỒNG KÍNH TRỤ TRÒN PHÁT SÁNG TRUNG TÂM (BIO-CONTAINMENT TANK + vk1-3d.glb)
+    // ==========================================
+    const holoGroup = new THREE.Group();
+    holoGroup.position.set(0, 0, -0.5);
+    scene.add(holoGroup);
+
+    // Đế máy nhiều tầng màu xanh tím công nghệ + vòng LED cyan
+    const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.32, 0.16, 24), darkMetalMat);
+    pedBase.position.y = 0.08;
+    holoGroup.add(pedBase);
+
+    const pedMid = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.12, 0.34, 24), brushedMetalMat);
+    pedMid.position.y = 0.33;
+    holoGroup.add(pedMid);
+
+    const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.0, 0.1, 24), darkMetalMat);
+    pedTop.position.y = 0.55;
+    holoGroup.add(pedTop);
+
+    const pedRingBot = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.025, 10, 40), neonAquaMat);
+    pedRingBot.rotation.x = Math.PI / 2; pedRingBot.position.y = 0.16;
+    holoGroup.add(pedRingBot);
+
+    const pedRingTop = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.03, 10, 40), neonAquaMat);
+    pedRingTop.rotation.x = Math.PI / 2; pedRingTop.position.y = 0.61;
+    holoGroup.add(pedRingTop);
+
+    // Thân lồng kính trụ tròn trong suốt phát sáng cyan (tỉ lệ gọn cao đến 2.02m không che Màn hình 3)
+    const containmentGlass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 0.88, 1.32, 32, 1, true),
+      new THREE.MeshStandardMaterial({
+        color: 0x67e8f9, roughness: 0.06, metalness: 0.15,
+        transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+      })
+    );
+    containmentGlass.position.y = 1.26;
+    holoGroup.add(containmentGlass);
+
+    // Quầng sáng năng lượng xanh cyan bên trong lồng kính
+    const holoBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.76, 0.76, 1.26, 24, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x22d3ee, transparent: true, opacity: 0.13,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    holoBeam.position.y = 1.26;
+    holoGroup.add(holoBeam);
+
+    // Nắp trên lồng kính kiểu Sci-Fi có vòng LED cyan + đèn cam báo hiệu
+    const capBottomRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.028, 10, 40), neonAquaMat);
+    capBottomRing.rotation.x = Math.PI / 2; capBottomRing.position.y = 1.92;
+    holoGroup.add(capBottomRing);
+
+    const tankCap = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.02, 0.18, 24), darkMetalMat);
+    tankCap.position.y = 2.02;
+    holoGroup.add(tankCap);
+
+    const tankCapGlow = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.018, 8, 36), neonAmberMat);
+    tankCapGlow.rotation.x = Math.PI / 2; tankCapGlow.position.y = 2.06;
+    holoGroup.add(tankCapGlow);
+
+    // 4 thanh giằng mảnh ngoài lồng kính
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.38, 8), brushedMetalMat);
+      rod.position.set(Math.cos(a) * 0.92, 1.26, Math.sin(a) * 0.92);
+      holoGroup.add(rod);
+    }
+
+    // 2 vòng năng lượng quay quanh mẫu vi khuẩn bên trong lồng kính
+    const energyRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.72, 0.015, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.78 })
+    );
+    energyRing1.position.y = 1.26;
+    energyRing1.rotation.set(0.45, 0, 0.2);
+    holoGroup.add(energyRing1);
+
+    const energyRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.6, 0.012, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.72 })
+    );
+    energyRing2.position.y = 1.26;
+    energyRing2.rotation.set(-0.55, 0.4, -0.25);
+    holoGroup.add(energyRing2);
+
+    // Bọt khí & hạt năng lượng bay lên bên trong lồng kính trung tâm
+    const tankBubbles = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.032, 8, 8);
+    const centerBubbleMat = new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(bubbleGeo, centerBubbleMat);
+      const a = Math.random() * Math.PI * 2;
+      const rad = 0.25 + Math.random() * 0.5;
+      b.position.set(Math.cos(a) * rad, 0.68 + Math.random() * 1.15, Math.sin(a) * rad);
+      holoGroup.add(b);
+      tankBubbles.push({
+        mesh: b, speed: 0.25 + Math.random() * 0.35,
+        baseX: b.position.x, baseZ: b.position.z,
+        phase: Math.random() * Math.PI * 2, minY: 0.66, maxY: 1.84
+      });
+    }
+
+    // Container cho mô hình VIRUS 3D (Chương 7: Khái quát & Ứng dụng Virus)
+    const bacteriaHolder = new THREE.Group();
+    bacteriaHolder.position.y = 1.26;
+    holoGroup.add(bacteriaHolder);
+
+    (function build3DVirusModel(parent) {
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0xf43f5e, emissive: 0xdb2777, emissiveIntensity: 0.45,
+        roughness: 0.22, metalness: 0.15
+      });
+      const capsid = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 2), coreMat);
+      parent.add(capsid);
+
+      // Lõi RNA xoắn sáng bên trong
+      const rnaRing = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.18, 0.025, 48, 8, 2, 3),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      parent.add(rnaRing);
+
+      // Các gai Glycoprotein (Spike Protein) tỏa đều quanh vỏ virus
+      const spikeDirs = [];
+      const phi = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < 26; i++) {
+        const y = 1 - (i / 25) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = phi * i;
+        spikeDirs.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r).normalize());
+      }
+      const stalkGeo = new THREE.CylinderGeometry(0.018, 0.028, 0.17, 8);
+      const headGeo = new THREE.SphereGeometry(0.048, 10, 10);
+      const stalkMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.35, roughness: 0.25 });
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.55, roughness: 0.18 });
+      const upVec = new THREE.Vector3(0, 1, 0);
+
+      spikeDirs.forEach(dir => {
+        const sg = new THREE.Group();
+        sg.quaternion.setFromUnitVectors(upVec, dir);
+        const stalk = new THREE.Mesh(stalkGeo, stalkMat);
+        stalk.position.y = 0.42;
+        sg.add(stalk);
+        const head = new THREE.Mesh(headGeo, headMat);
+        head.position.y = 0.51;
+        sg.add(head);
+        parent.add(sg);
+      });
+    })(bacteriaHolder);
+
+    // ==========================================
+    // 2C. CÁC BÀN THÍ NGHIỆM PHÒNG LAB ĐẦY ĐỦ ĐẠO CỤ (KÍNH HIỂN VI, BÌNH TAM GIÁC, ĐĨA PETRI, LAPTOP, BIOHAZARD)
+    // ==========================================
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe, roughness: 0.08, metalness: 0.1,
+      transparent: true, opacity: 0.34, depthWrite: false
+    });
+    const biohazardTex = createBiohazardTexture();
+    const laptopScreenTex = createLaptopScreenTexture();
+
+    // Helper dựng bình tam giác (Erlenmeyer flask) dung dịch phát sáng rực rỡ
+    function createFlask(x, y, z, colorHex, scale = 1) {
+      const fg = new THREE.Group();
+      fg.position.set(x, y, z);
+      fg.scale.setScalar(scale);
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.13, 0.24, 16), glassMat);
+      cone.position.y = 0.12; fg.add(cone);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.11, 14), glassMat);
+      neck.position.y = 0.29; fg.add(neck);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 14), labWhiteMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.345; fg.add(rim);
+      const liq = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.072, 0.118, 0.11, 16),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.55, roughness: 0.2 })
+      );
+      liq.position.y = 0.06; fg.add(liq);
+      return fg;
+    }
+
+    // Helper dựng đĩa Petri phát sáng
+    function createPetriDish(x, y, z, colorHex) {
+      const pg = new THREE.Group();
+      pg.position.set(x, y, z);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.032, 20), glassMat);
+      dish.position.y = 0.016; pg.add(dish);
+      const agar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.115, 0.016, 20),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.45, roughness: 0.25 })
+      );
+      agar.position.y = 0.012; pg.add(agar);
+      return pg;
+    }
+
+    // Helper dựng Kính hiển vi 3D kiểu hoạt hình khoa học (trắng + xanh tím)
+    function createMicroscope(x, y, z, rotY = 0) {
+      const mg = new THREE.Group();
+      mg.position.set(x, y, z); mg.rotation.y = rotY;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.34), darkMetalMat);
+      base.position.y = 0.03; mg.add(base);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.42, 0.09), labWhiteMat);
+      arm.position.set(0, 0.25, -0.1); arm.rotation.x = 0.22; mg.add(arm);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.18), labWhiteMat);
+      head.position.set(0, 0.45, -0.02); mg.add(head);
+      [-0.03, 0.03].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.16, 10), darkMetalMat);
+        eye.position.set(ex, 0.54, -0.06); eye.rotation.x = -0.45; mg.add(eye);
+      });
+      const stage = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.22), darkMetalMat);
+      stage.position.set(0, 0.21, 0.04); mg.add(stage);
+      const slide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 0.055), neonAquaMat);
+      slide.position.set(0, 0.23, 0.04); mg.add(slide);
+      return mg;
+    }
+
+    // Helper dựng Giá ống nghiệm nhiều màu
+    function createTestTubeRack(x, y, z, rotY = 0) {
+      const rg = new THREE.Group();
+      rg.position.set(x, y, z); rg.rotation.y = rotY;
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.14), brushedMetalMat);
+      b1.position.y = 0.018; rg.add(b1);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.025, 0.12), brushedMetalMat);
+      b2.position.y = 0.18; rg.add(b2);
+      [-0.25, 0.25].forEach(px => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.1), darkMetalMat);
+        post.position.set(px, 0.1, 0); rg.add(post);
+      });
+      [0x22d3ee, 0xec4899, 0xfb923c, 0xfacc15].forEach((col, i) => {
+        const tx = -0.165 + i * 0.11;
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.32, 10), glassMat);
+        tube.position.set(tx, 0.18, 0); rg.add(tube);
+        const liq = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.022, 0.15, 10),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55 })
+        );
+        liq.position.set(tx, 0.11, 0); rg.add(liq);
+      });
+      return rg;
+    }
+
+    // BÀN LAB 1 (Góc phải cuối phòng: Kính hiển vi + Giá ống nghiệm + Bình tam giác cyan/hồng/xanh lá + Đĩa Petri + Laptop + Hộp Biohazard)
+    const benchR = new THREE.Group();
+    benchR.position.set(4.15, 0, -7.35);
+    scene.add(benchR);
+    const deskBaseR = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.86, 0.92), brushedMetalMat);
+    deskBaseR.position.y = 0.43; benchR.add(deskBaseR);
+    const deskTopR = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.08, 1.02), labWhiteMat);
+    deskTopR.position.y = 0.9; benchR.add(deskTopR);
+    const deskLedR = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.03, 1.04), neonCyanMat);
+    deskLedR.position.y = 0.85; benchR.add(deskLedR);
+
+    benchR.add(createMicroscope(-0.92, 0.94, -0.08, 0.28));
+    benchR.add(createTestTubeRack(-0.35, 0.94, -0.15, 0));
+    benchR.add(createFlask(0.14, 0.94, 0.12, 0x22d3ee, 1.05));
+    benchR.add(createFlask(0.46, 0.94, -0.18, 0xec4899, 0.95));
+    benchR.add(createFlask(0.76, 0.94, -0.14, 0x84cc16, 1.0));
+    benchR.add(createPetriDish(-0.22, 0.94, 0.26, 0xec4899));
+    benchR.add(createPetriDish(0.08, 0.94, 0.32, 0x38bdf8));
+
+    // Hộp Biohazard ☣ cam rực trên bàn phải
+    const bioBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.26, 0.26),
+      new THREE.MeshStandardMaterial({ map: biohazardTex, roughness: 0.35 })
+    );
+    bioBox.position.set(1.0, 1.07, 0.2);
+    benchR.add(bioBox);
+
+    // Laptop phòng lab mở trên bàn
+    const lapGroup = new THREE.Group();
+    lapGroup.position.set(0.54, 0.94, 0.22);
+    lapGroup.rotation.y = -0.35;
+    const lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.3), darkMetalMat);
+    lapBase.position.y = 0.012; lapGroup.add(lapBase);
+    const lapLid = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.02), darkMetalMat);
+    lapLid.position.set(0, 0.15, -0.14); lapLid.rotation.x = -0.22; lapGroup.add(lapLid);
+    const lapScr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.24), new THREE.MeshBasicMaterial({ map: laptopScreenTex }));
+    lapScr.position.set(0, 0.15, -0.126); lapScr.rotation.x = -0.22; lapGroup.add(lapScr);
+    benchR.add(lapGroup);
+
+    // Kệ đựng chai lọ hóa chất nhiều màu gắn bên cạnh bàn phải
+    const shelfR = new THREE.Group();
+    shelfR.position.set(5.95, 0, -7.45);
+    scene.add(shelfR);
+    const shelfBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.35, 0.45), labWhiteMat);
+    shelfBody.position.y = 1.175; shelfR.add(shelfBody);
+    [0.55, 1.15, 1.75].forEach((sy, rowIdx) => {
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.46, 0.38), darkMetalMat);
+      recess.position.set(0, sy, 0.06); shelfR.add(recess);
+      const colors = [0x22d3ee, 0xec4899, 0xfb923c, 0x84cc16];
+      for (let b = 0; b < 4; b++) {
+        const col = colors[(b + rowIdx) % 4];
+        const bottle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.055, 0.24, 10),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.2 })
+        );
+        bottle.position.set(-0.27 + b * 0.18, sy - 0.08, 0.1);
+        shelfR.add(bottle);
+      }
+    });
+
+    // BÀN LAB 2 + CHUỖI XOẮN KÉP DNA 3D (Góc trái cuối phòng)
+    const dnaGroup = new THREE.Group();
+    dnaGroup.position.set(-4.0, 0, -7.45);
+    scene.add(dnaGroup);
+
+    const dnaPed = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.24, 20), darkMetalMat);
+    dnaPed.position.y = 0.12; dnaGroup.add(dnaPed);
+    const dnaRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.025, 8, 28), neonAquaMat);
+    dnaRing.rotation.x = Math.PI / 2; dnaRing.position.y = 0.25; dnaGroup.add(dnaRing);
+
+    const dnaHelix = new THREE.Group();
+    dnaHelix.position.y = 0.48; dnaGroup.add(dnaHelix);
+    const nucGeo = new THREE.SphereGeometry(0.068, 10, 10);
+    const rungGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.72, 6);
+    const matStrandA = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.2 });
+    const matStrandB = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.65, roughness: 0.2 });
+    const matRung = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 18; i++) {
+      const y = i * 0.175, angle = i * 0.52, rad = 0.36;
+      const sA = new THREE.Mesh(nucGeo, matStrandA);
+      sA.position.set(Math.cos(angle) * rad, y, Math.sin(angle) * rad); dnaHelix.add(sA);
+      const sB = new THREE.Mesh(nucGeo, matStrandB);
+      sB.position.set(Math.cos(angle + Math.PI) * rad, y, Math.sin(angle + Math.PI) * rad); dnaHelix.add(sB);
+      const rung = new THREE.Mesh(rungGeo, matRung);
+      rung.position.set(0, y, 0); rung.rotation.z = Math.PI / 2; rung.rotation.y = -angle; dnaHelix.add(rung);
+    }
+
+    // 2 Cột Bio-Tank phụ đặt gọn ở góc trái cuối phòng và 2 góc lối vào
+    function createSideBioTank(x, z, liquidColor) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.36, 20), darkMetalMat);
+      base.position.y = 0.18; g.add(base);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.56, 0.3, 20), darkMetalMat);
+      cap.position.y = 4.15; g.add(cap);
+      const rMat = new THREE.MeshBasicMaterial({ color: liquidColor });
+      [0.37, 3.98].forEach(ry => {
+        const r = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.024, 8, 28), rMat);
+        r.rotation.x = Math.PI / 2; r.position.y = ry; g.add(r);
+      });
+      const liq = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 3.55, 20),
+        new THREE.MeshBasicMaterial({ color: liquidColor, transparent: true, opacity: 0.25, depthWrite: false })
+      );
+      liq.position.y = 2.18; g.add(liq);
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3.6, 24), glassMat);
+      glass.position.y = 2.18; g.add(glass);
+      const bMat = new THREE.MeshBasicMaterial({ color: liquidColor, transparent: true, opacity: 0.85 });
+      for (let i = 0; i < 10; i++) {
+        const b = new THREE.Mesh(bubbleGeo, bMat);
+        const a = Math.random() * Math.PI * 2, rad = 0.14 + Math.random() * 0.22;
+        b.position.set(Math.cos(a) * rad, 0.5 + Math.random() * 3.2, Math.sin(a) * rad);
+        g.add(b);
+        tankBubbles.push({
+          mesh: b, speed: 0.35 + Math.random() * 0.45,
+          baseX: b.position.x, baseZ: b.position.z,
+          phase: Math.random() * Math.PI * 2, minY: 0.48, maxY: 3.85
+        });
+      }
+      scene.add(g);
+    }
+    createSideBioTank(-5.85, -7.35, 0x22d3ee);
+    createSideBioTank(-5.85, 7.6, 0x34d399);
+    createSideBioTank(5.85, 7.6, 0xfb923c);
+
+    // ==========================================
+    // 2D. MÔ HÌNH PHÂN TỬ 3D LƠ LỬNG TRÊN KHÔNG (GIỐNG ẢNH MẪU)
+    // ==========================================
+    const floatingMolecules = [];
+    function createFloatingMolecule(x, y, z) {
+      const mg = new THREE.Group();
+      mg.position.set(x, y, z);
+      const atomGeo = new THREE.SphereGeometry(0.11, 12, 12);
+      const bondMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+      const atomColors = [0x2563eb, 0x22d3ee, 0xec4899, 0x38bdf8, 0x6366f1];
+      const pts = [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.32, 0.22, 0.12),
+        new THREE.Vector3(-0.3, 0.24, -0.1),
+        new THREE.Vector3(0.18, -0.3, -0.18),
+        new THREE.Vector3(-0.24, -0.22, 0.22)
+      ];
+      pts.forEach((p, idx) => {
+        const m = new THREE.Mesh(atomGeo, new THREE.MeshStandardMaterial({
+          color: atomColors[idx], emissive: atomColors[idx], emissiveIntensity: 0.45, roughness: 0.2
+        }));
+        m.position.copy(p);
+        mg.add(m);
+        if (idx > 0) {
+          const dist = p.length();
+          const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, dist, 6), bondMat);
+          bond.position.copy(p).multiplyScalar(0.5);
+          bond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
+          mg.add(bond);
+        }
+      });
+      scene.add(mg);
+      floatingMolecules.push({ group: mg, baseY: y, phase: Math.random() * 6.28 });
+    }
+    createFloatingMolecule(-3.5, 3.65, -4.6);
+    createFloatingMolecule(3.5, 3.65, -4.6);
+    createFloatingMolecule(-3.2, 3.7, 3.4);
+    createFloatingMolecule(3.2, 3.7, 3.4);
+
+    // ==========================================
+    // 2E. HẠT BỤI SÁNG SINH HỌC BAY TRONG KHÔNG GIAN
+    // ==========================================
+    const bioCount = 140;
+    const bioPos = new Float32Array(bioCount * 3);
+    for (let i = 0; i < bioCount; i++) {
+      bioPos[i * 3] = (Math.random() - 0.5) * 12.2;
+      bioPos[i * 3 + 1] = 0.3 + Math.random() * 4.5;
+      bioPos[i * 3 + 2] = -7.6 + Math.random() * 15.6;
+    }
+    const bioGeo = new THREE.BufferGeometry();
+    bioGeo.setAttribute("position", new THREE.BufferAttribute(bioPos, 3));
+    const bioParticles = new THREE.Points(
+      bioGeo,
+      new THREE.PointsMaterial({
+        color: 0xa5f3fc, size: 0.065, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    scene.add(bioParticles);
+
+    // ==========================================
+    // 3. TẠO 5 MÀN HÌNH TƯƠNG TÁC TRONG KHÔNG GIAN 3D
+    // ==========================================
+    const screenConfigs = [
+      // Màn hình 1: Tường trái phía trước
+      { pos: new THREE.Vector3(-6.45, 2.05, 2.4), rotY: Math.PI / 2, viewPos: new THREE.Vector3(-2.3, 1.7, 2.4), lookAt: new THREE.Vector3(-6.45, 2.0, 2.4) },
+      // Màn hình 2: Chính giữa tường cuối phòng
+      { pos: new THREE.Vector3(0, 2.38, -8.15), rotY: 0, viewPos: new THREE.Vector3(0, 1.7, -4.0), lookAt: new THREE.Vector3(0, 2.32, -8.15) },
+      // Màn hình 3: Tường phải phía sau
+      { pos: new THREE.Vector3(6.45, 2.05, -3.4), rotY: -Math.PI / 2, viewPos: new THREE.Vector3(2.3, 1.7, -3.4), lookAt: new THREE.Vector3(6.45, 2.0, -3.4) },
+      // Màn hình 4: Tường phải phía trước (Luyện tập)
+      { pos: new THREE.Vector3(6.45, 2.05, 2.4), rotY: -Math.PI / 2, viewPos: new THREE.Vector3(2.3, 1.7, 2.4), lookAt: new THREE.Vector3(6.45, 2.0, 2.4) }
     ];
 
-    const dragWords = ["bạch cầu T4", "bệnh cơ hội", "gai glycoprotein H", "gai glycoprotein N", "cầu sinh chất", "Nucleo pohedrosis", "Viroid", "Prion"];
-    let selectedChip = null;
+    const screenMeshes = [];
 
-    function initQuiz() {
-      const letters = ["A", "B", "C", "D"];
-      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
-        <div class="q-block">
-          <div class="q-text">${item.question}</div>
-          <div class="opt-grid">
-            ${item.options.map((opt, idx) => `
-              <label class="opt-label" id="lbl-${item.id}-${idx}">
-                <input type="radio" name="${item.id}" value="${idx}">
-                <span><strong>${letters[idx]}.</strong> ${opt}</span>
-              </label>`).join("")}
-          </div>
-          <div class="exp-box" id="exp-${item.id}"></div>
-        </div>`).join("");
+    function screenHasContent(data) {
+      if (data.type === "html") return Boolean(data.html && data.html.trim());
+      if (data.type === "youtube") return true; // Luôn sẵn sàng (có video hoặc khung chờ gợi ý từ khóa)
+      return Boolean(data.url && data.url.trim());
+    }
 
-      const bank = document.getElementById("word-bank");
-      [...dragWords].sort(() => Math.random() - 0.5).forEach((w, i) => {
-        const chip = document.createElement("div");
-        chip.className = "drag-chip"; chip.textContent = w; chip.dataset.word = w; chip.id = "chip-" + i;
-        chip.onclick = () => {
-          if (isSubmitted) return;
-          if (selectedChip === chip) { chip.classList.remove("selected"); selectedChip = null; }
-          else { document.querySelectorAll(".drag-chip").forEach(c => c.classList.remove("selected")); chip.classList.add("selected"); selectedChip = chip; }
-        };
-        bank.appendChild(chip);
-      });
+    function generateScreenCanvasTexture(data, index) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 640;
+      const ctx = canvas.getContext("2d");
 
-      document.querySelectorAll(".drop-zone").forEach(zone => {
-        zone.onclick = () => {
-          if (isSubmitted) return;
-          if (selectedChip) {
-            if (zone.dataset.chipId) { const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block"; }
-            zone.textContent = selectedChip.dataset.word; zone.dataset.value = selectedChip.dataset.word; zone.dataset.chipId = selectedChip.id; zone.classList.add("filled");
-            selectedChip.style.display = "none"; selectedChip.classList.remove("selected"); selectedChip = null;
-          } else if (zone.dataset.chipId) {
-            const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block";
-            zone.textContent = "Chọn từ"; delete zone.dataset.value; delete zone.dataset.chipId; zone.classList.remove("filled");
-          }
-        };
+      const grad = ctx.createLinearGradient(0, 0, 1024, 640);
+      grad.addColorStop(0, "#172554");
+      grad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 640);
+
+      const isQuiz = index === 3;
+      ctx.strokeStyle = isQuiz ? "#34d399" : "#38bdf8";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 984, 600);
+
+      ctx.fillStyle = isQuiz ? "#059669" : "#0284c7";
+      ctx.beginPath(); ctx.roundRect(50, 48, 235, 54, 14); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`MÀN HÌNH ${index + 1}`, 167, 84);
+
+      const hasContent = screenHasContent(data);
+      const badgeText = data.type === "youtube" ? (extractYouTubeId(data.youtubeUrl) ? "🎬 VIDEO YOUTUBE" : "🎬 CHỜ LINK YT") : (hasContent ? "✓ ĐÃ SẴN SÀNG" : "CHƯA GẮN NỘI DUNG");
+      ctx.fillStyle = hasContent ? "#059669" : "#475569";
+      ctx.beginPath(); ctx.roundRect(700, 48, 274, 54, 14); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 23px sans-serif";
+      ctx.fillText(badgeText, 837, 84);
+
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center";
+      wrapText(ctx, data.title, 512, 222, 880, 54);
+
+      ctx.fillStyle = hasContent ? (isQuiz ? "rgba(16, 185, 129, 0.92)" : "rgba(14, 165, 233, 0.92)") : "rgba(100, 116, 139, 0.7)";
+      ctx.beginPath(); ctx.arc(512, 415, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.moveTo(492, 382); ctx.lineTo(492, 448); ctx.lineTo(548, 415); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 25px sans-serif";
+      ctx.fillText("Chạm hoặc nhấp chuột vào màn hình để mở tương tác", 512, 550);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "", currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[n] + " ";
+          currentY += lineHeight;
+        } else line = testLine;
+      }
+      ctx.fillText(line.trim(), x, currentY);
+    }
+
+    screenConfigs.forEach((cfg, idx) => {
+      const group = new THREE.Group();
+      group.position.copy(cfg.pos);
+      group.rotation.y = cfg.rotY;
+
+      const isQuiz = idx === 3;
+      const rimMat = isQuiz ? neonEmeraldMat : neonCyanMat;
+
+      // Khung viền 3D nổi kim loại nhiều lớp (Bezel màn hình cảm ứng thật)
+      const backPlate = new THREE.Mesh(new THREE.BoxGeometry(4.52, 2.98, 0.14), darkMetalMat);
+      backPlate.position.z = -0.04;
+      group.add(backPlate);
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(4.32, 2.78, 0.18), brushedMetalMat);
+      group.add(frame);
+
+      // Thanh viền nổi 4 cạnh (bezel nổi phía trước)
+      const topBezel = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.12, 0.24), darkMetalMat);
+      topBezel.position.set(0, 1.35, 0.04); group.add(topBezel);
+      const botBezel = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.14, 0.28), darkMetalMat);
+      botBezel.position.set(0, -1.36, 0.06); group.add(botBezel);
+      const leftBezel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.76, 0.24), darkMetalMat);
+      leftBezel.position.set(-2.12, 0, 0.04); group.add(leftBezel);
+      const rightBezel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.76, 0.24), darkMetalMat);
+      rightBezel.position.set(2.12, 0, 0.04); group.add(rightBezel);
+
+      // Đèn LED viền phát sáng quanh khung màn hình
+      const glowTop = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.04, 0.06), rimMat);
+      glowTop.position.set(0, 1.44, 0.08); group.add(glowTop);
+      const glowBot = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.04, 0.06), rimMat);
+      glowBot.position.set(0, -1.46, 0.08); group.add(glowBot);
+      const glowL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.92, 0.06), rimMat);
+      glowL.position.set(-2.22, 0, 0.08); group.add(glowL);
+      const glowR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.92, 0.06), rimMat);
+      glowR.position.set(2.22, 0, 0.08); group.add(glowR);
+
+      // Màn hình cảm ứng hiển thị nội dung
+      const tex = generateScreenCanvasTexture(screensData[idx], idx);
+      const display = new THREE.Mesh(new THREE.PlaneGeometry(4.06, 2.52), new THREE.MeshBasicMaterial({ map: tex }));
+      display.position.z = 0.11;
+      display.userData = { screenIndex: idx };
+      group.add(display);
+
+      scene.add(group);
+      screenMeshes.push(display);
+    });
+
+    function updateAllScreenTextures() {
+      screenMeshes.forEach((mesh, idx) => {
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = generateScreenCanvasTexture(screensData[idx], idx);
+        mesh.material.needsUpdate = true;
       });
     }
 
-    document.getElementById("quiz-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (isSubmitted) return;
-      const name = document.getElementById("student-name").value.trim();
-      const className = document.getElementById("student-class").value.trim();
-      if (!name || !className) { alert("Em hãy nhập đầy đủ Họ và tên và Lớp trước khi nộp bài nhé!"); document.getElementById("student-name").focus(); return; }
+    // ==========================================
+    // 4. ĐIỀU KHIỂN DI CHUYỂN (WASD + MŨI TÊN + D-PAD + XOAY CHUỘT/VUỐT)
+    // ==========================================
+    let yaw = 0, pitch = 0;
+    const keysPressed = {};
+    let autoMoveTarget = null, autoLookTarget = null;
 
-      isSubmitted = true; quizCompleted = true; updateProgress();
-      let totalScore = 0, correctItems = 0; const wrongList = []; const letters = ["A", "B", "C", "D"];
+    window.addEventListener("keydown", (e) => {
+      if (document.querySelector(".modal-backdrop.open")) return;
+      keysPressed[e.code] = true;
+      autoMoveTarget = null;
+    });
+    window.addEventListener("keyup", (e) => { keysPressed[e.code] = false; });
 
-      mcqData.forEach((item, idx) => {
-        const sel = document.querySelector(`input[name="${item.id}"]:checked`);
-        const userVal = sel ? parseInt(sel.value, 10) : -1;
-        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
-        const exp = document.getElementById("exp-" + item.id);
-        if (userVal === item.correct) {
-          totalScore += 0.75; correctItems++;
-          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
-          exp.className = "exp-box correct"; exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
-        } else {
-          wrongList.push(`Câu ${idx + 1}`);
-          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--rose-100)";
-          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
-          exp.className = "exp-box wrong"; exp.innerHTML = `<strong>❌ Chưa đúng (Đáp án ${letters[item.correct]}):</strong> ${item.explanation}`;
-        }
-        exp.style.display = "block";
+    document.querySelectorAll(".dpad-btn[data-key]").forEach((btn) => {
+      const key = btn.getAttribute("data-key");
+      const startMove = (e) => { e.preventDefault(); keysPressed[key] = true; btn.classList.add("pressed"); autoMoveTarget = null; };
+      const endMove = (e) => { e.preventDefault(); keysPressed[key] = false; btn.classList.remove("pressed"); };
+      btn.addEventListener("mousedown", startMove);
+      btn.addEventListener("mouseup", endMove);
+      btn.addEventListener("mouseleave", endMove);
+      btn.addEventListener("touchstart", startMove, { passive: false });
+      btn.addEventListener("touchend", endMove, { passive: false });
+    });
+    document.getElementById("btn-look-reset").addEventListener("click", () => { pitch = 0; });
+
+    let isDragging = false, dragDistance = 0, prevPointer = { x: 0, y: 0 };
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function onPointerDown(cx, cy) { isDragging = true; dragDistance = 0; prevPointer = { x: cx, y: cy }; }
+    function onPointerMove(cx, cy) {
+      if (!isDragging) return;
+      const dx = cx - prevPointer.x, dy = cy - prevPointer.y;
+      dragDistance += Math.hypot(dx, dy);
+      yaw -= dx * 0.0042;
+      pitch = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, pitch - dy * 0.0035));
+      prevPointer = { x: cx, y: cy };
+      autoLookTarget = null;
+    }
+    function onPointerUp(cx, cy) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragDistance < 8) {
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(screenMeshes);
+        if (hits.length > 0) openScreenModal(hits[0].object.userData.screenIndex);
+      }
+    }
+
+    renderer.domElement.addEventListener("mousedown", (e) => onPointerDown(e.clientX, e.clientY));
+    window.addEventListener("mousemove", (e) => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", (e) => onPointerUp(e.clientX, e.clientY));
+    renderer.domElement.addEventListener("touchstart", (e) => { if (e.touches.length === 1) onPointerDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    renderer.domElement.addEventListener("touchmove", (e) => { if (e.touches.length === 1) onPointerMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    renderer.domElement.addEventListener("touchend", (e) => { if (e.changedTouches.length === 1) onPointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+
+    function flyToScreen(idx) {
+      const cfg = screenConfigs[idx];
+      autoMoveTarget = cfg.viewPos.clone();
+      autoLookTarget = cfg.lookAt.clone();
+      highlightNavItem(idx);
+    }
+    document.getElementById("btn-reset-pos").addEventListener("click", () => {
+      autoMoveTarget = INITIAL_POS.clone();
+      autoLookTarget = new THREE.Vector3(0, 1.8, -6);
+    });
+
+    // ==========================================
+    // 5. SIDEBAR, MỤC TIÊU TỰ HỌC & MỞ MÀN HÌNH
+    // ==========================================
+    const sidebarPanel = document.getElementById("sidebar-panel");
+    const sidebarList = document.getElementById("sidebar-list");
+    const interactPrompt = document.getElementById("interact-prompt");
+    let nearestScreenIndex = -1;
+
+    document.getElementById("sidebar-toggle").addEventListener("click", () => {
+      sidebarPanel.classList.toggle("collapsed");
+      document.getElementById("sidebar-arrow").textContent = sidebarPanel.classList.contains("collapsed") ? "▲" : "▼";
+    });
+
+    function renderSidebar() {
+      sidebarList.innerHTML = "";
+      screensData.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "nav-item";
+        btn.dataset.idx = idx;
+        const ok = screenHasContent(item);
+        btn.innerHTML = `
+          <span class="nav-badge">${idx + 1}</span>
+          <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.title}</span>
+          <span style="font-size:11px; color:${ok ? '#34d399' : '#64748b'};">●</span>
+        `;
+        btn.addEventListener("click", () => {
+          flyToScreen(idx);
+          if (window.innerWidth <= 768) sidebarPanel.classList.add("collapsed");
+        });
+        sidebarList.appendChild(btn);
       });
+    }
 
-      let dragWrong = 0;
-      document.querySelectorAll(".drop-zone").forEach(zone => {
-        if ((zone.dataset.value || "") === zone.dataset.answer) { totalScore += 0.5; correctItems++; zone.style.background = "var(--green-100)"; }
-        else { dragWrong++; zone.style.background = "var(--rose-100)"; wrongList.push(zone.dataset.label); }
-      });
-      const expDrag = document.getElementById("exp-drag");
-      expDrag.className = `exp-box ${dragWrong === 0 ? "correct" : "wrong"}`;
-      expDrag.innerHTML = `<strong>${dragWrong === 0 ? "✅ Hoàn hảo Phần 2!" : "📘 Đáp án chuẩn Phần 2:"}</strong> (1) bạch cầu T4 – bệnh cơ hội; (2) gai glycoprotein H – gai glycoprotein N; (3) cầu sinh chất; (4) Nucleo pohedrosis; (5) Viroid – Prion.`;
-      expDrag.style.display = "block";
+    function highlightNavItem(idx) {
+      document.querySelectorAll(".nav-item").forEach((el, i) => el.classList.toggle("active", i === idx));
+    }
 
-      const finalScore = Math.round(totalScore * 10) / 10;
-      document.getElementById("final-score").textContent = `${finalScore}/10`;
-      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
-      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã nắm vững kiến thức Bài 25!" : "👍 Em đã hoàn thành bài tự đánh giá — xem kỹ giải thích bên dưới nhé!";
-      const wrongEl = document.getElementById("wrong-questions");
-      if (wrongList.length) { wrongEl.innerHTML = `<strong>❌ Các câu/ô cần ôn lại:</strong><br>${wrongList.join(", ")}`; }
-      else { wrongEl.style.background = "var(--green-100)"; wrongEl.style.color = "#14532d"; wrongEl.innerHTML = "<strong>✅ Em đã trả lời đúng toàn bộ 16/16 ý!</strong>"; }
-      wrongEl.style.display = "block";
+    interactPrompt.addEventListener("click", () => {
+      if (nearestScreenIndex >= 0) openScreenModal(nearestScreenIndex);
+    });
 
-      document.getElementById("submitQuizBtn").style.display = "none";
-      const resPanel = document.getElementById("result-panel");
-      resPanel.style.display = "block"; resPanel.scrollIntoView({ behavior: "smooth" });
+    // Mục tiêu tự học modal
+    const goalsModal = document.getElementById("goals-modal-backdrop");
+    document.getElementById("btn-goals").addEventListener("click", () => goalsModal.classList.add("open"));
+    document.getElementById("btn-close-goals").addEventListener("click", () => goalsModal.classList.remove("open"));
+    document.getElementById("btn-done-goals").addEventListener("click", () => goalsModal.classList.remove("open"));
+    document.querySelectorAll(".goal-cb").forEach(cb => cb.addEventListener("change", updateGoalLabel));
+    function updateGoalLabel() {
+      const all = document.querySelectorAll(".goal-cb");
+      const done = [...all].filter(c => c.checked).length;
+      document.getElementById("goal-progress-lbl").textContent = `Mục tiêu (${done}/${all.length})`;
+    }
 
-      lastReportData = {
-        timestamp: new Date().toLocaleString("vi-VN"),
-        name: name, className: className, lesson: LESSON_LABEL,
-        score: finalScore, correctCount: `${correctItems}/16`,
-        wrongDetails: `[Bài 25] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+    // Trình trích xuất ID Video YouTube & tạo trang phát kèm câu hỏi định hướng
+    function extractYouTubeId(input) {
+      if (!input) return "";
+      const s = input.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function buildYouTubeDoc(data) {
+      const vid = extractYouTubeId(data.youtubeUrl);
+      const notes = (data.youtubeNotes || "").trim().split("\n").filter(Boolean);
+      const notesHtml = notes.length
+        ? `<div style="margin-top:16px; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; padding:14px 16px;">
+             <h3 style="margin:0 0 8px 0; font-size:14px; color:#b45309;">🧭 Câu hỏi định hướng tự học khi xem video:</h3>
+             <div style="font-size:13.5px; color:#78350f; line-height:1.65;">${notes.map(l => `<div>• ${escapeHtml(l)}</div>`).join("")}</div>
+           </div>`
+        : "";
+      const playerHtml = vid
+        ? `<div style="position:relative; width:100%; padding-top:56.25%; border-radius:16px; overflow:hidden; background:#000; box-shadow:0 12px 30px rgba(0,0,0,0.25);">
+             <iframe src="https://www.youtube.com/embed/${vid}?rel=0" style="position:absolute; inset:0; width:100%; height:100%; border:0;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+           </div>`
+        : `<div style="background:linear-gradient(135deg,#0f172a,#1e293b); color:#e2e8f0; border-radius:16px; padding:34px 20px; text-align:center; border:2px dashed #38bdf8;">
+             <div style="font-size:40px; margin-bottom:8px;">🎬</div>
+             <h3 style="margin:0 0 8px 0; color:#f8fafc;">Khung chờ Video YouTube — ${escapeHtml(data.title)}</h3>
+             <p style="font-size:13.5px; color:#cbd5e1; max-width:560px; margin:0 auto;">Giáo viên bấm <b>🔐 Admin → ✏️ Gắn / Sửa mô phỏng &amp; YouTube</b> để dán link YouTube thật và lưu đồng bộ lên Google Apps Script Cloud.</p>
+             <div style="margin-top:12px; font-size:12.5px; color:#7dd3fc;">Từ khóa gợi ý: <b>"Sinh học 10 Bài 25 ${escapeHtml(data.title)}"</b></div>
+           </div>`;
+      return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+        <style>body{margin:0;padding:18px;font-family:'Segoe UI',system-ui,sans-serif;background:#f4fbf9;color:#1e293b}.wrap{max-width:920px;margin:0 auto}</style>
+        </head><body><div class="wrap"><h2 style="margin:0 0 12px 0; color:#0f766e; font-size:1.2rem;">🎬 ${escapeHtml(data.title)}</h2>${playerHtml}${notesHtml}</div></body></html>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    const simModalBackdrop = document.getElementById("sim-modal-backdrop");
+    const simIframe = document.getElementById("sim-iframe");
+    const emptySimState = document.getElementById("empty-sim-state");
+    const adminEditorDrawer = document.getElementById("admin-editor-drawer");
+    const btnToggleEditor = document.getElementById("btn-toggle-editor");
+
+    function openScreenModal(idx) {
+      currentEditingIndex = idx;
+      const data = screensData[idx];
+      document.getElementById("modal-screen-title").textContent = `Màn hình ${idx + 1}: ${data.title}`;
+      btnToggleEditor.style.display = isAdmin ? "inline-block" : "none";
+      adminEditorDrawer.classList.remove("open");
+
+      loadContentIntoIframe(data);
+
+      document.getElementById("edit-title").value = data.title || "";
+      document.getElementById("edit-type").value = data.type || "url";
+      document.getElementById("edit-url").value = data.url || "";
+      document.getElementById("edit-html").value = data.html || "";
+      document.getElementById("edit-youtube-url").value = data.youtubeUrl || "";
+      document.getElementById("edit-youtube-notes").value = data.youtubeNotes || "";
+      toggleEditSourceFields();
+
+      simModalBackdrop.classList.add("open");
+    }
+
+    function loadContentIntoIframe(data) {
+      if (data.type === "youtube") {
+        simIframe.removeAttribute("src");
+        simIframe.srcdoc = buildYouTubeDoc(data);
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else if (data.type === "url" && data.url && data.url.trim()) {
+        simIframe.removeAttribute("srcdoc");
+        simIframe.src = data.url.trim();
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else if (data.type === "html" && data.html && data.html.trim()) {
+        simIframe.removeAttribute("src");
+        simIframe.srcdoc = data.html;
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else {
+        simIframe.removeAttribute("src");
+        simIframe.removeAttribute("srcdoc");
+        simIframe.style.display = "none";
+        emptySimState.style.display = "flex";
+      }
+    }
+
+    document.getElementById("btn-close-sim").addEventListener("click", () => {
+      simModalBackdrop.classList.remove("open");
+      simIframe.removeAttribute("src");
+      simIframe.removeAttribute("srcdoc");
+    });
+
+    document.getElementById("btn-fullscreen-sim").addEventListener("click", () => {
+      if (simIframe.requestFullscreen) simIframe.requestFullscreen();
+      else if (simIframe.webkitRequestFullscreen) simIframe.webkitRequestFullscreen();
+    });
+
+    // ==========================================
+    // 6. LOGIC ADMIN: ĐĂNG NHẬP, GẮN CODE/YOUTUBE & ĐỒNG BỘ CLOUD
+    // ==========================================
+    const loginModalBackdrop = document.getElementById("login-modal-backdrop");
+    const adminPasswordInput = document.getElementById("admin-password-input");
+    const loginError = document.getElementById("login-error");
+    const btnAdminToggle = document.getElementById("btn-admin-toggle");
+    const btnExportHtml = document.getElementById("btn-export-html");
+
+    btnAdminToggle.addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        btnAdminToggle.classList.remove("admin-active");
+        document.getElementById("admin-status-label").textContent = "Admin";
+        btnExportHtml.style.display = "none";
+        btnToggleEditor.style.display = "none";
+        adminEditorDrawer.classList.remove("open");
+      } else {
+        adminPasswordInput.value = "";
+        loginError.style.display = "none";
+        loginModalBackdrop.classList.add("open");
+        setTimeout(() => adminPasswordInput.focus(), 100);
+      }
+    });
+
+    document.getElementById("btn-cancel-login").addEventListener("click", () => loginModalBackdrop.classList.remove("open"));
+
+    function verifyAdminPassword() {
+      if (adminPasswordInput.value.trim() === ADMIN_PASS) {
+        isAdmin = true;
+        loginModalBackdrop.classList.remove("open");
+        btnAdminToggle.classList.add("admin-active");
+        document.getElementById("admin-status-label").textContent = "Admin ✓";
+        btnExportHtml.style.display = "flex";
+        if (simModalBackdrop.classList.contains("open")) btnToggleEditor.style.display = "inline-block";
+        showToast("🔐 Đã bật chế độ Admin (xuanloc)!");
+      } else {
+        loginError.style.display = "block";
+      }
+    }
+    document.getElementById("btn-submit-login").addEventListener("click", verifyAdminPassword);
+    adminPasswordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAdminPassword(); });
+
+    btnToggleEditor.addEventListener("click", () => adminEditorDrawer.classList.toggle("open"));
+
+    function toggleEditSourceFields() {
+      const t = document.getElementById("edit-type").value;
+      document.getElementById("group-url").style.display = t === "url" ? "flex" : "none";
+      document.getElementById("group-youtube").style.display = t === "youtube" ? "flex" : "none";
+      document.getElementById("group-html").style.display = t === "html" ? "flex" : "none";
+    }
+    document.getElementById("edit-type").addEventListener("change", toggleEditSourceFields);
+
+    document.getElementById("upload-html-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { document.getElementById("edit-html").value = ev.target.result; };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    document.getElementById("btn-save-slot").addEventListener("click", () => {
+      const updated = {
+        ...screensData[currentEditingIndex],
+        title: document.getElementById("edit-title").value.trim() || `Màn hình ${currentEditingIndex + 1}`,
+        type: document.getElementById("edit-type").value,
+        url: document.getElementById("edit-url").value.trim(),
+        html: document.getElementById("edit-html").value,
+        youtubeUrl: document.getElementById("edit-youtube-url").value.trim(),
+        youtubeNotes: document.getElementById("edit-youtube-notes").value
       };
-      fetch(WEBHOOK_URL, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(lastReportData)
-      }).then(() => {
-        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 25 tự động về Gmail giáo viên thành công!";
-      }).catch(() => {
-        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động. Em hãy tải file CSV dự phòng gửi giáo viên nhé!";
-      });
+      screensData[currentEditingIndex] = updated;
+      saveLocalScreens();
+      document.getElementById("modal-screen-title").textContent = `Màn hình ${currentEditingIndex + 1}: ${updated.title}`;
+      loadContentIntoIframe(updated);
+      adminEditorDrawer.classList.remove("open");
+      saveRoomToCloud();
     });
 
-    function exportReportCSV() {
-      if (!lastReportData) return;
-      const csv = "\uFEFFThời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
-        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+    document.getElementById("btn-restore-default").addEventListener("click", () => {
+      const def = { ...DEFAULT_SCREENS[currentEditingIndex] };
+      screensData[currentEditingIndex] = def;
+      saveLocalScreens();
+      openScreenModal(currentEditingIndex);
+      saveRoomToCloud();
+    });
+
+    document.getElementById("btn-clear-slot").addEventListener("click", () => {
+      screensData[currentEditingIndex].html = "";
+      screensData[currentEditingIndex].url = "";
+      screensData[currentEditingIndex].youtubeUrl = "";
+      document.getElementById("edit-html").value = "";
+      document.getElementById("edit-url").value = "";
+      document.getElementById("edit-youtube-url").value = "";
+      saveLocalScreens();
+      loadContentIntoIframe(screensData[currentEditingIndex]);
+      saveRoomToCloud();
+    });
+
+    btnExportHtml.addEventListener("click", () => {
+      const docClone = document.documentElement.cloneNode(true);
+      const dataScript = docClone.querySelector("#embedded-screens-data");
+      dataScript.setAttribute("data-use-embedded", "");
+      dataScript.textContent = "\n" + JSON.stringify(screensData, null, 2).replace(/</g, "\\u003c") + "\n  ";
+      const canvasDiv = docClone.querySelector("#canvas-container");
+      if (canvasDiv) canvasDiv.innerHTML = "";
+      docClone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      const blob = new Blob(["<!DOCTYPE html>\n" + docClone.outerHTML], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `KetQua_Bai25_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.download = "Phong-Trung-Bay-3D-Bai-25.html";
       a.click();
+    });
+
+    // ==========================================
+    // 7. VÒNG LẶP RENDER 3D
+    // ==========================================
+    const clock = new THREE.Clock();
+    const forwardVec = new THREE.Vector3();
+    const rightVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const moveSpeed = 4.5 * dt;
+
+      if (autoMoveTarget) {
+        camera.position.lerp(autoMoveTarget, 0.08);
+        if (camera.position.distanceTo(autoMoveTarget) < 0.08) {
+          camera.position.copy(autoMoveTarget);
+          autoMoveTarget = null;
+        }
+      }
+      if (autoLookTarget) {
+        const dir = autoLookTarget.clone().sub(camera.position).normalize();
+        const targetYaw = Math.atan2(-dir.x, -dir.z);
+        const targetPitch = Math.asin(Math.max(-0.9, Math.min(0.9, dir.y)));
+        let dyaw = targetYaw - yaw;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        yaw += dyaw * 0.1;
+        pitch += (targetPitch - pitch) * 0.1;
+        if (Math.abs(dyaw) < 0.01 && Math.abs(targetPitch - pitch) < 0.01) autoLookTarget = null;
+      }
+
+      camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+      forwardVec.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
+      rightVec.set(Math.cos(yaw), 0, -Math.sin(yaw)).normalize();
+
+      if (keysPressed["KeyW"] || keysPressed["ArrowUp"]) camera.position.addScaledVector(forwardVec, moveSpeed);
+      if (keysPressed["KeyS"] || keysPressed["ArrowDown"]) camera.position.addScaledVector(forwardVec, -moveSpeed);
+      if (keysPressed["KeyA"] || keysPressed["ArrowLeft"]) camera.position.addScaledVector(rightVec, -moveSpeed);
+      if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) camera.position.addScaledVector(rightVec, moveSpeed);
+
+      camera.position.x = Math.max(-5.2, Math.min(5.2, camera.position.x));
+      camera.position.z = Math.max(-6.4, Math.min(8.2, camera.position.z));
+      camera.position.y = 1.7;
+
+      // Tránh đi xuyên qua bệ Hologram trung tâm (x=0, z=-0.5) khi người dùng đi bộ thủ công
+      if (!autoMoveTarget) {
+        const hdx = camera.position.x - 0;
+        const hdz = camera.position.z - (-0.5);
+        const hdist = Math.hypot(hdx, hdz);
+        if (hdist < 1.42 && hdist > 0.001) {
+          camera.position.x = (hdx / hdist) * 1.42;
+          camera.position.z = -0.5 + (hdz / hdist) * 1.42;
+        }
+      }
+
+      // Chuyển động 60fps của các vật thể trang trí Vibrant Sci-Fi Bio-Lab
+      const elapsed = clock.elapsedTime;
+      bacteriaHolder.rotation.y += dt * 0.55;
+      bacteriaHolder.position.y = 1.26 + Math.sin(elapsed * 2.0) * 0.05;
+      energyRing1.rotation.z += dt * 0.7;
+      energyRing1.rotation.y += dt * 0.35;
+      energyRing2.rotation.z -= dt * 0.9;
+      energyRing2.rotation.x += dt * 0.25;
+      dnaHelix.rotation.y += dt * 0.65;
+
+      for (let i = 0; i < floatingMolecules.length; i++) {
+        const m = floatingMolecules[i];
+        m.group.rotation.y += dt * 0.45;
+        m.group.rotation.x += dt * 0.22;
+        m.group.position.y = m.baseY + Math.sin(elapsed * 1.6 + m.phase) * 0.1;
+      }
+
+      for (let i = 0; i < tankBubbles.length; i++) {
+        const b = tankBubbles[i];
+        b.mesh.position.y += b.speed * dt;
+        b.mesh.position.x = b.baseX + Math.sin(elapsed * 2.2 + b.phase) * 0.025;
+        if (b.mesh.position.y > b.maxY) b.mesh.position.y = b.minY;
+      }
+
+      const bArr = bioParticles.geometry.attributes.position.array;
+      for (let i = 0; i < bioCount; i++) {
+        bArr[i * 3 + 1] += dt * 0.16;
+        if (bArr[i * 3 + 1] > 4.8) bArr[i * 3 + 1] = 0.25;
+      }
+      bioParticles.geometry.attributes.position.needsUpdate = true;
+
+      let closestIdx = -1, minDist = 4.6;
+      screenConfigs.forEach((cfg, idx) => {
+        const d = camera.position.distanceTo(cfg.pos);
+        if (d < minDist) { minDist = d; closestIdx = idx; }
+      });
+
+      if (closestIdx !== nearestScreenIndex) {
+        nearestScreenIndex = closestIdx;
+        if (closestIdx >= 0) {
+          interactPrompt.textContent = `👆 Mở Màn hình ${closestIdx + 1}: ${screensData[closestIdx].title}`;
+          interactPrompt.style.display = "block";
+          highlightNavItem(closestIdx);
+        } else {
+          interactPrompt.style.display = "none";
+        }
+      }
+
+      renderer.render(scene, camera);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      updateMut(); updateMed(); updateGeneTherapy(); updatePest(); initQuiz(); updateProgress();
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    renderSidebar();
+    if (window.innerWidth <= 768) {
+      sidebarPanel.classList.add("collapsed");
+      document.getElementById("sidebar-arrow").textContent = "▲";
+    }
+    syncRoomFromCloud(false);
+    animate();
   </script>
 </body>
 </html>

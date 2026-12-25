@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 26 — Màn hình 2: Xưởng thiết kế Tờ rơi Tuyên truyền</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #fde68a; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 380px; } }
+    .viewport { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, #0a1f36 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; padding: 14px; overflow: hidden; }
+    canvas { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.55); }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
+    .card { background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    label { font-size: 11.5px; font-weight: 700; color: #7dd3fc; display: block; margin-bottom: 4px; }
+    select, input[type="text"] { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(56,189,248,0.35); background: rgba(15,23,42,0.85); color: #fff; font-family: inherit; font-size: 12.5px; }
+    .btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(52,211,153,0.7); background: linear-gradient(135deg, rgba(16,185,129,0.4), rgba(5,150,105,0.5)); color: #d1fae5; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand">🎨 XƯỞNG THIẾT KẾ TỜ RƠI TUYÊN TRUYỀN PHÒNG CHỐNG BỆNH DO VIRUS (BÀI 26)</div></header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="poster" width="760" height="520"></canvas>
+      </section>
+      <aside class="console">
+        <div class="card">
+          <div>
+            <label>1. Chọn chủ đề bệnh do Virus tuyên truyền:</label>
+            <select id="selTopic" onchange="drawPoster()">
+              <option value="sxh">🦟 Phòng chống Sốt xuất huyết (Virus Dengue)</option>
+              <option value="cum">😷 Phòng chống Cúm mùa / Virus đường hô hấp</option>
+              <option value="lua">🌾 Phòng chống bệnh Vàng lùn – Lùn xoắn lá</option>
+            </select>
+          </div>
+          <div>
+            <label>2. Tên học sinh / Nhóm thực hiện:</label>
+            <input type="text" id="inpAuthor" value="Nhóm Sinh học 10" oninput="drawPoster()" />
+          </div>
+          <div>
+            <label>3. Khẩu hiệu tuyên truyền nổi bật:</label>
+            <input type="text" id="inpSlogan" value="KHÔNG CÓ LOĂNG QUĂNG — KHÔNG CÓ SỐT XUẤT HUYẾT!" oninput="drawPoster()" />
+          </div>
+        </div>
+        <button class="btn" onclick="downloadPoster()">📥 Tải xuống Tờ rơi Tuyên truyền (.PNG)</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const TOPICS = {
+      sxh: {
+        bg1: "#0c4a6e", bg2: "#064e3b", accent: "#34d399", badge: "CHIẾN DỊCH CỘNG ĐỒNG • SINH HỌC 10",
+        title: "PHÒNG CHỐNG SỐT XUẤT HUYẾT", sub: "Tác nhân: Virus Dengue • Trung gian: Muỗi vằn Aedes aegypti",
+        slogan: "KHÔNG CÓ LOĂNG QUĂNG — KHÔNG CÓ SỐT XUẤT HUYẾT!",
+        tips: ["1. Đậy kín lu vại, lật úp dụng cụ đọng nước", "2. Thả cá bảy màu diệt bọ gậy (biện pháp sinh học)", "3. Ngủ màn, mặc quần áo dài tránh muỗi đốt", "4. Đến cơ sở y tế ngay khi sốt cao, không tự dùng kháng sinh"]
+      },
+      cum: {
+        bg1: "#312e81", bg2: "#1e3a8a", accent: "#38bdf8", badge: "AN TOÀN HÔ HẤP • SINH HỌC 10",
+        title: "PHÒNG CHỐNG CÚM A & VIRUS HÔ HẤP", sub: "Lây qua giọt bắn hô hấp • Virus Cúm A dễ đột biến gai H/N",
+        slogan: "TIÊM VACCINE ĐẦY ĐỦ — CHỦ ĐỘNG BẢO VỆ CỘNG ĐỒNG!",
+        tips: ["1. Tiêm nhắc Vaccine Cúm hằng năm theo khuyến cáo", "2. Đeo khẩu trang nơi đông người & rửa tay bằng xà phòng", "3. Che miệng khi ho/hắt hơi, giữ phòng học thông thoáng", "4. Tuyệt đối KHÔNG tự ý mua thuốc kháng sinh uống trị cúm"]
+      },
+      lua: {
+        bg1: "#14532d", bg2: "#365314", accent: "#fbbf24", badge: "NÔNG NGHIỆP BỀN VỮNG • SINH HỌC 10",
+        title: "PHÒNG BỆNH VIRUS TRÊN CÂY LÚA", sub: "Vàng lùn – Lùn xoắn lá • Trung gian: Rầy nâu chích hút",
+        slogan: "DIỆT RẦY NÂU TẬN GỐC — BẢO VỆ MÙA MÀNG XANH!",
+        tips: ["1. Thăm đồng thường xuyên, diệt rầy nâu trung gian truyền bệnh", "2. Sử dụng giống lúa kháng rầy và gieo sạ tập trung né rầy", "3. Nhổ bỏ, tiêu hủy sớm cây lúa nhiễm virus nặng tránh lây lan", "4. Vệ sinh đồng ruộng, cắt đứt cầu nối nguồn bệnh giữa các vụ"]
+      }
+    };
+
+    document.getElementById("selTopic").addEventListener("change", (e) => {
+      document.getElementById("inpSlogan").value = TOPICS[e.target.value].slogan;
+      drawPoster();
+    });
+
+    function drawPoster() {
+      const c = document.getElementById("poster"), ctx = c.getContext("2d");
+      const d = TOPICS[document.getElementById("selTopic").value];
+      const author = document.getElementById("inpAuthor").value.trim() || "Nhóm Sinh học 10";
+      const slogan = document.getElementById("inpSlogan").value.trim() || d.slogan;
+
+      const g = ctx.createLinearGradient(0, 0, 760, 520);
+      g.addColorStop(0, d.bg1); g.addColorStop(1, d.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 760, 520);
+
+      // Outer border
+      ctx.strokeStyle = d.accent; ctx.lineWidth = 6; ctx.strokeRect(16, 16, 728, 488);
+
+      // Top badge
+      ctx.fillStyle = d.accent; ctx.beginPath(); ctx.roundRect(210, 34, 340, 30, 15); ctx.fill();
+      ctx.fillStyle = "#04101d"; ctx.font = "800 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(d.badge, 380, 54);
+
+      // Title
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 32px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText(d.title, 380, 108);
+      ctx.fillStyle = "#e0f2fe"; ctx.font = "600 15px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText(d.sub, 380, 138);
+
+      // Slogan banner
+      ctx.fillStyle = "rgba(251, 191, 36, 0.22)"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(54, 158, 652, 46, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.font = "800 16px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("★ " + slogan + " ★", 380, 187);
+
+      // 4 Tips cards
+      d.tips.forEach((tip, i) => {
+        const y = 224 + i * 56;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.55)"; ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(54, y, 652, 44, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "700 15px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("✅  " + tip, 72, y + 27);
+      });
+
+      // Footer credit
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "700 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`Sản phẩm Thực hành Bài 26 (Sinh học 10) • Thực hiện: ${author}`, 380, 480);
+    }
+
+    function downloadPoster() {
+      const a = document.createElement("a");
+      a.download = "To-Roi-Tuyen-Truyen-Bai-26.png";
+      a.href = document.getElementById("poster").toDataURL("image/png");
+      a.click();
+    }
+    drawPoster();
+  </script>
+</body>
+</html>

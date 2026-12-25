@@ -2,884 +2,2012 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bài 23: Thực hành - Phương pháp nghiên cứu &amp; Làm sản phẩm lên men từ VSV</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Phòng Trưng Bày 3D - Bài 23: Thực hành lên men lactic (Sữa chua & Dưa chua)</title>
   <style>
-    :root {
-      --mint-50: #f0fdf9; --mint-100: #ccfbf1; --mint-200: #99f6e4;
-      --mint-500: #14b8a6; --mint-600: #0d9488; --mint-700: #0f766e;
-      --sky-50: #f0f9ff; --sky-100: #e0f2fe; --sky-600: #0284c7;
-      --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-500: #f59e0b; --amber-700: #b45309;
-      --rose-100: #ffe4e6; --rose-600: #e11d48;
-      --green-100: #dcfce7; --green-700: #15803d;
-      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0;
-      --slate-400: #94a3b8; --slate-600: #475569; --slate-800: #1e293b;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-      background: #f4fbf9;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.1) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.14) 0px, transparent 50%);
-      color: var(--slate-800); line-height: 1.6; padding: 16px;
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #08111e;
+      color: #f1f5f9;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, #0f766e, #0d9488 55%, #d97706);
-      color: #fff; border-radius: 24px; padding: 24px 28px;
-      box-shadow: 0 12px 30px -10px rgba(15, 118, 110, 0.35);
-      margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
     }
-    .hero-badge { display: inline-flex; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
-    .hero h1 { font-size: clamp(1.25rem, 2.3vw, 1.75rem); font-weight: 800; line-height: 1.25; }
-    .hero p { font-size: 0.92rem; opacity: 0.94; margin-top: 6px; max-width: 680px; }
-    .progress-pill { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 12px 16px; min-width: 210px; }
-    .progress-pill .lbl { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
-    .progress-bar { height: 8px; background: rgba(255,255,255,0.28); border-radius: 999px; margin-top: 8px; overflow: hidden; }
-    .progress-bar > div { height: 100%; background: #fef08a; border-radius: 999px; width: 0%; transition: width 0.35s; }
 
-    .main-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-    @media (max-width: 760px) { .main-tabs { grid-template-columns: repeat(2, 1fr); } }
-    .main-tab { background: #fff; border: 2px solid var(--slate-200); border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer; transition: 0.2s; font-family: inherit; }
-    .main-tab:hover { border-color: var(--mint-500); transform: translateY(-2px); }
-    .main-tab.active { background: linear-gradient(135deg, #f0fdf9, #fffbeb); border-color: var(--mint-600); box-shadow: 0 8px 20px -8px rgba(13,148,136,0.25); }
-    .main-tab .step-num { font-size: 11px; font-weight: 800; color: var(--mint-700); text-transform: uppercase; }
-    .main-tab .step-title { font-size: 14px; font-weight: 800; color: var(--slate-800); margin-top: 2px; }
+    /* Thanh tiêu đề phía trên kiểu DigiBio 3D */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      width: min(92vw, 720px);
+    }
+    .brand-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #38bdf8;
+      border-top: none;
+      padding: 4px 18px;
+      border-radius: 0 0 14px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+    }
+    .lesson-banner {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      padding: 10px 24px;
+      border-radius: 16px;
+      border: 2px solid #0ea5e9;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+    .lesson-banner .sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .lesson-banner .title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Nút điều khiển góc trên bên phải */
+    .top-right-controls {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { background: #0284c7; color: #fff; }
+    .icon-btn.admin-active { background: #059669; border-color: #34d399; color: #fff; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; display: inline-block; }
+    .sync-dot.syncing { background: #fbbf24; }
+    .sync-dot.error { background: #f87171; }
 
-    .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); margin-bottom: 16px; }
-    .card-title { font-size: 1.08rem; font-weight: 800; color: var(--mint-700); margin-bottom: 12px; display: block; line-height: 1.4; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-sim { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .grid-2, .grid-sim { grid-template-columns: 1fr; } }
+    /* Bảng điều hướng Hoạt động bên trái */
+    .sidebar-panel {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      width: 268px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 11px 14px;
+      background: rgba(2, 132, 199, 0.25);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #38bdf8;
+    }
+    .sidebar-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .sidebar-panel.collapsed .sidebar-list { display: none; }
+    .nav-item {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      color: #e2e8f0;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(2, 132, 199, 0.45);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .nav-badge {
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-    .checklist { display: flex; flex-direction: column; gap: 10px; }
-    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); cursor: pointer; font-size: 0.92rem; }
-    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--mint-600); }
-    .check-item.checked { background: var(--mint-50); border-color: var(--mint-500); }
+    /* Cụm phím di chuyển (D-Pad) cho điện thoại & chuột */
+    .dpad-container {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 5px;
+      opacity: 0.88;
+    }
+    .dpad-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 12px;
+      color: #38bdf8;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    .dpad-btn:active, .dpad-btn.pressed { background: #0284c7; color: #fff; transform: scale(0.94); }
+    .dpad-center { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 50%; font-size: 11px; color: #94a3b8; }
 
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .sub-tab { padding: 9px 15px; border-radius: 12px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 13px; color: var(--slate-600); cursor: pointer; font-family: inherit; }
-    .sub-tab.active { background: var(--mint-600); color: #fff; border-color: var(--mint-600); }
-    .sub-panel { display: none; }
-    .sub-panel.active { display: block; }
+    /* Hướng dẫn thao tác góc dưới phải */
+    .hint-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-width: 245px;
+      line-height: 1.45;
+      pointer-events: none;
+    }
 
-    .control-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 13px; }
-    .ctrl-group label { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-800); margin-bottom: 5px; }
-    .ctrl-group label span.val { font-family: 'JetBrains Mono', monospace; color: var(--mint-700); background: var(--mint-100); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
-    input[type="range"] { width: 100%; accent-color: var(--mint-600); cursor: pointer; }
-    select, input[type="text"], textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px; background: #fff; }
-    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill-btn { flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--slate-200); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; color: var(--slate-600); }
-    .pill-btn.active { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+    /* Nút mở nhanh màn hình khi đứng gần */
+    .interact-prompt {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: 2px solid #7dd3fc;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.6);
+      display: none;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: 0.2s; }
-    .btn-primary { background: var(--mint-600); color: #fff; }
-    .btn-primary:hover { background: var(--mint-700); }
-    .btn-sky { background: var(--sky-600); color: #fff; }
-    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+    /* Modal chung */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
 
-    canvas { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--slate-200); background: #fff; }
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
-    .stat-card { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px; }
-    .stat-card .k { font-size: 11px; color: var(--slate-600); font-weight: 600; }
-    .stat-card .v { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; color: var(--slate-800); margin-top: 2px; }
+    .sim-modal {
+      width: min(96vw, 1140px);
+      height: min(92vh, 780px);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .sim-modal-header {
+      padding: 11px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sim-modal-title { font-size: 15px; font-weight: 700; color: #38bdf8; }
+    .sim-modal-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 7px 13px; border-radius: 9px; border: none; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s; font-family: inherit; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
 
-    .mission-box { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
-    .mission-box h4 { font-size: 13.5px; font-weight: 800; color: var(--amber-700); margin-bottom: 6px; }
-    .mission-box ol { margin-left: 18px; font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
-    .reveal-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #fff; border-left: 4px solid var(--mint-600); font-size: 13px; display: none; }
+    .sim-body {
+      flex: 1;
+      position: relative;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sim-iframe { width: 100%; height: 100%; border: none; background: #ffffff; flex: 1; }
+    .empty-sim-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; color: #94a3b8; gap: 12px;
+    }
 
-    .student-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: var(--mint-50); border: 1.5px solid var(--mint-200); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
-    .student-bar .f { flex: 1; min-width: 190px; }
-    .student-bar label { display: block; font-size: 12px; font-weight: 700; color: var(--mint-700); margin-bottom: 4px; }
-    .q-block { padding: 15px 0; border-bottom: 1px dashed var(--slate-200); }
-    .q-text { font-weight: 700; font-size: 0.96rem; margin-bottom: 10px; }
-    .opt-grid { display: grid; gap: 8px; }
-    .opt-label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
-    .opt-label:hover { border-color: var(--mint-500); background: var(--mint-50); }
-    .exp-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; }
-    .exp-box.correct { background: var(--green-100); border-left: 4px solid var(--green-700); color: #14532d; }
-    .exp-box.wrong { background: var(--rose-100); border-left: 4px solid var(--rose-600); color: #881337; }
+    /* Khu vực chỉnh sửa dành riêng cho Admin */
+    .admin-editor-drawer {
+      background: #1e293b;
+      border-top: 2px solid #10b981;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 58%;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .admin-editor-drawer.open { display: flex; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .form-control {
+      background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+      padding: 8px 10px; color: #f8fafc; font-size: 13px; font-family: inherit;
+      user-select: text; -webkit-user-select: text;
+    }
+    textarea.form-control { min-height: 95px; font-family: monospace; font-size: 12px; resize: vertical; }
 
-    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; background: var(--slate-100); border: 2px dashed var(--slate-400); border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 52px; }
-    .drag-chip { background: #fff; color: var(--mint-700); border: 2px solid var(--mint-600); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; user-select: none; }
-    .drag-chip.selected { background: var(--mint-600); color: #fff; }
-    .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 140px; min-height: 34px; padding: 4px 10px; margin: 2px 4px; border: 2px dashed var(--sky-600); border-radius: 8px; background: var(--sky-50); color: var(--sky-600); font-weight: 700; font-size: 13px; cursor: pointer; vertical-align: middle; }
-    .drop-zone.filled { background: #fff; border-style: solid; border-color: var(--mint-600); color: var(--mint-700); }
+    .small-modal {
+      width: min(94vw, 500px);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .small-modal h3 { font-size: 16px; color: #38bdf8; }
+    .error-msg { color: #f87171; font-size: 12.5px; display: none; }
 
-    #result-panel { display: none; background: #fff; border: 2px solid var(--mint-600); border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 18px; }
-    .score-ring { width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 12px; background: var(--mint-50); border: 5px solid var(--mint-600); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .score-ring .num { font-size: 2rem; font-weight: 800; color: var(--mint-700); line-height: 1; }
-    .score-ring .sub { font-size: 12px; font-weight: 700; color: var(--slate-600); margin-top: 4px; }
+    .goal-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 9px 11px; border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 13px; color: #e2e8f0; cursor: pointer;
+    }
+    .goal-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: #14b8a6; }
+
+    /* Toast */
+    .toast-box {
+      position: fixed; top: 68px; right: 14px; z-index: 80;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #34d399;
+      color: #ecfdf5; padding: 9px 14px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 768px) {
+      .lesson-banner { padding: 6px 12px; margin-top: 5px; }
+      .lesson-banner .sub { font-size: 9.5px; }
+      .lesson-banner .title { font-size: 12px; }
+      .sidebar-panel { top: auto; bottom: 18px; right: 14px; left: auto; width: 220px; }
+      .sidebar-panel.collapsed { width: auto; }
+      .hint-box { display: none; }
+      .dpad-container { bottom: 14px; left: 14px; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+      .top-right-controls { top: 8px; right: 8px; }
+      .icon-btn span.btn-text { display: none; }
+    }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div>
-        <div class="hero-badge">🧪 THỰC HÀNH • SINH HỌC 10 • CHƯƠNG 6 • SGK TRANG 138–139</div>
-        <h1>Bài 23: Thực hành nghiên cứu VSV &amp; Làm sản phẩm lên men</h1>
-        <p>Thực hành ảo 3 trạm thí nghiệm chuẩn SGK: Quan sát vi khuẩn trong sữa chua bằng kính hiển vi, thực hành làm sữa chua và làm dưa chua bằng cách tự điều chỉnh nhiệt độ, muối, đường, thời gian ủ.</p>
-      </div>
-      <div class="progress-pill">
-        <div class="lbl"><span>Tiến độ thực hành</span><span id="progressText">0%</span></div>
-        <div class="progress-bar"><div id="progressFill"></div></div>
-      </div>
-    </header>
+  <!-- Khung 3D -->
+  <div id="canvas-container"></div>
 
-    <nav class="main-tabs">
-      <button class="main-tab active" onclick="switchMainTab('goals', this)">
-        <div class="step-num">Bước 1 • Chuẩn bị</div>
-        <div class="step-title">🎯 Mục tiêu &amp; Dụng cụ</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('lab', this)">
-        <div class="step-num">Bước 2 • Thao tác ảo</div>
-        <div class="step-title">🧪 3 Trạm Thực hành biến số</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('report', this)">
-        <div class="step-num">Bước 3 • Thu hoạch</div>
-        <div class="step-title">📋 Báo cáo thực hành</div>
-      </button>
-      <button class="main-tab" onclick="switchMainTab('quiz', this)">
-        <div class="step-num">Bước 4 • Tự đánh giá</div>
-        <div class="step-title">✅ Trắc nghiệm &amp; Gửi điểm</div>
-      </button>
-    </nav>
-
-    <!-- TAB 1: GOALS & PREP -->
-    <section id="tab-goals" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">🎯 Yêu cầu cần đạt (SGK tr.138)</div>
-          <div class="checklist" id="goalChecklist">
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Thực hiện được phương pháp quan sát tế bào vi khuẩn trong sữa chua dưới kính hiển vi (vật kính 40× và lớn hơn).</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Thực hiện đúng quy trình làm sữa chua (nhiệt độ pha 50–55°C, ủ 40°C trong 8–10 giờ) và giải thích sự biến đổi trạng thái, mùi vị.</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Thực hiện đúng quy trình làm dưa chua (phơi héo rau, tỉ lệ 1L nước : 3 thìa muối : 1 thìa đường, nén ngập mặt rau 2 ngày).</span></label>
-            <label class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Tìm hiểu được nguồn nguyên liệu, chủng VSV và quy trình tạo các sản phẩm công nghệ VSV phổ biến (rượu, bia, sữa chua, kháng sinh, vaccine...).</span></label>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">🧰 Danh mục dụng cụ &amp; nguyên liệu chuẩn SGK (tr.138)</div>
-          <ul style="margin-left:18px; font-size:13.5px; display:flex; flex-direction:column; gap:6px;">
-            <li><strong>Làm sữa chua:</strong> 1 hộp sữa đặc có đường (hoặc 1 lít sữa tươi tiệt trùng); 2 hộp sữa chua (gồm 1 hộp không đường, <em>để hết lạnh trước khi dùng</em>); 1 lít nước lọc; lọ nhỏ có nắp đã lau cồn tiệt trùng; nồi ủ/thùng xốp.</li>
-            <li><strong>Làm dưa chua:</strong> 1 kg cải xanh, hành củ, hành lá; 1 lít nước đun sôi để ấm; 1 thìa đường (~20 g); 3 thìa muối hạt to (~60 g); bình miệng rộng bằng sứ/thuỷ tinh; vật nặng nén dưa đã tiệt trùng.</li>
-            <li><strong>Quan sát vi khuẩn:</strong> Ống nghiệm, lam kính, lamen, thìa, ống hút, giấy thấm, kính hiển vi quang học.</li>
-          </ul>
-          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-            <button class="btn btn-primary" onclick="switchMainTab('lab', document.querySelectorAll('.main-tab')[1])">Vào 3 Trạm Thực hành ảo →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: 3 VIRTUAL PRACTICE STATIONS -->
-    <section id="tab-lab" class="tab-panel">
-      <div class="sub-tabs">
-        <button class="sub-tab active" onclick="switchSubTab('micro', this)">🔬 Trạm 1: Soi VK sữa chua</button>
-        <button class="sub-tab" onclick="switchSubTab('yogurt', this)">🥛 Trạm 2: Thực hành Làm sữa chua</button>
-        <button class="sub-tab" onclick="switchSubTab('pickle', this)">🥬 Trạm 3: Thực hành Làm dưa chua</button>
-      </div>
-
-      <!-- STATION 1: MICROSCOPE -->
-      <div id="sub-micro" class="sub-panel active">
-        <div class="card">
-          <div class="card-title">🔬 Trạm 1: Quan sát tế bào vi khuẩn trong sữa chua (Mục III.2, SGK tr.139)</div>
-          <div class="grid-sim">
-            <div class="control-box">
-              <div class="ctrl-group">
-                <label>Độ pha loãng với nước cất <span class="val" id="dilVal">10 mL (Chuẩn SGK)</span></label>
-                <input type="range" id="dilRange" min="0" max="40" step="5" value="10" oninput="drawMicroscope()">
-              </div>
-              <div class="ctrl-group">
-                <label>Chọn vật kính quan sát</label>
-                <div class="pill-row">
-                  <button class="pill-btn" id="obj10" onclick="setObj(10)">10×</button>
-                  <button class="pill-btn active" id="obj40" onclick="setObj(40)">40× (Bước 3)</button>
-                  <button class="pill-btn" id="obj100" onclick="setObj(100)">100× (Lớn hơn)</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Chỉnh ốc vi cấp (Tiêu cự) <span class="val" id="focusVal">Mờ (Chỉnh về ~50)</span></label>
-                <input type="range" id="focusRange" min="0" max="100" value="25" oninput="drawMicroscope()">
-              </div>
-              <div class="ctrl-group">
-                <label>Dùng giấy thấm nước thừa quanh lamen</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="blottedYes" onclick="setBlot(true)">Có thấm khô</button>
-                  <button class="pill-btn" id="blottedNo" onclick="setBlot(false)">Không thấm</button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <canvas id="microCanvas" width="660" height="310" style="height:310px;"></canvas>
-              <div id="microFeedback" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;"></div>
-              <div class="mission-box">
-                <h4>🧭 Nhiệm vụ thực hành Trạm 1:</h4>
-                <ol>
-                  <li>Kéo <strong>Ốc vi cấp</strong> cho đến khi nhìn rõ cả <strong>trực khuẩn</strong> (hình que <em>Lactobacillus</em>) và <strong>cầu khuẩn</strong> (hình cầu xếp chuỗi <em>Streptococcus</em>) ở vật kính <code>40×</code> rồi chuyển lên <code>100×</code>.</li>
-                  <li>Thử đưa độ pha loãng về <code>0 mL</code>: Tại sao SGK yêu cầu pha loãng 1 thìa sữa chua không đường với <strong>10 mL nước cất</strong> trước khi nhỏ lên lam kính?</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- STATION 2: YOGURT LAB -->
-      <div id="sub-yogurt" class="sub-panel">
-        <div class="card">
-          <div class="card-title">🥛 Trạm 2: Xưởng thực hành ảo — Làm sữa chua (Mục III.3, SGK tr.139)</div>
-          <div class="grid-sim">
-            <div class="control-box">
-              <div class="ctrl-group">
-                <label>Nhiệt độ nước pha sữa đặc <span class="val" id="yMixVal">52°C (Chuẩn 50–55°C)</span></label>
-                <input type="range" id="yMixRange" min="20" max="90" value="52" oninput="updateYogurt()">
-              </div>
-              <div class="ctrl-group">
-                <label>Sữa chua giống (hộp cái)</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="yRoom" onclick="setYStarter('room')">Đã để hết lạnh</button>
-                  <button class="pill-btn" id="yCold" onclick="setYStarter('cold')">Vừa lấy tủ lạnh (4°C)</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Nhiệt độ ủ trong thùng xốp/nồi <span class="val" id="yIncVal">40°C (Chuẩn)</span></label>
-                <input type="range" id="yIncRange" min="15" max="65" value="40" oninput="updateYogurt()">
-              </div>
-              <div class="ctrl-group">
-                <label>Thời gian ủ <span class="val" id="yTimeVal">9 giờ (Chuẩn 8–10h)</span></label>
-                <input type="range" id="yTimeRange" min="1" max="20" value="9" oninput="updateYogurt()">
-              </div>
-            </div>
-
-            <div>
-              <canvas id="yogurtCanvas" width="680" height="295" style="height:295px;"></canvas>
-              <div class="stat-grid">
-                <div class="stat-card"><div class="k">Độ pH cuối mẻ ủ</div><div class="v" id="yPh">4.5</div></div>
-                <div class="stat-card"><div class="k">Trạng thái đông tụ</div><div class="v" id="yTex" style="font-size:13px; color:var(--mint-700);">Sánh mịn, đặc dẻo</div></div>
-                <div class="stat-card"><div class="k">Đánh giá chất lượng</div><div class="v" id="yGrade" style="font-size:13px;">Đạt chuẩn ★★★★★</div></div>
-              </div>
-              <div id="yExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--sky-50); border-left:4px solid var(--sky-600); font-size:13.5px;"></div>
-              <div class="mission-box">
-                <h4>🧭 Nhiệm vụ thực hành Trạm 2 (Trả lời câu 5a Mục IV SGK tr.139):</h4>
-                <ol>
-                  <li>Thử tăng <strong>Nhiệt độ nước pha</strong> lên <code>80°C</code> hoặc giảm <strong>Nhiệt độ ủ</strong> xuống <code>20°C</code>: Quan sát sự thay đổi của độ pH và khả năng đông tụ sữa chua.</li>
-                  <li>Giải thích: Vì sao sau 8–10 giờ ủ ở 40°C, sữa lỏng chuyển thành dạng đông tụ sánh mịn, có vị chua dịu?</li>
-                </ol>
-                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev23y')">👀 Đối chiếu giải thích chuẩn SGK</button>
-                <div class="reveal-box" id="rev23y">
-                  <strong>Giải thích chuẩn:</strong> Vi khuẩn lactic (<em>Lactobacillus</em>...) trong sữa chua giống lên men đường lactose tạo ra <strong>lactic acid</strong>. Khi lactic acid tích lũy làm <strong>độ pH giảm từ ~6,6 xuống ~4,5</strong>, protein sữa (casein) bị biến tính và <strong>đông tụ</strong> lại thành khối sánh mịn, có mùi thơm đặc trưng và vị chua nhẹ. Nếu nước pha quá nóng (&gt;65–70°C), vi khuẩn lactic bị chết nên sữa không thể lên men đông tụ.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- STATION 3: PICKLE LAB -->
-      <div id="sub-pickle" class="sub-panel">
-        <div class="card">
-          <div class="card-title">🥬 Trạm 3: Xưởng thực hành ảo — Làm dưa chua (Mục III.4, SGK tr.139)</div>
-          <div class="grid-sim">
-            <div class="control-box">
-              <div class="ctrl-group">
-                <label>Sơ chế phơi rau cải xanh ngoài nắng</label>
-                <select id="pWilt" onchange="updatePickle()">
-                  <option value="fresh">Không phơi (Rau còn ướt nhiều nước)</option>
-                  <option value="wilted" selected>Phơi cho hơi héo (Chuẩn SGK)</option>
-                  <option value="dry">Phơi khô kiệt</option>
-                </select>
-              </div>
-              <div class="ctrl-group">
-                <label>Lượng muối hạt / 1 lít nước ấm <span class="val" id="pSaltVal">60 g (3 thìa — Chuẩn)</span></label>
-                <input type="range" id="pSaltRange" min="0" max="150" step="10" value="60" oninput="updatePickle()">
-              </div>
-              <div class="ctrl-group">
-                <label>Lượng đường / 1 lít nước ấm <span class="val" id="pSugarVal">20 g (1 thìa — Chuẩn)</span></label>
-                <input type="range" id="pSugarRange" min="0" max="60" step="5" value="20" oninput="updatePickle()">
-              </div>
-              <div class="ctrl-group">
-                <label>Vật nặng nén rau &amp; Đổ ngập nước muối</label>
-                <div class="pill-row">
-                  <button class="pill-btn active" id="pSubYes" onclick="setPSub(true)">Nén ngập kín (Kị khí)</button>
-                  <button class="pill-btn" id="pSubNo" onclick="setPSub(false)">Rau nổi mặt nước</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <label>Thời gian muối nơi thoáng mát <span class="val" id="pDayVal">2 ngày (Chuẩn)</span></label>
-                <input type="range" id="pDayRange" min="0" max="7" value="2" oninput="updatePickle()">
-              </div>
-            </div>
-
-            <div>
-              <canvas id="pickleCanvas" width="680" height="295" style="height:295px;"></canvas>
-              <div class="stat-grid">
-                <div class="stat-card"><div class="k">Độ pH nước dưa</div><div class="v" id="pPh">4.1</div></div>
-                <div class="stat-card"><div class="k">Màu sắc &amp; Độ giòn</div><div class="v" id="pColor" style="font-size:13px; color:#b45309;">Vàng ươm, giòn ngon</div></div>
-                <div class="stat-card"><div class="k">Nguy cơ khú / nổi váng</div><div class="v" id="pSpoil" style="font-size:13px;">Thấp (An toàn)</div></div>
-              </div>
-              <div id="pExplain" style="margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--mint-50); border-left:4px solid var(--mint-600); font-size:13.5px;"></div>
-              <div class="mission-box">
-                <h4>🧭 Nhiệm vụ thực hành Trạm 3 (Trả lời câu 5b Mục IV SGK tr.139):</h4>
-                <ol>
-                  <li>Thử chuyển sang <strong>Rau nổi mặt nước</strong> hoặc kéo <strong>Lượng muối</strong> xuống <code>10 g</code> / lên <code>140 g</code>: Quan sát sự cạnh tranh giữa vi khuẩn lactic và vi khuẩn gây thối / nấm mốc!</li>
-                  <li>Giải thích vì sao làm dưa chua cần đủ 4 kỹ thuật: <strong>phơi héo rau</strong>, <strong>cho thêm đường</strong>, <strong>đổ nước ngập mặt rau</strong> và <strong>dùng vật nặng nén chặt</strong>.</li>
-                </ol>
-                <button class="btn btn-soft" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="toggleReveal('rev23p')">👀 Đối chiếu giải thích chuẩn SGK</button>
-                <div class="reveal-box" id="rev23p">
-                  <strong>Giải thích chuẩn:</strong> (1) <em>Phơi héo rau</em> giúp giảm nước trong tế bào để dưa giòn, tránh làm loãng nồng độ muối; (2) <em>Thêm đường (~20 g/L)</em> cung cấp nguồn carbon ban đầu cho vi khuẩn lactic lên men nhanh tạo acid; (3) <em>Đổ nước ngập mặt rau + nén vật nặng</em> tạo môi trường <strong>kị khí</strong> thuận lợi cho vi khuẩn lactic, đồng thời ngăn vi sinh vật hiếu khí (nấm mốc, vi khuẩn gây thối) phát triển làm dưa bị váng trắng hoặc khú hỏng.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: PRACTICE REPORT (MỤC IV SGK TR.139) -->
-    <section id="tab-report" class="tab-panel">
-      <div class="card">
-        <div class="card-title">📋 Phiếu Báo cáo Thực hành Bài 23 (Đúng mẫu Mục IV, SGK tr.139)</div>
-        <p style="font-size:13.5px; color:var(--slate-600); margin-bottom:14px;">Em hãy tự tổng hợp kết quả sau khi hoàn thành 3 trạm thực hành ảo và tải phiếu báo cáo về để nộp hoặc lưu ôn tập:</p>
-        <div class="grid-2">
-          <div>
-            <label style="font-size:13px; font-weight:700; display:block; margin-bottom:5px;">5a. Nhận xét trạng thái, mùi vị sữa chua sau khi lên men và giải thích:</label>
-            <textarea id="rep5a" rows="4" placeholder="VD: Sữa chua đông tụ sánh mịn, màu trắng ngà, vị chua dịu... Nguyên nhân do vi khuẩn lactic lên men lactose thành lactic acid làm giảm pH khiến protein sữa đông tụ."></textarea>
-          </div>
-          <div>
-            <label style="font-size:13px; font-weight:700; display:block; margin-bottom:5px;">5b. Giải thích vì sao làm dưa chua cần phơi héo rau, thêm đường, đổ nước ngập mặt và nén chặt:</label>
-            <textarea id="rep5b" rows="4" placeholder="VD: Phơi héo giúp dưa giòn; thêm đường làm nguồn dinh dưỡng cho VK lactic; nén ngập nước tạo môi trường kị khí ngăn nấm mốc, vi khuẩn gây khú..."></textarea>
-          </div>
-        </div>
-        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;">
-          <button class="btn btn-sky" type="button" onclick="downloadPracticeReport()">📥 Tải Phiếu Báo cáo thực hành (.txt)</button>
-          <button class="btn btn-primary" type="button" onclick="switchMainTab('quiz', document.querySelectorAll('.main-tab')[3])">Chuyển sang Tự đánh giá &amp; Gửi điểm →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: QUIZ & EMAIL WEBHOOK -->
-    <section id="tab-quiz" class="tab-panel">
-      <div class="card">
-        <div class="card-title">✅ Tự đánh giá Thực hành Bài 23 (Chấm điểm tức thì &amp; gửi về Email giáo viên)</div>
-        <div class="student-bar">
-          <div class="f"><label for="student-name">Họ và tên học sinh *</label><input type="text" id="student-name" placeholder="VD: Nguyễn Văn An"></div>
-          <div class="f"><label for="student-class">Lớp *</label><input type="text" id="student-class" placeholder="VD: 10A1"></div>
-          <div style="font-size:12px; color:var(--slate-600); max-width:260px;">Kết quả thực hành sẽ tự động gửi về Gmail giáo viên ngay sau khi em bấm <strong>Nộp bài</strong>.</div>
-        </div>
-
-        <div id="result-panel">
-          <h3 style="color:var(--mint-700); margin-bottom:10px;">🎉 KẾT QUẢ TỰ ĐÁNH GIÁ BÀI 23</h3>
-          <div class="score-ring"><span class="num" id="final-score">0/10</span><span class="sub" id="correct-count">0/16 ý</span></div>
-          <p id="feedback-message" style="font-weight:700; margin-bottom:10px;"></p>
-          <div id="wrong-questions" style="display:none; text-align:left; max-width:620px; margin:0 auto 12px; padding:12px 14px; border-radius:10px; background:var(--rose-100); color:#881337; font-size:13.5px;"></div>
-          <p id="status-message" style="font-size:13.5px; font-weight:700; color:var(--green-700); margin-bottom:14px;"></p>
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-            <button type="button" class="btn btn-sky" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
-            <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
-          </div>
-        </div>
-
-        <form id="quiz-form">
-          <h4 style="color:var(--mint-700); margin-bottom:8px;">PHẦN 1 (6 điểm): Trắc nghiệm quy trình &amp; cơ sở khoa học thực hành (8 câu × 0,75 điểm)</h4>
-          <div id="mcq-container"></div>
-
-          <h4 style="color:var(--mint-700); margin:20px 0 8px;">PHẦN 2 (4 điểm): Hoàn thành thông số chuẩn quy trình thực hành Bài 23 (8 ô × 0,5 điểm)</h4>
-          <div class="word-bank" id="word-bank"></div>
-          <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:14px; padding:16px; line-height:2.35; font-size:14px;">
-            1. <strong>Soi vi khuẩn sữa chua:</strong> Ngâm sữa chua không đường ở 40–45°C trong 8–12 giờ, pha loãng với <span class="drop-zone" data-label="Ô 1 (10 mL nước cất)" data-answer="10 mL nước cất">Chọn thông số</span>, đậy lamen và quan sát ở vật kính <span class="drop-zone" data-label="Ô 2 (40×)" data-answer="40×">Chọn thông số</span> trước khi chuyển vật kính lớn hơn.<br>
-            2. <strong>Làm sữa chua:</strong> Pha sữa đặc với 1 lít nước ấm <span class="drop-zone" data-label="Ô 3 (50°C đến 55°C)" data-answer="50°C đến 55°C">Chọn thông số</span>, khuấy sữa chua cái (đã để hết lạnh), ủ ổn định ở khoảng <span class="drop-zone" data-label="Ô 4 (40°C)" data-answer="40°C">Chọn thông số</span> trong thời gian <span class="drop-zone" data-label="Ô 5 (8 đến 10 giờ)" data-answer="8 đến 10 giờ">Chọn thông số</span>.<br>
-            3. <strong>Làm dưa chua:</strong> Pha 1 lít nước đun sôi để ấm với <span class="drop-zone" data-label="Ô 6 (3 thìa muối ~60 g)" data-answer="3 thìa muối (~60 g)">Chọn thông số</span> và <span class="drop-zone" data-label="Ô 7 (1 thìa đường ~20 g)" data-answer="1 thìa đường (~20 g)">Chọn thông số</span>, nén ngập mặt rau và để nơi thoáng mát khoảng <span class="drop-zone" data-label="Ô 8 (2 ngày)" data-answer="2 ngày">Chọn thông số</span>.
-          </div>
-          <div class="exp-box" id="exp-drag"></div>
-
-          <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:14px; font-size:15px;">✅ Nộp bài, Xem giải thích &amp; Gửi điểm về Email giáo viên</button>
-        </form>
-      </div>
-    </section>
+  <!-- Tiêu đề phía trên -->
+  <div class="top-header">
+    <div class="brand-pill">DigiBio 3D • Phòng Thí Nghiệm Ảo</div>
+    <div class="lesson-banner">
+      <div class="sub">Sinh học 10 • Chương 6: Sinh học vi sinh vật (SGK tr.138–139)</div>
+      <div class="title">Bài 23: Thực hành lên men lactic (Sữa chua & Dưa chua)</div>
+    </div>
   </div>
 
+  <!-- Nút Mục tiêu, Cloud, Admin & Cài đặt góc phải -->
+  <div class="top-right-controls">
+    <button id="btn-goals" class="icon-btn" title="Mục tiêu tự học & tiến độ khám phá">
+      <span>🎯</span> <span class="btn-text" id="goal-progress-lbl">Mục tiêu (0/3)</span>
+    </button>
+    <button id="btn-cloud-sync" class="icon-btn" title="Tải dữ liệu màn hình mới nhất từ Google Apps Script Cloud">
+      <span class="sync-dot" id="sync-dot"></span> <span class="btn-text" id="sync-label">Cloud</span>
+    </button>
+    <button id="btn-admin-toggle" class="icon-btn" title="Đăng nhập Admin để gắn mô phỏng / link YouTube">
+      <span>🔐</span> <span class="btn-text" id="admin-status-label">Admin</span>
+    </button>
+    <button id="btn-export-html" class="icon-btn" style="display:none; border-color:#34d399; color:#6ee7b7;" title="Xuất file HTML chia sẻ">
+      <span>💾</span> <span class="btn-text">Xuất file</span>
+    </button>
+    <button id="btn-reset-pos" class="icon-btn" title="Về vị trí trung tâm">
+      <span>🏠</span>
+    </button>
+  </div>
+
+  <!-- Bảng điều hướng 3 màn hình bên trái -->
+  <div id="sidebar-panel" class="sidebar-panel">
+    <div class="sidebar-header" id="sidebar-toggle">
+      <span>☰ HOẠT ĐỘNG (3 MÀN HÌNH)</span>
+      <span id="sidebar-arrow">▼</span>
+    </div>
+    <div class="sidebar-list" id="sidebar-list"></div>
+  </div>
+
+  <!-- Nút mở nhanh khi đứng gần màn hình -->
+  <button id="interact-prompt" class="interact-prompt"></button>
+
+  <!-- Cụm nút di chuyển D-Pad cho điện thoại -->
+  <div class="dpad-container" aria-label="Điều khiển di chuyển">
+    <div></div>
+    <button class="dpad-btn" data-key="KeyW" title="Tiến lên">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-key="KeyA" title="Sang trái">◀</button>
+    <div class="dpad-btn dpad-center" id="btn-look-reset" title="Nhìn thẳng">●</div>
+    <button class="dpad-btn" data-key="KeyD" title="Sang phải">▶</button>
+    <div></div>
+    <button class="dpad-btn" data-key="KeyS" title="Lùi lại">▼</button>
+    <div></div>
+  </div>
+
+  <!-- Hướng dẫn thao tác -->
+  <div class="hint-box">
+    <b>Điều khiển phòng 3D:</b><br>
+    • Phím <b>W A S D</b> hoặc <b>Mũi tên</b> để đi lại<br>
+    • Kéo chuột / vuốt màn hình để xoay góc nhìn<br>
+    • Chọn menu trái hoặc chạm <b>Màn hình 1–3</b> để mở
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-box" class="toast-box"></div>
+
+  <!-- Modal hiển thị & chỉnh sửa mô phỏng của từng màn hình -->
+  <div id="sim-modal-backdrop" class="modal-backdrop">
+    <div class="sim-modal">
+      <div class="sim-modal-header">
+        <div class="sim-modal-title" id="modal-screen-title">Màn hình tương tác</div>
+        <div class="sim-modal-actions">
+          <button id="btn-toggle-editor" class="btn btn-success" style="display:none;">✏️ Gắn / Sửa mô phỏng &amp; YouTube</button>
+          <button id="btn-fullscreen-sim" class="btn btn-primary">⛶ Toàn màn hình</button>
+          <button id="btn-close-sim" class="btn btn-danger">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="sim-body">
+        <iframe id="sim-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" style="display:none;"></iframe>
+        <div id="empty-sim-state" class="empty-sim-state" style="display:none;">
+          <div style="font-size:40px;">🔬</div>
+          <div style="font-size:16px; font-weight:700; color:#e2e8f0;">Màn hình này chưa được gắn nội dung</div>
+          <div style="font-size:13px; max-width:440px;">Giáo viên đăng nhập chế độ <b>Admin</b> để dán mã HTML, đường dẫn mô phỏng hoặc link Video YouTube rồi lưu đồng bộ lên đám mây.</div>
+        </div>
+
+        <!-- Khu vực Admin nhập mô phỏng / Video YouTube -->
+        <div id="admin-editor-drawer" class="admin-editor-drawer">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên hoạt động / Tiêu đề màn hình</label>
+              <input type="text" id="edit-title" class="form-control">
+            </div>
+            <div class="form-group" style="max-width:250px;">
+              <label>Nguồn hiển thị trên màn hình này</label>
+              <select id="edit-type" class="form-control">
+                <option value="url">🔗 Đường link mô phỏng (URL / ./screens/...)</option>
+                <option value="youtube">🎬 Video YouTube + Câu hỏi tự học</option>
+                <option value="html">💻 Dán mã HTML trực tiếp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" id="group-url">
+            <label>Đường dẫn mô phỏng (URL GitHub Pages hoặc đường dẫn tương đối ./screens/...):</label>
+            <input type="text" id="edit-url" class="form-control" placeholder="./screens/screen1-trao-doi-chat.html hoặc https://...">
+          </div>
+
+          <div class="form-group" id="group-youtube" style="display:none;">
+            <label>Dán link Video YouTube (watch?v=..., youtu.be/..., shorts/...) hoặc để trống để hiện khung gợi ý từ khóa:</label>
+            <input type="text" id="edit-youtube-url" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+            <label style="margin-top:6px;">Câu hỏi định hướng tự học hiển thị dưới Video (mỗi dòng 1 câu):</label>
+            <textarea id="edit-youtube-notes" class="form-control" style="min-height:66px; font-family:inherit;" placeholder="1. Quan sát quá trình...&#10;2. Giải thích cơ sở khoa học..."></textarea>
+          </div>
+
+          <div class="form-group" id="group-html" style="display:none;">
+            <label>Dán toàn bộ mã HTML mô phỏng (hoặc tải file .html lên):</label>
+            <input type="file" id="upload-html-file" accept=".html,.htm" style="font-size:12px; color:#94a3b8; margin-bottom:4px;">
+            <textarea id="edit-html" class="form-control" placeholder="&lt;!DOCTYPE html&gt;&lt;html&gt;...&lt;/html&gt;"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button id="btn-restore-default" class="btn btn-secondary">↺ Khôi phục bản gốc màn hình này</button>
+              <button id="btn-clear-slot" class="btn btn-danger">Xóa nội dung</button>
+            </div>
+            <button id="btn-save-slot" class="btn btn-success">💾 Lưu &amp; Đồng bộ Cloud</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mục tiêu tự học Bài 23 (SGK tr.122) -->
+  <div id="goals-modal-backdrop" class="modal-backdrop">
+    <div class="small-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🎯 Mục tiêu tự học Bài 23 (SGK tr.138)</h3>
+        <button id="btn-close-goals" class="btn btn-secondary" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:#94a3b8; line-height:1.45;">
+        Di chuyển lần lượt qua <b>3 màn hình</b> trong phòng trưng bày 3D, thao tác biến số rút ra kiến thức rồi làm bài kiểm tra ở <b>Màn hình 3</b>. Tích chọn các mục tiêu em đã hoàn thành:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;" id="goals-list">
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 1:</b> Điều khiển đúng nhiệt độ ủ (40–45°C), tỉ lệ men cái & thời gian để làm Sữa chua thành công.</span></label>
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 2:</b> Điều khiển nồng độ muối/đường, nén chặt ngập nước kị khí để muối Dưa chua không bị mốc/khú.</span></label>
+        <label class="goal-item"><input type="checkbox" class="goal-cb"> <span><b>Màn hình 3:</b> Hoàn thành bài kiểm tra thực hành lên men và gửi kết quả về Email giáo viên.</span></label>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="btn-done-goals" class="btn btn-primary">Tiếp tục khám phá Phòng 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập Admin -->
+  <div id="login-modal-backdrop" class="modal-backdrop">
+    <div class="small-modal">
+      <h3>🔐 Đăng nhập Quản trị viên (Admin)</h3>
+      <p style="font-size:13px; color:#94a3b8; line-height:1.4;">
+        Nhập mật khẩu Admin để chỉnh sửa nội dung, gắn link Video YouTube hoặc mã HTML vào 3 màn hình và tự động đồng bộ lên Google Apps Script Cloud.
+      </p>
+      <div class="form-group">
+        <label>Mật khẩu Admin</label>
+        <input type="password" id="admin-password-input" class="form-control" placeholder="Nhập mật khẩu...">
+      </div>
+      <div id="login-error" class="error-msg">Mật khẩu không chính xác! Vui lòng thử lại.</div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button id="btn-cancel-login" class="btn btn-secondary">Hủy</button>
+        <button id="btn-submit-login" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dữ liệu bản gốc cố định cho 3 màn hình Bài 23 -->
+  <script id="embedded-screens-data" type="application/json" data-use-embedded="">
+[
+  {
+    "id": 1,
+    "title": "I. Thực hành làm Sữa chua (Lên men Lactic)",
+    "subtitle": "Màn hình 1 • Tường trái",
+    "type": "url",
+    "url": "./screens/screen1-sua-chua.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": "1. Vì sao phải làm nguội sữa về 40–45°C trước khi cho men cái?"
+  },
+  {
+    "id": 2,
+    "title": "II. Thực hành muối Dưa chua (Kị khí)",
+    "subtitle": "Màn hình 2 • Tường chính diện",
+    "type": "url",
+    "url": "./screens/screen2-dua-chua.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": "1. Vì sao phải nén rau ngập hoàn toàn trong nước muối 2–4%?"
+  },
+  {
+    "id": 3,
+    "title": "III. Luyện tập & Nộp báo cáo Email",
+    "subtitle": "Màn hình 3 • Tường phải",
+    "type": "url",
+    "url": "./screens/screen3-luyen-tap.html",
+    "html": "",
+    "youtubeUrl": "",
+    "youtubeNotes": ""
+  }
+]
+  </script>
+
   <script>
-    const visitedStations = new Set(["micro"]);
-    let quizCompleted = false;
+    // ==========================================
+    // 1. QUẢN LÝ DỮ LIỆU, ADMIN & ĐỒNG BỘ CLOUD
+    // ==========================================
+    const LESSON_ID = "bai-23";
+    const ADMIN_PASS = "xuanloc";
+    const STORAGE_KEY = "digibio_bai23_screens_v1";
+    const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyjqHL-qmNaTbJXQs5YWi8LDNIY3Baz3qB2pmtBG26eDlssf8PjmPyfnxJhxSI_UsNm9w/exec";
+    let isAdmin = false;
+    let currentEditingIndex = 0;
 
-    function switchMainTab(id, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
-      updateProgress();
-      if (id === "lab") { drawMicroscope(); updateYogurt(); updatePickle(); }
-    }
-    function switchSubTab(id, btn) {
-      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById("sub-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
-      visitedStations.add(id);
-      updateProgress();
-      if (id === "micro") drawMicroscope();
-      if (id === "yogurt") updateYogurt();
-      if (id === "pickle") updatePickle();
-    }
-    function toggleReveal(id) {
-      const el = document.getElementById(id);
-      el.style.display = el.style.display === "block" ? "none" : "block";
-    }
-    function updateProgress() {
-      const checks = document.querySelectorAll("#goalChecklist input[type='checkbox']");
-      let c = 0;
-      checks.forEach(x => { x.closest(".check-item").classList.toggle("checked", x.checked); if (x.checked) c++; });
-      const total = Math.round((c / checks.length) * 35 + (visitedStations.size / 3) * 35 + (quizCompleted ? 30 : 0));
-      document.getElementById("progressText").textContent = total + "%";
-      document.getElementById("progressFill").style.width = total + "%";
+    const DEFAULT_SCREENS = JSON.parse(document.getElementById("embedded-screens-data").textContent);
+
+    function loadScreensData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === DEFAULT_SCREENS.length) return parsed;
+        } catch (e) {}
+      }
+      return DEFAULT_SCREENS.map(s => ({ ...s }));
     }
 
-    // ==================== STATION 1: MICROSCOPE ====================
-    let curObj = 40;
-    let isBlotted = true;
-    const microBacteria = Array.from({ length: 120 }, (_, i) => ({
-      x: (Math.sin(i * 12.9898) * 43758.5453) % 1,
-      y: (Math.sin(i * 78.233) * 43758.5453) % 1,
-      rod: i % 2 === 0,
-      ang: (i * 47) % 360 * Math.PI / 180
-    }));
+    let screensData = loadScreensData();
 
-    function setObj(mag) {
-      curObj = mag;
-      [10, 40, 100].forEach(m => document.getElementById("obj" + m).classList.toggle("active", m === mag));
-      drawMicroscope();
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3400);
     }
-    function setBlot(val) {
-      isBlotted = val;
-      document.getElementById("blottedYes").classList.toggle("active", val);
-      document.getElementById("blottedNo").classList.toggle("active", !val);
-      drawMicroscope();
+
+    function setSyncUI(state, label) {
+      const dot = document.getElementById("sync-dot");
+      const lbl = document.getElementById("sync-label");
+      dot.className = "sync-dot" + (state === "syncing" ? " syncing" : state === "error" ? " error" : "");
+      lbl.textContent = label;
     }
-    function drawMicroscope() {
-      const dil = Number(document.getElementById("dilRange").value);
-      const foc = Number(document.getElementById("focusRange").value);
-      document.getElementById("dilVal").textContent = dil === 10 ? "10 mL (Chuẩn SGK)" : dil === 0 ? "0 mL (Quá đặc!)" : dil + " mL";
-      const focusErr = Math.abs(foc - 52);
-      document.getElementById("focusVal").textContent = focusErr <= 8 ? `Rõ nét! (${foc})` : `Đang mờ (${foc})`;
 
-      const c = document.getElementById("microCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, c.width, c.height);
+    function saveLocalScreens() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(screensData));
+      renderSidebar();
+      updateAllScreenTextures();
+    }
 
-      const cx = 200, cy = 155, rad = 132;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = dil === 0 ? "#e2e8f0" : "#f8fafc";
-      ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-
-      const blurPx = Math.min(8, focusErr * 0.16 + (isBlotted ? 0 : 2.5));
-      ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
-
-      const density = dil === 0 ? 120 : Math.max(12, Math.round(680 / (dil + 6)));
-      const scale = curObj === 10 ? 0.35 : curObj === 40 ? 1 : 1.9;
-
-      for (let i = 0; i < density; i++) {
-        const b = microBacteria[i];
-        const bx = cx + b.x * (rad * 0.85);
-        const by = cy + b.y * (rad * 0.85);
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(b.ang);
-        if (b.rod) {
-          ctx.fillStyle = "#0d9488";
-          ctx.beginPath(); ctx.roundRect(-7 * scale, -2.2 * scale, 14 * scale, 4.4 * scale, 2 * scale); ctx.fill();
-        } else {
-          ctx.fillStyle = "#0284c7";
-          for (let k = -1; k <= 1; k++) {
-            ctx.beginPath(); ctx.arc(k * 4.5 * scale, 0, 2.4 * scale, 0, Math.PI * 2); ctx.fill();
-          }
+    // Đồng bộ 2 chiều an toàn với Google Apps Script (lưu gọn trong mục bài 21 của mảng simulations, không ghi đè các bài khác)
+    async function syncRoomFromCloud(manual = false) {
+      setSyncUI("syncing", "Đang tải...");
+      try {
+        const res = await fetch(`${GAS_ENDPOINT}?action=get&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const sims = Array.isArray(data) ? data : (data.simulations || data.data || []);
+        const roomEntry = sims.find(s => s.lessonId === LESSON_ID);
+        if (roomEntry && Array.isArray(roomEntry.screens) && roomEntry.screens.length === DEFAULT_SCREENS.length) {
+          screensData = roomEntry.screens;
+          saveLocalScreens();
+          if (manual) showToast("✅ Đã tải cấu hình 3 màn hình Bài 23 mới nhất từ Cloud!");
+        } else if (manual) {
+          showToast("ℹ️ Đang dùng 3 màn hình bản gốc Repo (chưa có bản chỉnh sửa riêng trên Cloud).");
         }
-        ctx.restore();
+        setSyncUI("ok", "Cloud ✓");
+      } catch (err) {
+        setSyncUI("ok", "Cục bộ");
+        if (manual) showToast("⚠️ Không kết nối được Cloud, đang dùng dữ liệu cục bộ/bản gốc Repo.");
       }
-      ctx.restore();
-
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-
-      // Right info panel
-      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 14px Be Vietnam Pro, sans-serif";
-      ctx.fillText(`Thị trường vật kính ${curObj}×`, 370, 52);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "12.5px Be Vietnam Pro, sans-serif";
-      ctx.fillText("• Màu xanh ngọc: Trực khuẩn hình que", 370, 88);
-      ctx.fillText("  (Lactobacillus bulgaricus)", 370, 108);
-      ctx.fillText("• Màu xanh dương: Cầu khuẩn xếp chuỗi", 370, 142);
-      ctx.fillText("  (Streptococcus thermophilus)", 370, 162);
-      ctx.fillStyle = focusErr <= 8 && isBlotted && dil >= 5 && dil <= 20 && curObj >= 40 ? "#34d399" : "#fbbf24";
-      ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
-      ctx.fillText(focusErr <= 8 && curObj >= 40 && dil > 0 && isBlotted ? "✅ Đã quan sát rõ tế bào VK lactic!" : "💡 Hãy chỉnh vật kính ≥40×, pha 10 mL,", 370, 212);
-      if (!(focusErr <= 8 && curObj >= 40 && dil > 0 && isBlotted)) {
-        ctx.fillText("   thấm khô nước thừa & vặn ốc ~52.", 370, 232);
-      }
-
-      const fb = document.getElementById("microFeedback");
-      if (dil === 0) fb.innerHTML = "⚠️ <strong>Mẫu quá đặc (0 mL nước cất):</strong> Tế bào vi khuẩn và khối sữa đông chồng chéo lên nhau, rất khó quan sát hình dạng từng tế bào. Hãy pha loãng với <strong>10 mL nước cất</strong> đúng SGK tr.139.";
-      else if (!isBlotted) fb.innerHTML = "⚠️ <strong>Chưa dùng giấy thấm nước thừa:</strong> Lamen bị trượt nổi làm hình ảnh nhòe và dễ làm ướt vật kính.";
-      else if (curObj === 10) fb.innerHTML = "💡 Ở vật kính <strong>10×</strong>, tế bào vi khuẩn còn quá nhỏ. Hãy chuyển sang vật kính <strong>40×</strong> (Bước 3 SGK) rồi vật kính lớn hơn (<strong>100×</strong>).";
-      else if (focusErr > 8) fb.innerHTML = "💡 Hình ảnh còn mờ — em hãy từ từ điều chỉnh thanh <strong>Ốc vi cấp</strong> về vùng tiêu cự chuẩn (~52) để thấy rõ hình que và hình cầu.";
-      else fb.innerHTML = "✅ <strong>Tuyệt vời!</strong> Em đã quan sát rõ hình dạng tế bào vi khuẩn lactic (trực khuẩn hình que và cầu khuẩn xếp chuỗi) theo đúng quy trình SGK tr.139.";
     }
 
-    // ==================== STATION 2: YOGURT ====================
-    let yStarter = "room";
-    function setYStarter(v) {
-      yStarter = v;
-      document.getElementById("yRoom").classList.toggle("active", v === "room");
-      document.getElementById("yCold").classList.toggle("active", v === "cold");
-      updateYogurt();
-    }
-    function updateYogurt() {
-      const mixT = Number(document.getElementById("yMixRange").value);
-      const incT = Number(document.getElementById("yIncRange").value);
-      const hrs = Number(document.getElementById("yTimeRange").value);
-      document.getElementById("yMixVal").textContent = mixT >= 50 && mixT <= 55 ? `${mixT}°C (Chuẩn)` : `${mixT}°C`;
-      document.getElementById("yIncVal").textContent = incT >= 38 && incT <= 44 ? `${incT}°C (Chuẩn)` : `${incT}°C`;
-      document.getElementById("yTimeVal").textContent = hrs >= 8 && hrs <= 10 ? `${hrs} giờ (Chuẩn)` : `${hrs} giờ`;
+    async function saveRoomToCloud() {
+      setSyncUI("syncing", "Đang lưu...");
+      try {
+        let existingSims = [];
+        try {
+          const getRes = await fetch(`${GAS_ENDPOINT}?action=get&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          if (getRes.ok) {
+            const d = await getRes.json();
+            existingSims = Array.isArray(d) ? d : (d.simulations || d.data || []);
+          }
+        } catch (e) {}
 
-      const menAlive = mixT <= 62 && incT <= 54;
-      const coldPenalty = yStarter === "cold" ? 0.65 : 1;
-      const incOpt = Math.max(0.08, 1 - Math.abs(incT - 40) / 24);
-      const acidRate = menAlive ? incOpt * coldPenalty * 0.24 : 0.01;
-      const ph = Math.max(3.6, 6.6 - hrs * acidRate);
+        let idx = existingSims.findIndex(s => s.lessonId === LESSON_ID);
+        if (idx >= 0) {
+          existingSims[idx] = { ...existingSims[idx], screens: screensData, updatedAt: new Date().toISOString() };
+        } else {
+          existingSims.push({
+            id: "sim-bai23-interactive",
+            lessonId: LESSON_ID,
+            title: "Phòng trưng bày 3D – Bài 23: Thực hành lên men lactic (Sữa chua & Dưa chua)",
+            description: "Phòng trưng bày 3D gồm 3 màn hình tương tác chuẩn SGK Sinh học 10 Bài 23.",
+            type: "url",
+            url: "./lessons/bai-23/index.html",
+            htmlCode: "",
+            height: 680,
+            screens: screensData,
+            createdAt: new Date().toISOString()
+          });
+        }
 
-      let tex = "", grade = "", explain = "";
-      if (!menAlive) {
-        tex = "Lỏng / Tách nước (Hỏng)"; grade = "Không đạt ★☆☆☆☆";
-        explain = `⚠️ <strong>Nhiệt độ quá cao (Pha ${mixT}°C / Ủ ${incT}°C):</strong> Đã làm chết vi khuẩn lactic trong hộp sữa chua cái nên sữa không lên men, độ pH giữ ở ${ph.toFixed(1)} và không đông tụ.`;
-      } else if (ph > 5.2) {
-        tex = "Còn lỏng, chưa đông"; grade = "Chưa đủ độ chua ★★☆☆☆";
-        explain = `💡 <strong>Chưa đạt pH đông tụ (pH = ${ph.toFixed(1)}):</strong> ${yStarter === "cold" ? "Do sữa chua cái chưa để hết lạnh nên men bị sốc lạnh hoạt động chậm. " : ""}Hãy ủ ở khoảng <strong>40°C trong 8–10 giờ</strong> để pH đạt ~4,5.`;
-      } else if (ph >= 4.2 && ph <= 4.8) {
-        tex = "Đông tụ sánh mịn, thơm ngon"; grade = "Đạt chuẩn ★★★★★";
-        explain = `✅ <strong>Thành công xuất sắc (pH = ${ph.toFixed(1)})!</strong> Vi khuẩn lactic lên men đường lactose thành lactic acid làm giảm pH, protein casein biến tính đông tụ mịn màng. Hãy cho vào ngăn mát tủ lạnh để giữ vị ngon (Bước 5 SGK).`;
-      } else {
-        tex = "Quá chua, hơi tách nước"; grade = "Ủ quá lâu ★★★☆☆";
-        explain = `⚠️ <strong>Ủ quá thời gian chuẩn (pH = ${ph.toFixed(1)}):</strong> Lactic acid tích lũy quá nhiều làm sữa chua gắt và tách huyết thanh. Thời gian chuẩn SGK là <strong>8–10 giờ</strong> rồi chuyển ngay vào ngăn mát tủ lạnh.`;
+        const payload = {
+          action: "save",
+          updatedAt: new Date().toISOString(),
+          simulations: existingSims
+        };
+
+        try {
+          const postRes = await fetch(GAS_ENDPOINT, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          if (!postRes.ok) throw new Error("HTTP " + postRes.status);
+        } catch (corsErr) {
+          await fetch(GAS_ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        }
+        setSyncUI("ok", "Đã lưu Cloud");
+        showToast("✅ Đã lưu màn hình & đồng bộ lên Google Apps Script Cloud!");
+      } catch (err) {
+        setSyncUI("error", "Lỗi Cloud");
+        showToast("⚠️ Đã lưu cục bộ trên máy nhưng chưa đẩy được lên Cloud.");
       }
-
-      document.getElementById("yPh").textContent = ph.toFixed(1);
-      document.getElementById("yTex").textContent = tex;
-      document.getElementById("yGrade").textContent = grade;
-      document.getElementById("yExplain").innerHTML = explain;
-
-      // Draw Yogurt Jar + pH Chart
-      const c = document.getElementById("yogurtCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      // Left: Jar
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(10, 10, 230, 275);
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(65, 65, 120, 175, 18); ctx.stroke();
-      ctx.fillStyle = !menAlive ? "#fef9c3" : ph <= 4.8 ? "#ffffff" : "#f1f5f9";
-      ctx.beginPath(); ctx.roundRect(68, 92, 114, 145, 14); ctx.fill();
-      if (ph < 4.15 || !menAlive) {
-        ctx.fillStyle = "rgba(250, 204, 21, 0.35)"; ctx.fillRect(68, 92, 114, 24);
-      }
-      // Lid
-      ctx.fillStyle = "#0d9488"; ctx.beginPath(); ctx.roundRect(60, 48, 130, 20, 8); ctx.fill();
-      ctx.fillStyle = "#1e293b"; ctx.font = "bold 12px Be Vietnam Pro, sans-serif";
-      ctx.fillText(ph >= 4.2 && ph <= 4.8 && menAlive ? "Hũ sữa chua sánh mịn" : "Hũ sữa chua thử nghiệm", 52, 265);
-
-      // Right: pH Curve
-      const gx = 285, gy = 30, gw = 370, gh = 215;
-      ctx.fillStyle = "#1e293b"; ctx.font = "bold 12.5px Be Vietnam Pro, sans-serif";
-      ctx.fillText("Biến thiên độ pH sữa theo thời gian ủ", gx + 35, 22);
-      // Optimal pH band (4.2 - 4.8)
-      const yTop = gy + gh - ((4.8 - 3.5) / 3.5) * (gh - 20);
-      const yBot = gy + gh - ((4.2 - 3.5) / 3.5) * (gh - 20);
-      ctx.fillStyle = "rgba(20, 184, 166, 0.16)";
-      ctx.fillRect(gx + 30, yTop, gw - 40, yBot - yTop);
-      ctx.fillStyle = "#0f766e"; ctx.font = "11px sans-serif"; ctx.fillText("Vùng pH đông tụ chuẩn (4,2–4,8)", gx + 150, yTop + 14);
-
-      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(gx + 30, gy + 10); ctx.lineTo(gx + 30, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
-
-      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      for (let h = 0; h <= hrs; h++) {
-        const px = gx + 30 + (h / 20) * (gw - 40);
-        const curP = Math.max(3.6, 6.6 - h * acidRate);
-        const py = gy + gh - ((curP - 3.5) / 3.5) * (gh - 20);
-        if (h === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif";
-      ctx.fillText("pH 7", gx, gy + 18); ctx.fillText("pH 4", gx, yBot + 6);
-      ctx.fillText("0h", gx + 28, gy + gh + 16); ctx.fillText("10h", gx + 195, gy + gh + 16); ctx.fillText("20h", gx + gw - 20, gy + gh + 16);
     }
 
-    // ==================== STATION 3: PICKLE ====================
-    let pSubmerged = true;
-    function setPSub(v) {
-      pSubmerged = v;
-      document.getElementById("pSubYes").classList.toggle("active", v);
-      document.getElementById("pSubNo").classList.toggle("active", !v);
-      updatePickle();
+    document.getElementById("btn-cloud-sync").addEventListener("click", () => syncRoomFromCloud(true));
+
+    // ==========================================
+    // 2. KHỞI TẠO CẢNH 3D VIBRANT SCI-FI BIO-LAB (THREE.JS — 5 MÀN HÌNH)
+    // ==========================================
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3a4d8f);
+    scene.fog = new THREE.FogExp2(0x3a4d8f, 0.014);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 100);
+    const INITIAL_POS = new THREE.Vector3(0, 1.7, 7.6);
+    camera.position.copy(INITIAL_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
+
+    // Hệ thống ánh sáng tươi sáng: trần cyan mát + điểm nhấn LED cam/vàng ấm
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x6366f1, 1.25));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight.position.set(3, 10, 6);
+    scene.add(dirLight);
+
+    const holoLight = new THREE.PointLight(0x22d3ee, 2.2, 13);
+    holoLight.position.set(0, 1.9, -0.5);
+    scene.add(holoLight);
+
+    const warmAccentL = new THREE.PointLight(0xfb923c, 1.1, 15);
+    warmAccentL.position.set(-4.5, 4.1, -3.5);
+    scene.add(warmAccentL);
+
+    const warmAccentR = new THREE.PointLight(0xfbbf24, 1.1, 15);
+    warmAccentR.position.set(4.5, 4.1, 2.5);
+    scene.add(warmAccentR);
+
+    // Texture sàn phòng lab sáng bóng màu xanh băng / tím lavender
+    function createLabFloorTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#c7d2fe";
+      g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "#e0e7ff";
+      g.fillRect(6, 6, 244, 244);
+      g.fillRect(262, 262, 244, 244);
+      g.fillStyle = "#d4ddfc";
+      g.fillRect(262, 6, 244, 244);
+      g.fillRect(6, 262, 244, 244);
+      g.strokeStyle = "rgba(79, 70, 229, 0.32)";
+      g.lineWidth = 4;
+      g.strokeRect(2, 2, 508, 508);
+      g.beginPath();
+      g.moveTo(256, 0); g.lineTo(256, 512);
+      g.moveTo(0, 256); g.lineTo(512, 256);
+      g.stroke();
+      g.fillStyle = "rgba(56, 189, 248, 0.65)";
+      [[4,4],[256,256],[508,4],[4,508],[508,508]].forEach(([px,py]) => {
+        g.beginPath(); g.arc(px, py, 5, 0, Math.PI * 2); g.fill();
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(7, 9);
+      return tex;
     }
-    function updatePickle() {
-      const wilt = document.getElementById("pWilt").value;
-      const salt = Number(document.getElementById("pSaltRange").value);
-      const sugar = Number(document.getElementById("pSugarRange").value);
-      const days = Number(document.getElementById("pDayRange").value);
-      document.getElementById("pSaltVal").textContent = salt === 60 ? "60 g (3 thìa — Chuẩn)" : `${salt} g`;
-      document.getElementById("pSugarVal").textContent = sugar === 20 ? "20 g (1 thìa — Chuẩn)" : `${sugar} g`;
-      document.getElementById("pDayVal").textContent = days === 2 ? "2 ngày (Chuẩn)" : `${days} ngày`;
 
-      const saltOk = salt >= 40 && salt <= 80;
-      const saltTooHigh = salt > 100;
-      const saltTooLow = salt < 30;
-      const lacticRate = saltTooHigh ? 0.15 : (0.55 + Math.min(0.65, sugar / 30)) * (pSubmerged ? 1 : 0.45);
-      const ph = Math.max(3.4, 6.4 - days * lacticRate * 1.15);
-      const spoilRisk = (!pSubmerged || saltTooLow || (wilt === "fresh" && salt < 50)) && days >= 2;
+    // Texture tường phòng lab xanh dương - tím công nghệ tươi sáng
+    function createWallPanelTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      const grd = g.createLinearGradient(0, 0, 0, 512);
+      grd.addColorStop(0, "#4f46e5");
+      grd.addColorStop(0.28, "#6366f1");
+      grd.addColorStop(0.75, "#818cf8");
+      grd.addColorStop(1, "#4338ca");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 512, 512);
+      // Khung panel kiến trúc sáng
+      g.fillStyle = "rgba(224, 231, 255, 0.16)";
+      g.fillRect(22, 84, 468, 300);
+      g.strokeStyle = "rgba(186, 230, 253, 0.42)";
+      g.lineWidth = 3;
+      g.strokeRect(22, 84, 468, 300);
+      // Đường chỉ ngang công nghệ
+      g.fillStyle = "rgba(30, 27, 75, 0.25)";
+      g.fillRect(0, 415, 512, 97);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 1);
+      return tex;
+    }
 
-      let col = "", spoil = "", explain = "";
-      if (days === 0) {
-        col = "Rau cải xanh tươi"; spoil = "Mới bắt đầu muối";
-        explain = "💡 Vừa xếp rau và đổ nước muối ấm. Hãy kéo thanh <strong>Thời gian muối</strong> lên <strong>2 ngày</strong> để quan sát quá trình lên men lactic!";
-      } else if (spoilRisk) {
-        col = "Dưa bị khú, nổi váng trắng!"; spoil = "Rất cao (Hỏng)";
-        explain = `⚠️ <strong>Dưa bị hỏng / nổi váng:</strong> ${!pSubmerged ? "Rau nổi trên mặt nước tiếp xúc O₂ làm nấm mốc và vi khuẩn hiếu khí gây thối phát triển! " : ""}${saltTooLow ? "Nồng độ muối quá thấp (<30 g/L) không ức chế được vi khuẩn gây thối! " : ""}Cần <strong>nén chặt ngập nước</strong> và pha chuẩn <strong>60 g muối + 20 g đường / 1L nước</strong>.`;
-      } else if (saltTooHigh) {
-        col = "Quá mặn, lâu chua"; spoil = "Thấp nhưng mặn chát";
-        explain = `⚠️ <strong>Nồng độ muối quá cao (${salt} g/L):</strong> Áp suất thẩm thấu cao gây co nguyên sinh, kìm hãm cả vi khuẩn lactic làm dưa rất lâu chua và quá mặn.`;
-      } else if (ph <= 4.5 && wilt === "wilted" && saltOk && sugar >= 10) {
-        col = days <= 3 ? "Vàng ươm, giòn ngon!" : "Vàng đậm, hơi chua gắt";
-        spoil = "An toàn ★★★★★";
-        explain = `✅ <strong>Dưa chua đạt chuẩn (pH = ${ph.toFixed(1)})!</strong> Phơi héo giúp rau giòn, đường cung cấp nguồn carbon cho vi khuẩn lactic lên men nhanh tạo acid, nước ngập + vật nặng nén tạo môi trường kị khí ngăn VSV gây thối.`;
-      } else {
-        col = wilt === "fresh" ? "Vàng nhạt, kém giòn" : wilt === "dry" ? "Dai khô, xơ cứng" : "Đang chuyển vàng";
-        spoil = "Trung bình";
-        explain = `💡 ${wilt === "fresh" ? "Rau chưa phơi héo còn nhiều nước nên dưa kém giòn. " : wilt === "dry" ? "Phơi quá khô làm rau bị dai. " : ""}${sugar < 10 ? "Thiếu đường nên vi khuẩn lactic lên men chậm. " : ""}Thông số chuẩn SGK tr.139: <strong>phơi hơi héo + 60 g muối + 20 g đường/1L nước + nén ngập 2 ngày</strong>.`;
+    // Texture biểu tượng Biohazard ☣ cho hộp mẫu sinh học
+    function createBiohazardTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 160;
+      const g = c.getContext("2d");
+      const grd = g.createLinearGradient(0, 0, 0, 160);
+      grd.addColorStop(0, "#fbbf24");
+      grd.addColorStop(1, "#f97316");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = "#7c2d12";
+      g.lineWidth = 8;
+      g.strokeRect(6, 6, 244, 148);
+      g.fillStyle = "#1e1b4b";
+      g.font = "bold 92px sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("☣", 128, 86);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Texture màn hình Laptop phòng lab mini
+    function createLaptopScreenTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 160;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0f2557";
+      g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 3;
+      g.strokeRect(6, 6, 244, 148);
+      // Vẽ vòng tế bào cyan
+      g.fillStyle = "rgba(34, 211, 238, 0.25)";
+      g.beginPath(); g.arc(82, 80, 42, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#22d3ee"; g.lineWidth = 3;
+      g.beginPath(); g.arc(82, 80, 32, 0, Math.PI * 2); g.stroke();
+      // Cột dữ liệu DNA
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = i % 2 === 0 ? "#38bdf8" : "#34d399";
+        g.fillRect(145, 28 + i * 19, 86, 9);
       }
+      return new THREE.CanvasTexture(c);
+    }
 
-      document.getElementById("pPh").textContent = ph.toFixed(1);
-      document.getElementById("pColor").textContent = col;
-      document.getElementById("pSpoil").textContent = spoil;
-      document.getElementById("pExplain").innerHTML = explain;
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createLabFloorTexture(),
+      roughness: 0.16,
+      metalness: 0.22
+    });
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: createWallPanelTexture(),
+      roughness: 0.4,
+      metalness: 0.12
+    });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e2b58, roughness: 0.28, metalness: 0.55 });
+    const brushedMetalMat = new THREE.MeshStandardMaterial({ color: 0x47558c, roughness: 0.3, metalness: 0.45 });
+    const labWhiteMat = new THREE.MeshStandardMaterial({ color: 0xeef2ff, roughness: 0.22, metalness: 0.12 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x263466, roughness: 0.32, metalness: 0.5 });
+    const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const neonAquaMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    const neonAmberMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+    const neonGoldMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const neonEmeraldMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
 
-      // Draw Pickle Jar + Bacteria Balance
-      const c = document.getElementById("pickleCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+    // Sàn gạch phòng lab sáng bóng (14 × 18)
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 18), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
 
-      // Left jar
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(10, 10, 250, 275);
-      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(65, 58, 140, 188, 18); ctx.stroke();
-      // Brine
-      ctx.fillStyle = spoilRisk ? "rgba(180, 83, 9, 0.22)" : "rgba(254, 240, 138, 0.42)";
-      ctx.fillRect(68, 92, 134, 151);
-      // Cabbage pieces
-      const vegColor = spoilRisk ? "#713f12" : days === 0 ? "#16a34a" : ph < 4.6 ? "#ca8a04" : "#65a30d";
-      ctx.fillStyle = vegColor;
-      const startY = pSubmerged ? 128 : 76;
-      for (let i = 0; i < 16; i++) {
-        ctx.fillRect(78 + (i % 4) * 28, startY + Math.floor(i / 4) * 26, 22, 18);
-      }
-      // Weight stone
-      if (pSubmerged) {
-        ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.roundRect(84, 104, 102, 18, 8); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("Vật nặng nén dưa", 93, 117);
-      } else if (spoilRisk) {
-        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(68, 86, 134, 12);
-        ctx.fillStyle = "#e11d48"; ctx.font = "bold 10.5px sans-serif"; ctx.fillText("Váng nấm mốc!", 96, 82);
-      }
-      ctx.fillStyle = "#0f766e"; ctx.fillRect(62, 42, 146, 16);
+    // Đường dẫn ánh sáng xanh cyan trên sàn
+    const walkwayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.26 });
+    const mainWalkway = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 14.2), walkwayMat);
+    mainWalkway.rotation.x = -Math.PI / 2;
+    mainWalkway.position.set(0, 0.012, 0.2);
+    scene.add(mainWalkway);
 
-      // Right bar comparison: Lactic vs Spoilage
-      const bx = 300;
-      const lacticPct = spoilRisk ? 28 : saltTooHigh ? 25 : Math.min(96, Math.round(20 + days * lacticRate * 32));
-      const badPct = spoilRisk ? 78 : Math.max(4, 100 - lacticPct - 15);
-      ctx.fillStyle = "#1e293b"; ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
-      ctx.fillText("Hệ vi sinh vật trong vại dưa chua", bx, 46);
+    function createFloorArrow(x, z, rotY) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.42); shape.lineTo(-0.28, 0.05); shape.lineTo(-0.1, 0.05);
+      shape.lineTo(-0.1, -0.35); shape.lineTo(0.1, -0.35); shape.lineTo(0.1, 0.05); shape.lineTo(0.28, 0.05);
+      shape.closePath();
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.72 }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = rotY;
+      mesh.position.set(x, 0.018, z);
+      scene.add(mesh);
+    }
+    createFloorArrow(0, 5.4, 0);
+    createFloorArrow(0, 2.6, 0);
+    createFloorArrow(-2.6, 2.4, Math.PI / 2);
+    createFloorArrow(2.6, 2.4, -Math.PI / 2);
+    createFloorArrow(0, -3.4, 0);
+    createFloorArrow(-2.6, -3.4, Math.PI / 2);
+    createFloorArrow(2.6, -3.4, -Math.PI / 2);
 
-      const bars = [
-        { lbl: "Vi khuẩn lactic (Có lợi — tạo vị chua thơm)", val: lacticPct, col: "#0d9488" },
-        { lbl: "VSV gây thối & Nấm mốc (Gây khú/váng)", val: badPct, col: "#e11d48" },
-        { lbl: "Độ giòn & Màu vàng đẹp của rau cải", val: wilt === "wilted" && !spoilRisk ? Math.min(95, 45 + days * 22) : 35, col: "#f59e0b" }
-      ];
-      bars.forEach((b, idx) => {
-        const y = 85 + idx * 62;
-        ctx.fillStyle = "#334155"; ctx.font = "600 12px Be Vietnam Pro, sans-serif";
-        ctx.fillText(`${b.lbl}: ${b.val}%`, bx, y);
-        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.roundRect(bx, y + 10, 340, 16, 8); ctx.fill();
-        ctx.fillStyle = b.col; ctx.beginPath(); ctx.roundRect(bx, y + 10, Math.max(8, b.val * 3.4), 16, 8); ctx.fill();
+    // 4 bức tường bao quanh
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.2, 0.4), wallMat);
+    backWall.position.set(0, 2.6, -8.5);
+    scene.add(backWall);
+
+    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.2, 0.4), wallMat);
+    frontWall.position.set(0, 2.6, 9.2);
+    scene.add(frontWall);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 18), wallMat);
+    leftWall.position.set(-6.8, 2.6, 0.35);
+    scene.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 18), wallMat);
+    rightWall.position.set(6.8, 2.6, 0.35);
+    scene.add(rightWall);
+
+    // Dải đèn LED cam/vàng ấm chạy viền trên tường (giống dải LED cam nổi bật trong ảnh mẫu)
+    const warmStripBack = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.12, 0.08), neonAmberMat);
+    warmStripBack.position.set(0, 4.48, -8.26);
+    scene.add(warmStripBack);
+    [-6.56, 6.56].forEach(xPos => {
+      const warmSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 17.0), neonAmberMat);
+      warmSide.position.set(xPos, 4.48, 0.35);
+      scene.add(warmSide);
+      const cyanBase = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 17.2), neonCyanMat);
+      cyanBase.position.set(xPos, 0.08, 0.35);
+      scene.add(cyanBase);
+    });
+    const backBaseStrip = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.1, 0.08), neonCyanMat);
+    backBaseStrip.position.set(0, 0.08, -8.26);
+    scene.add(backBaseStrip);
+
+    // Trần vòm công nghệ sáng với các đèn panel cyan & dải LED cam ấm
+    const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.38, metalness: 0.3 });
+    const ceilingDeck = new THREE.Mesh(new THREE.PlaneGeometry(14, 18), ceilingMat);
+    ceilingDeck.rotation.x = Math.PI / 2;
+    ceilingDeck.position.y = 5.2;
+    scene.add(ceilingDeck);
+
+    // Các đèn trần LED chữ nhật phát sáng cyan rực rỡ
+    for (let z = -6.0; z <= 6.5; z += 3.0) {
+      [-3.2, 3.2].forEach(lx => {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.65), neonCyanMat);
+        panel.position.set(lx, 5.12, z);
+        scene.add(panel);
+      });
+      const centerPanel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.5), neonGoldMat);
+      centerPanel.position.set(0, 5.12, z);
+      scene.add(centerPanel);
+    }
+
+    // Dầm dọc & trụ cột công nghệ viền LED giữa các màn hình
+    [-5.3, 5.3].forEach(xPos => {
+      const longBeam = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 17.6), darkMetalMat);
+      longBeam.position.set(xPos, 4.98, 0.35);
+      scene.add(longBeam);
+    });
+
+    function createTechArchPillar(zPos) {
+      [-6.46, 6.46].forEach(xPos => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.46, 5.05, 0.5), darkMetalMat);
+        col.position.set(xPos, 2.52, zPos);
+        scene.add(col);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.7, 0.1), neonCyanMat);
+        led.position.set(xPos + (xPos < 0 ? 0.24 : -0.24), 2.45, zPos);
+        scene.add(led);
+        const capB = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 0.66), labWhiteMat);
+        capB.position.set(xPos, 0.11, zPos);
+        scene.add(capB);
+        const capT = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.66), labWhiteMat);
+        capT.position.set(xPos, 4.9, zPos);
+        scene.add(capT);
+      });
+      const archCurve = new THREE.Mesh(new THREE.TorusGeometry(6.46, 0.14, 10, 32, Math.PI), darkMetalMat);
+      archCurve.position.set(0, 4.45, zPos);
+      archCurve.scale.set(1, 0.14, 1);
+      scene.add(archCurve);
+
+      const archNeon = new THREE.Mesh(new THREE.TorusGeometry(6.38, 0.04, 8, 32, Math.PI), neonCyanMat);
+      archNeon.position.set(0, 4.42, zPos);
+      archNeon.scale.set(1, 0.14, 1);
+      scene.add(archNeon);
+    }
+    createTechArchPillar(5.4);
+    createTechArchPillar(-0.5);
+    createTechArchPillar(-6.5);
+
+    // ==========================================
+    // 2B. LỒNG KÍNH TRỤ TRÒN PHÁT SÁNG TRUNG TÂM (BIO-CONTAINMENT TANK + vk1-3d.glb)
+    // ==========================================
+    const holoGroup = new THREE.Group();
+    holoGroup.position.set(0, 0, -0.5);
+    scene.add(holoGroup);
+
+    // Đế máy nhiều tầng màu xanh tím công nghệ + vòng LED cyan
+    const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.32, 0.16, 24), darkMetalMat);
+    pedBase.position.y = 0.08;
+    holoGroup.add(pedBase);
+
+    const pedMid = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.12, 0.34, 24), brushedMetalMat);
+    pedMid.position.y = 0.33;
+    holoGroup.add(pedMid);
+
+    const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.0, 0.1, 24), darkMetalMat);
+    pedTop.position.y = 0.55;
+    holoGroup.add(pedTop);
+
+    const pedRingBot = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.025, 10, 40), neonAquaMat);
+    pedRingBot.rotation.x = Math.PI / 2; pedRingBot.position.y = 0.16;
+    holoGroup.add(pedRingBot);
+
+    const pedRingTop = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.03, 10, 40), neonAquaMat);
+    pedRingTop.rotation.x = Math.PI / 2; pedRingTop.position.y = 0.61;
+    holoGroup.add(pedRingTop);
+
+    // Thân lồng kính trụ tròn trong suốt phát sáng cyan (tỉ lệ gọn cao đến 2.02m không che Màn hình 3)
+    const containmentGlass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 0.88, 1.32, 32, 1, true),
+      new THREE.MeshStandardMaterial({
+        color: 0x67e8f9, roughness: 0.06, metalness: 0.15,
+        transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+      })
+    );
+    containmentGlass.position.y = 1.26;
+    holoGroup.add(containmentGlass);
+
+    // Quầng sáng năng lượng xanh cyan bên trong lồng kính
+    const holoBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.76, 0.76, 1.26, 24, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x22d3ee, transparent: true, opacity: 0.13,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    holoBeam.position.y = 1.26;
+    holoGroup.add(holoBeam);
+
+    // Nắp trên lồng kính kiểu Sci-Fi có vòng LED cyan + đèn cam báo hiệu
+    const capBottomRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.028, 10, 40), neonAquaMat);
+    capBottomRing.rotation.x = Math.PI / 2; capBottomRing.position.y = 1.92;
+    holoGroup.add(capBottomRing);
+
+    const tankCap = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.02, 0.18, 24), darkMetalMat);
+    tankCap.position.y = 2.02;
+    holoGroup.add(tankCap);
+
+    const tankCapGlow = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.018, 8, 36), neonAmberMat);
+    tankCapGlow.rotation.x = Math.PI / 2; tankCapGlow.position.y = 2.06;
+    holoGroup.add(tankCapGlow);
+
+    // 4 thanh giằng mảnh ngoài lồng kính
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.38, 8), brushedMetalMat);
+      rod.position.set(Math.cos(a) * 0.92, 1.26, Math.sin(a) * 0.92);
+      holoGroup.add(rod);
+    }
+
+    // 2 vòng năng lượng quay quanh mẫu vi khuẩn bên trong lồng kính
+    const energyRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.72, 0.015, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.78 })
+    );
+    energyRing1.position.y = 1.26;
+    energyRing1.rotation.set(0.45, 0, 0.2);
+    holoGroup.add(energyRing1);
+
+    const energyRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.6, 0.012, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.72 })
+    );
+    energyRing2.position.y = 1.26;
+    energyRing2.rotation.set(-0.55, 0.4, -0.25);
+    holoGroup.add(energyRing2);
+
+    // Bọt khí & hạt năng lượng bay lên bên trong lồng kính trung tâm
+    const tankBubbles = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.032, 8, 8);
+    const centerBubbleMat = new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(bubbleGeo, centerBubbleMat);
+      const a = Math.random() * Math.PI * 2;
+      const rad = 0.25 + Math.random() * 0.5;
+      b.position.set(Math.cos(a) * rad, 0.68 + Math.random() * 1.15, Math.sin(a) * rad);
+      holoGroup.add(b);
+      tankBubbles.push({
+        mesh: b, speed: 0.25 + Math.random() * 0.35,
+        baseX: b.position.x, baseZ: b.position.z,
+        phase: Math.random() * Math.PI * 2, minY: 0.66, maxY: 1.84
       });
     }
 
-    function downloadPracticeReport() {
-      const a5 = document.getElementById("rep5a").value.trim() || "(Chưa điền)";
-      const b5 = document.getElementById("rep5b").value.trim() || "(Chưa điền)";
-      const txt = `BÁO CÁO THỰC HÀNH BÀI 23 - SINH HỌC 10 (KNTT)\nNgày lập: ${new Date().toLocaleString("vi-VN")}\n\n` +
-        `1. Mục đích: Quan sát tế bào vi khuẩn lactic trong sữa chua; thực hành làm sữa chua và dưa chua đúng quy trình.\n` +
-        `2. Trả lời câu hỏi 5a (Sữa chua):\n${a5}\n\n` +
-        `3. Trả lời câu hỏi 5b (Dưa chua):\n${b5}\n`;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["\uFEFF" + txt], { type: "text/plain;charset=utf-8;" }));
-      a.download = "BaoCaoThucHanh_Bai23_Sinh10.txt";
-      a.click();
+    // Container cho model vi khuẩn 3D (vk1-3d.glb có giải mã EXT_meshopt_compression)
+    const bacteriaHolder = new THREE.Group();
+    bacteriaHolder.position.y = 1.26;
+    holoGroup.add(bacteriaHolder);
+
+    const fallbackBac = new THREE.Group();
+    const fbMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.15 });
+    const fbBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 16), fbMat);
+    fbBody.rotation.z = Math.PI / 2;
+    fallbackBac.add(fbBody);
+    [-0.21, 0.21].forEach(cx => {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), fbMat);
+      cap.position.x = cx;
+      fallbackBac.add(cap);
+    });
+    bacteriaHolder.add(fallbackBac);
+
+    if (typeof THREE.GLTFLoader === "function") {
+      const gltfLoader = new THREE.GLTFLoader();
+      if (typeof MeshoptDecoder !== "undefined") {
+        gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+      }
+      gltfLoader.load(
+        "../../assets/models/vk1-3d.glb",
+        (gltf) => {
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 1.05 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.sub(center.multiplyScalar(scale));
+          bacteriaHolder.remove(fallbackBac);
+          bacteriaHolder.add(model);
+        },
+        undefined,
+        () => {}
+      );
     }
 
-    // ==================== QUIZ + EMAIL WEBHOOK ====================
-    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
-    const LESSON_LABEL = "Bài 23: Thực hành nghiên cứu VSV & Làm sản phẩm lên men";
-    let isSubmitted = false, lastReportData = null;
+    // ==========================================
+    // 2C. CÁC BÀN THÍ NGHIỆM PHÒNG LAB ĐẦY ĐỦ ĐẠO CỤ (KÍNH HIỂN VI, BÌNH TAM GIÁC, ĐĨA PETRI, LAPTOP, BIOHAZARD)
+    // ==========================================
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe, roughness: 0.08, metalness: 0.1,
+      transparent: true, opacity: 0.34, depthWrite: false
+    });
+    const biohazardTex = createBiohazardTexture();
+    const laptopScreenTex = createLaptopScreenTexture();
 
-    const mcqData = [
-      { id: "q1", question: "Câu 1: Khi chuẩn bị tiêu bản quan sát vi khuẩn trong sữa chua (SGK tr.139), ta pha loãng 1 thìa sữa chua không đường với bao nhiêu nước cất?", options: ["1 mL nước cất.", "10 mL nước cất.", "100 mL nước cất.", "Không cần pha loãng."], correct: 1, explanation: "Bước 1 (SGK tr.139): Lấy 1 thìa sữa chua không đường đã ngâm ở 40–45°C trong 8–12 giờ, pha loãng với 10 mL nước cất." },
-      { id: "q2", question: "Câu 2: Khi làm sữa chua, vì sao hộp sữa chua giống lấy từ tủ lạnh cần để hết lạnh trước khi pha vào hỗn hợp sữa ấm?", options: ["Để tăng vị ngọt cho sữa.", "Để tránh sốc nhiệt lạnh làm giảm hoạt tính của vi khuẩn lactic giống.", "Để tiêu diệt hết vi khuẩn trong sữa chua.", "Để sữa đổi sang màu vàng."], correct: 1, explanation: "Đợi sữa chua hết lạnh giúp vi khuẩn lactic thích nghi tốt với nhiệt độ ấm, lên men đồng đều và nhanh đông tụ (SGK tr.138–139)." },
-      { id: "q3", question: "Câu 3: Vì sao không được dùng nước đang sôi (100°C) để trộn trực tiếp với sữa chua giống?", options: ["Vì nước sôi làm tan đường quá nhanh.", "Vì nhiệt độ quá cao sẽ tiêu diệt (làm chết) vi khuẩn lactic có trong sữa chua giống.", "Vì làm sữa chua quá chua.", "Vì làm giảm áp suất thẩm thấu."], correct: 1, explanation: "Vi khuẩn lactic là VSV ưa ấm; nước sôi sẽ làm biến tính protein và tiêu diệt vi khuẩn khiến sữa không thể lên men." },
-      { id: "q4", question: "Câu 4: Nguyên nhân trực tiếp làm sữa chuyển từ trạng thái lỏng sang đông tụ sánh mịn khi ủ làm sữa chua là:", options: ["Đường lactose kết tinh thành tinh thể cứng.", "Vi khuẩn lactic lên men đường tạo lactic acid làm giảm pH khiến protein sữa đông tụ.", "Nước trong sữa bốc hơi hoàn toàn.", "Vi khuẩn tiết ra tinh bột làm đặc sữa."], correct: 1, explanation: "Lactic acid làm giảm độ pH của sữa (~4,5), làm biến tính và đông tụ protein casein trong sữa." },
-      { id: "q5", question: "Câu 5: Khi làm dưa chua theo SGK tr.139, nước muối dưa được pha theo tỉ lệ chuẩn nào cho 1 lít nước ấm?", options: ["1 thìa muối hạt + 3 thìa đường.", "3 thìa muối hạt (~60 g) + 1 thìa đường (~20 g).", "10 thìa muối hạt + không cần đường.", "Chỉ dùng nước lã không muối, không đường."], correct: 1, explanation: "Bước 2 (SGK tr.139): 1 lít nước đun sôi để ấm hoà với 3 thìa muối hạt (~60 g) và 1 thìa đường (~20 g)." },
-      { id: "q6", question: "Câu 6: Mục đích của việc đổ nước muối ngập quá mặt rau và dùng vật nặng nén chặt khi muối dưa là:", options: ["Cung cấp thật nhiều khí O₂ cho rau quang hợp.", "Tạo môi trường kị khí cho vi khuẩn lactic hoạt động và hạn chế VSV hiếu khí gây thối, nấm mốc.", "Làm rau nhanh bị nhũn mềm.", "Giảm hoàn toàn lượng muối trong nước."], correct: 1, explanation: "Nén ngập mặt rau tạo môi trường kị khí thuận lợi cho vi khuẩn lactic, ngăn nấm mốc/vi khuẩn gây khú tiếp xúc với không khí." },
-      { id: "q7", question: "Câu 7: Trong quy trình làm dưa chua, bước cho thêm 1 thìa đường (~20 g) nhằm mục đích gì?", options: ["Cung cấp nguồn thức ăn (carbon) ban đầu giúp vi khuẩn lactic phát triển nhanh tạo acid.", "Tiêu diệt vi khuẩn lactic.", "Làm dưa không bao giờ bị chua.", "Tạo màu xanh đậm cho rau cải."], correct: 0, explanation: "Thêm một lượng nhỏ đường tạo cơ chất ban đầu cho vi khuẩn lactic lên men nhanh chóng sinh lactic acid, giúp dưa nhanh chua và áp chế VSV gây thối." },
-      { id: "q8", question: "Câu 8: Khi tìm hiểu các sản phẩm công nghệ vi sinh vật (Mục III.1 SGK tr.138), học sinh cần phân biệt rõ những thông tin nào?", options: ["Chỉ cần chụp ảnh bao bì sản phẩm.", "Nguồn nguyên liệu, nguồn vi sinh vật, sản phẩm chính, sản phẩm phụ và quy trình công nghệ sản xuất.", "Chỉ cần biết giá bán trên thị trường.", "Chỉ cần biết màu sắc của sản phẩm."], correct: 1, explanation: "SGK tr.138 nêu rõ: cần phân biệt nguồn nguyên liệu, nguồn vi sinh vật, sản phẩm chính, sản phẩm phụ và quy trình công nghệ sản xuất." }
+    // Helper dựng bình tam giác (Erlenmeyer flask) dung dịch phát sáng rực rỡ
+    function createFlask(x, y, z, colorHex, scale = 1) {
+      const fg = new THREE.Group();
+      fg.position.set(x, y, z);
+      fg.scale.setScalar(scale);
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.13, 0.24, 16), glassMat);
+      cone.position.y = 0.12; fg.add(cone);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.11, 14), glassMat);
+      neck.position.y = 0.29; fg.add(neck);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 14), labWhiteMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.345; fg.add(rim);
+      const liq = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.072, 0.118, 0.11, 16),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.55, roughness: 0.2 })
+      );
+      liq.position.y = 0.06; fg.add(liq);
+      return fg;
+    }
+
+    // Helper dựng đĩa Petri phát sáng
+    function createPetriDish(x, y, z, colorHex) {
+      const pg = new THREE.Group();
+      pg.position.set(x, y, z);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.032, 20), glassMat);
+      dish.position.y = 0.016; pg.add(dish);
+      const agar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.115, 0.016, 20),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.45, roughness: 0.25 })
+      );
+      agar.position.y = 0.012; pg.add(agar);
+      return pg;
+    }
+
+    // Helper dựng Kính hiển vi 3D kiểu hoạt hình khoa học (trắng + xanh tím)
+    function createMicroscope(x, y, z, rotY = 0) {
+      const mg = new THREE.Group();
+      mg.position.set(x, y, z); mg.rotation.y = rotY;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.34), darkMetalMat);
+      base.position.y = 0.03; mg.add(base);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.42, 0.09), labWhiteMat);
+      arm.position.set(0, 0.25, -0.1); arm.rotation.x = 0.22; mg.add(arm);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.18), labWhiteMat);
+      head.position.set(0, 0.45, -0.02); mg.add(head);
+      [-0.03, 0.03].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.16, 10), darkMetalMat);
+        eye.position.set(ex, 0.54, -0.06); eye.rotation.x = -0.45; mg.add(eye);
+      });
+      const stage = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.22), darkMetalMat);
+      stage.position.set(0, 0.21, 0.04); mg.add(stage);
+      const slide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 0.055), neonAquaMat);
+      slide.position.set(0, 0.23, 0.04); mg.add(slide);
+      return mg;
+    }
+
+    // Helper dựng Giá ống nghiệm nhiều màu
+    function createTestTubeRack(x, y, z, rotY = 0) {
+      const rg = new THREE.Group();
+      rg.position.set(x, y, z); rg.rotation.y = rotY;
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.14), brushedMetalMat);
+      b1.position.y = 0.018; rg.add(b1);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.025, 0.12), brushedMetalMat);
+      b2.position.y = 0.18; rg.add(b2);
+      [-0.25, 0.25].forEach(px => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.1), darkMetalMat);
+        post.position.set(px, 0.1, 0); rg.add(post);
+      });
+      [0x22d3ee, 0xec4899, 0xfb923c, 0xfacc15].forEach((col, i) => {
+        const tx = -0.165 + i * 0.11;
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.32, 10), glassMat);
+        tube.position.set(tx, 0.18, 0); rg.add(tube);
+        const liq = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.022, 0.15, 10),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55 })
+        );
+        liq.position.set(tx, 0.11, 0); rg.add(liq);
+      });
+      return rg;
+    }
+
+    // BÀN LAB 1 (Góc phải cuối phòng: Kính hiển vi + Giá ống nghiệm + Bình tam giác cyan/hồng/xanh lá + Đĩa Petri + Laptop + Hộp Biohazard)
+    const benchR = new THREE.Group();
+    benchR.position.set(4.15, 0, -7.35);
+    scene.add(benchR);
+    const deskBaseR = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.86, 0.92), brushedMetalMat);
+    deskBaseR.position.y = 0.43; benchR.add(deskBaseR);
+    const deskTopR = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.08, 1.02), labWhiteMat);
+    deskTopR.position.y = 0.9; benchR.add(deskTopR);
+    const deskLedR = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.03, 1.04), neonCyanMat);
+    deskLedR.position.y = 0.85; benchR.add(deskLedR);
+
+    benchR.add(createMicroscope(-0.92, 0.94, -0.08, 0.28));
+    benchR.add(createTestTubeRack(-0.35, 0.94, -0.15, 0));
+    benchR.add(createFlask(0.14, 0.94, 0.12, 0x22d3ee, 1.05));
+    benchR.add(createFlask(0.46, 0.94, -0.18, 0xec4899, 0.95));
+    benchR.add(createFlask(0.76, 0.94, -0.14, 0x84cc16, 1.0));
+    benchR.add(createPetriDish(-0.22, 0.94, 0.26, 0xec4899));
+    benchR.add(createPetriDish(0.08, 0.94, 0.32, 0x38bdf8));
+
+    // Hộp Biohazard ☣ cam rực trên bàn phải
+    const bioBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.26, 0.26),
+      new THREE.MeshStandardMaterial({ map: biohazardTex, roughness: 0.35 })
+    );
+    bioBox.position.set(1.0, 1.07, 0.2);
+    benchR.add(bioBox);
+
+    // Laptop phòng lab mở trên bàn
+    const lapGroup = new THREE.Group();
+    lapGroup.position.set(0.54, 0.94, 0.22);
+    lapGroup.rotation.y = -0.35;
+    const lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.3), darkMetalMat);
+    lapBase.position.y = 0.012; lapGroup.add(lapBase);
+    const lapLid = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.02), darkMetalMat);
+    lapLid.position.set(0, 0.15, -0.14); lapLid.rotation.x = -0.22; lapGroup.add(lapLid);
+    const lapScr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.24), new THREE.MeshBasicMaterial({ map: laptopScreenTex }));
+    lapScr.position.set(0, 0.15, -0.126); lapScr.rotation.x = -0.22; lapGroup.add(lapScr);
+    benchR.add(lapGroup);
+
+    // Kệ đựng chai lọ hóa chất nhiều màu gắn bên cạnh bàn phải
+    const shelfR = new THREE.Group();
+    shelfR.position.set(5.95, 0, -7.45);
+    scene.add(shelfR);
+    const shelfBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.35, 0.45), labWhiteMat);
+    shelfBody.position.y = 1.175; shelfR.add(shelfBody);
+    [0.55, 1.15, 1.75].forEach((sy, rowIdx) => {
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.46, 0.38), darkMetalMat);
+      recess.position.set(0, sy, 0.06); shelfR.add(recess);
+      const colors = [0x22d3ee, 0xec4899, 0xfb923c, 0x84cc16];
+      for (let b = 0; b < 4; b++) {
+        const col = colors[(b + rowIdx) % 4];
+        const bottle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.055, 0.24, 10),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.2 })
+        );
+        bottle.position.set(-0.27 + b * 0.18, sy - 0.08, 0.1);
+        shelfR.add(bottle);
+      }
+    });
+
+    // BÀN LAB 2 + CHUỖI XOẮN KÉP DNA 3D (Góc trái cuối phòng)
+    const dnaGroup = new THREE.Group();
+    dnaGroup.position.set(-4.0, 0, -7.45);
+    scene.add(dnaGroup);
+
+    const dnaPed = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.24, 20), darkMetalMat);
+    dnaPed.position.y = 0.12; dnaGroup.add(dnaPed);
+    const dnaRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.025, 8, 28), neonAquaMat);
+    dnaRing.rotation.x = Math.PI / 2; dnaRing.position.y = 0.25; dnaGroup.add(dnaRing);
+
+    const dnaHelix = new THREE.Group();
+    dnaHelix.position.y = 0.48; dnaGroup.add(dnaHelix);
+    const nucGeo = new THREE.SphereGeometry(0.068, 10, 10);
+    const rungGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.72, 6);
+    const matStrandA = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.2 });
+    const matStrandB = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.65, roughness: 0.2 });
+    const matRung = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 18; i++) {
+      const y = i * 0.175, angle = i * 0.52, rad = 0.36;
+      const sA = new THREE.Mesh(nucGeo, matStrandA);
+      sA.position.set(Math.cos(angle) * rad, y, Math.sin(angle) * rad); dnaHelix.add(sA);
+      const sB = new THREE.Mesh(nucGeo, matStrandB);
+      sB.position.set(Math.cos(angle + Math.PI) * rad, y, Math.sin(angle + Math.PI) * rad); dnaHelix.add(sB);
+      const rung = new THREE.Mesh(rungGeo, matRung);
+      rung.position.set(0, y, 0); rung.rotation.z = Math.PI / 2; rung.rotation.y = -angle; dnaHelix.add(rung);
+    }
+
+    // 2 Cột Bio-Tank phụ đặt gọn ở góc trái cuối phòng và 2 góc lối vào
+    function createSideBioTank(x, z, liquidColor) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.36, 20), darkMetalMat);
+      base.position.y = 0.18; g.add(base);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.56, 0.3, 20), darkMetalMat);
+      cap.position.y = 4.15; g.add(cap);
+      const rMat = new THREE.MeshBasicMaterial({ color: liquidColor });
+      [0.37, 3.98].forEach(ry => {
+        const r = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.024, 8, 28), rMat);
+        r.rotation.x = Math.PI / 2; r.position.y = ry; g.add(r);
+      });
+      const liq = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 3.55, 20),
+        new THREE.MeshBasicMaterial({ color: liquidColor, transparent: true, opacity: 0.25, depthWrite: false })
+      );
+      liq.position.y = 2.18; g.add(liq);
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3.6, 24), glassMat);
+      glass.position.y = 2.18; g.add(glass);
+      const bMat = new THREE.MeshBasicMaterial({ color: liquidColor, transparent: true, opacity: 0.85 });
+      for (let i = 0; i < 10; i++) {
+        const b = new THREE.Mesh(bubbleGeo, bMat);
+        const a = Math.random() * Math.PI * 2, rad = 0.14 + Math.random() * 0.22;
+        b.position.set(Math.cos(a) * rad, 0.5 + Math.random() * 3.2, Math.sin(a) * rad);
+        g.add(b);
+        tankBubbles.push({
+          mesh: b, speed: 0.35 + Math.random() * 0.45,
+          baseX: b.position.x, baseZ: b.position.z,
+          phase: Math.random() * Math.PI * 2, minY: 0.48, maxY: 3.85
+        });
+      }
+      scene.add(g);
+    }
+    createSideBioTank(-5.85, -7.35, 0x22d3ee);
+    createSideBioTank(-5.85, 7.6, 0x34d399);
+    createSideBioTank(5.85, 7.6, 0xfb923c);
+
+    // ==========================================
+    // 2D. MÔ HÌNH PHÂN TỬ 3D LƠ LỬNG TRÊN KHÔNG (GIỐNG ẢNH MẪU)
+    // ==========================================
+    const floatingMolecules = [];
+    function createFloatingMolecule(x, y, z) {
+      const mg = new THREE.Group();
+      mg.position.set(x, y, z);
+      const atomGeo = new THREE.SphereGeometry(0.11, 12, 12);
+      const bondMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+      const atomColors = [0x2563eb, 0x22d3ee, 0xec4899, 0x38bdf8, 0x6366f1];
+      const pts = [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.32, 0.22, 0.12),
+        new THREE.Vector3(-0.3, 0.24, -0.1),
+        new THREE.Vector3(0.18, -0.3, -0.18),
+        new THREE.Vector3(-0.24, -0.22, 0.22)
+      ];
+      pts.forEach((p, idx) => {
+        const m = new THREE.Mesh(atomGeo, new THREE.MeshStandardMaterial({
+          color: atomColors[idx], emissive: atomColors[idx], emissiveIntensity: 0.45, roughness: 0.2
+        }));
+        m.position.copy(p);
+        mg.add(m);
+        if (idx > 0) {
+          const dist = p.length();
+          const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, dist, 6), bondMat);
+          bond.position.copy(p).multiplyScalar(0.5);
+          bond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
+          mg.add(bond);
+        }
+      });
+      scene.add(mg);
+      floatingMolecules.push({ group: mg, baseY: y, phase: Math.random() * 6.28 });
+    }
+    createFloatingMolecule(-3.5, 3.65, -4.6);
+    createFloatingMolecule(3.5, 3.65, -4.6);
+    createFloatingMolecule(-3.2, 3.7, 3.4);
+    createFloatingMolecule(3.2, 3.7, 3.4);
+
+    // ==========================================
+    // 2E. HẠT BỤI SÁNG SINH HỌC BAY TRONG KHÔNG GIAN
+    // ==========================================
+    const bioCount = 140;
+    const bioPos = new Float32Array(bioCount * 3);
+    for (let i = 0; i < bioCount; i++) {
+      bioPos[i * 3] = (Math.random() - 0.5) * 12.2;
+      bioPos[i * 3 + 1] = 0.3 + Math.random() * 4.5;
+      bioPos[i * 3 + 2] = -7.6 + Math.random() * 15.6;
+    }
+    const bioGeo = new THREE.BufferGeometry();
+    bioGeo.setAttribute("position", new THREE.BufferAttribute(bioPos, 3));
+    const bioParticles = new THREE.Points(
+      bioGeo,
+      new THREE.PointsMaterial({
+        color: 0xa5f3fc, size: 0.065, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    scene.add(bioParticles);
+
+    // ==========================================
+    // 3. TẠO 5 MÀN HÌNH TƯƠNG TÁC TRONG KHÔNG GIAN 3D
+    // ==========================================
+    const screenConfigs = [
+      // Màn hình 1: Tường trái (khung giữa cột 5.4 và -0.5)
+      { pos: new THREE.Vector3(-6.45, 2.1, 2.4), rotY: Math.PI / 2, viewPos: new THREE.Vector3(-2.3, 1.7, 2.4), lookAt: new THREE.Vector3(-6.45, 2.05, 2.4) },
+      // Màn hình 2: Chính giữa tường cuối phòng
+      { pos: new THREE.Vector3(0, 2.38, -8.15), rotY: 0, viewPos: new THREE.Vector3(0, 1.7, -4.0), lookAt: new THREE.Vector3(0, 2.32, -8.15) },
+      // Màn hình 3: Tường phải (Luyện tập)
+      { pos: new THREE.Vector3(6.45, 2.1, 2.4), rotY: -Math.PI / 2, viewPos: new THREE.Vector3(2.3, 1.7, 2.4), lookAt: new THREE.Vector3(6.45, 2.05, 2.4) }
     ];
 
-    const dragWords = ["10 mL nước cất", "40×", "50°C đến 55°C", "40°C", "8 đến 10 giờ", "3 thìa muối (~60 g)", "1 thìa đường (~20 g)", "2 ngày"];
-    let selectedChip = null;
+    const screenMeshes = [];
 
-    function initQuiz() {
-      const letters = ["A", "B", "C", "D"];
-      document.getElementById("mcq-container").innerHTML = mcqData.map(item => `
-        <div class="q-block">
-          <div class="q-text">${item.question}</div>
-          <div class="opt-grid">
-            ${item.options.map((opt, idx) => `
-              <label class="opt-label" id="lbl-${item.id}-${idx}">
-                <input type="radio" name="${item.id}" value="${idx}">
-                <span><strong>${letters[idx]}.</strong> ${opt}</span>
-              </label>`).join("")}
-          </div>
-          <div class="exp-box" id="exp-${item.id}"></div>
-        </div>`).join("");
+    function screenHasContent(data) {
+      if (data.type === "html") return Boolean(data.html && data.html.trim());
+      if (data.type === "youtube") return true; // Luôn sẵn sàng (có video hoặc khung chờ gợi ý từ khóa)
+      return Boolean(data.url && data.url.trim());
+    }
 
-      const bank = document.getElementById("word-bank");
-      [...dragWords].sort(() => Math.random() - 0.5).forEach((w, i) => {
-        const chip = document.createElement("div");
-        chip.className = "drag-chip"; chip.textContent = w; chip.dataset.word = w; chip.id = "chip-" + i;
-        chip.onclick = () => {
-          if (isSubmitted) return;
-          if (selectedChip === chip) { chip.classList.remove("selected"); selectedChip = null; }
-          else { document.querySelectorAll(".drag-chip").forEach(c => c.classList.remove("selected")); chip.classList.add("selected"); selectedChip = chip; }
-        };
-        bank.appendChild(chip);
-      });
+    function generateScreenCanvasTexture(data, index) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 640;
+      const ctx = canvas.getContext("2d");
 
-      document.querySelectorAll(".drop-zone").forEach(zone => {
-        zone.onclick = () => {
-          if (isSubmitted) return;
-          if (selectedChip) {
-            if (zone.dataset.chipId) { const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block"; }
-            zone.textContent = selectedChip.dataset.word; zone.dataset.value = selectedChip.dataset.word; zone.dataset.chipId = selectedChip.id; zone.classList.add("filled");
-            selectedChip.style.display = "none"; selectedChip.classList.remove("selected"); selectedChip = null;
-          } else if (zone.dataset.chipId) {
-            const old = document.getElementById(zone.dataset.chipId); if (old) old.style.display = "inline-block";
-            zone.textContent = "Chọn thông số"; delete zone.dataset.value; delete zone.dataset.chipId; zone.classList.remove("filled");
-          }
-        };
+      const grad = ctx.createLinearGradient(0, 0, 1024, 640);
+      grad.addColorStop(0, "#172554");
+      grad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 640);
+
+      const isQuiz = index === 2;
+      ctx.strokeStyle = isQuiz ? "#34d399" : "#38bdf8";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 984, 600);
+
+      ctx.fillStyle = isQuiz ? "#059669" : "#0284c7";
+      ctx.beginPath(); ctx.roundRect(50, 48, 235, 54, 14); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`MÀN HÌNH ${index + 1}`, 167, 84);
+
+      const hasContent = screenHasContent(data);
+      const badgeText = data.type === "youtube" ? (extractYouTubeId(data.youtubeUrl) ? "🎬 VIDEO YOUTUBE" : "🎬 CHỜ LINK YT") : (hasContent ? "✓ ĐÃ SẴN SÀNG" : "CHƯA GẮN NỘI DUNG");
+      ctx.fillStyle = hasContent ? "#059669" : "#475569";
+      ctx.beginPath(); ctx.roundRect(700, 48, 274, 54, 14); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 23px sans-serif";
+      ctx.fillText(badgeText, 837, 84);
+
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center";
+      wrapText(ctx, data.title, 512, 222, 880, 54);
+
+      ctx.fillStyle = hasContent ? (isQuiz ? "rgba(16, 185, 129, 0.92)" : "rgba(14, 165, 233, 0.92)") : "rgba(100, 116, 139, 0.7)";
+      ctx.beginPath(); ctx.arc(512, 415, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.moveTo(492, 382); ctx.lineTo(492, 448); ctx.lineTo(548, 415); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 25px sans-serif";
+      ctx.fillText("Chạm hoặc nhấp chuột vào màn hình để mở tương tác", 512, 550);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "", currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[n] + " ";
+          currentY += lineHeight;
+        } else line = testLine;
+      }
+      ctx.fillText(line.trim(), x, currentY);
+    }
+
+    screenConfigs.forEach((cfg, idx) => {
+      const group = new THREE.Group();
+      group.position.copy(cfg.pos);
+      group.rotation.y = cfg.rotY;
+
+      const isQuiz = idx === 2;
+      const rimMat = isQuiz ? neonEmeraldMat : neonCyanMat;
+
+      // Khung viền 3D nổi kim loại nhiều lớp (Bezel màn hình cảm ứng thật)
+      const backPlate = new THREE.Mesh(new THREE.BoxGeometry(4.52, 2.98, 0.14), darkMetalMat);
+      backPlate.position.z = -0.04;
+      group.add(backPlate);
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(4.32, 2.78, 0.18), brushedMetalMat);
+      group.add(frame);
+
+      // Thanh viền nổi 4 cạnh (bezel nổi phía trước)
+      const topBezel = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.12, 0.24), darkMetalMat);
+      topBezel.position.set(0, 1.35, 0.04); group.add(topBezel);
+      const botBezel = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.14, 0.28), darkMetalMat);
+      botBezel.position.set(0, -1.36, 0.06); group.add(botBezel);
+      const leftBezel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.76, 0.24), darkMetalMat);
+      leftBezel.position.set(-2.12, 0, 0.04); group.add(leftBezel);
+      const rightBezel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.76, 0.24), darkMetalMat);
+      rightBezel.position.set(2.12, 0, 0.04); group.add(rightBezel);
+
+      // Đèn LED viền phát sáng quanh khung màn hình
+      const glowTop = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.04, 0.06), rimMat);
+      glowTop.position.set(0, 1.44, 0.08); group.add(glowTop);
+      const glowBot = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.04, 0.06), rimMat);
+      glowBot.position.set(0, -1.46, 0.08); group.add(glowBot);
+      const glowL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.92, 0.06), rimMat);
+      glowL.position.set(-2.22, 0, 0.08); group.add(glowL);
+      const glowR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.92, 0.06), rimMat);
+      glowR.position.set(2.22, 0, 0.08); group.add(glowR);
+
+      // Màn hình cảm ứng hiển thị nội dung
+      const tex = generateScreenCanvasTexture(screensData[idx], idx);
+      const display = new THREE.Mesh(new THREE.PlaneGeometry(4.06, 2.52), new THREE.MeshBasicMaterial({ map: tex }));
+      display.position.z = 0.11;
+      display.userData = { screenIndex: idx };
+      group.add(display);
+
+      scene.add(group);
+      screenMeshes.push(display);
+    });
+
+    function updateAllScreenTextures() {
+      screenMeshes.forEach((mesh, idx) => {
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = generateScreenCanvasTexture(screensData[idx], idx);
+        mesh.material.needsUpdate = true;
       });
     }
 
-    document.getElementById("quiz-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (isSubmitted) return;
-      const name = document.getElementById("student-name").value.trim();
-      const className = document.getElementById("student-class").value.trim();
-      if (!name || !className) { alert("Em hãy nhập đầy đủ Họ và tên và Lớp trước khi nộp bài nhé!"); document.getElementById("student-name").focus(); return; }
+    // ==========================================
+    // 4. ĐIỀU KHIỂN DI CHUYỂN (WASD + MŨI TÊN + D-PAD + XOAY CHUỘT/VUỐT)
+    // ==========================================
+    let yaw = 0, pitch = 0;
+    const keysPressed = {};
+    let autoMoveTarget = null, autoLookTarget = null;
 
-      isSubmitted = true; quizCompleted = true; updateProgress();
-      let totalScore = 0, correctItems = 0; const wrongList = []; const letters = ["A", "B", "C", "D"];
+    window.addEventListener("keydown", (e) => {
+      if (document.querySelector(".modal-backdrop.open")) return;
+      keysPressed[e.code] = true;
+      autoMoveTarget = null;
+    });
+    window.addEventListener("keyup", (e) => { keysPressed[e.code] = false; });
 
-      mcqData.forEach((item, idx) => {
-        const sel = document.querySelector(`input[name="${item.id}"]:checked`);
-        const userVal = sel ? parseInt(sel.value, 10) : -1;
-        document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
-        const exp = document.getElementById("exp-" + item.id);
-        if (userVal === item.correct) {
-          totalScore += 0.75; correctItems++;
-          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
-          exp.className = "exp-box correct"; exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
-        } else {
-          wrongList.push(`Câu ${idx + 1}`);
-          if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--rose-100)";
-          document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--green-100)";
-          exp.className = "exp-box wrong"; exp.innerHTML = `<strong>❌ Chưa đúng (Đáp án ${letters[item.correct]}):</strong> ${item.explanation}`;
-        }
-        exp.style.display = "block";
+    document.querySelectorAll(".dpad-btn[data-key]").forEach((btn) => {
+      const key = btn.getAttribute("data-key");
+      const startMove = (e) => { e.preventDefault(); keysPressed[key] = true; btn.classList.add("pressed"); autoMoveTarget = null; };
+      const endMove = (e) => { e.preventDefault(); keysPressed[key] = false; btn.classList.remove("pressed"); };
+      btn.addEventListener("mousedown", startMove);
+      btn.addEventListener("mouseup", endMove);
+      btn.addEventListener("mouseleave", endMove);
+      btn.addEventListener("touchstart", startMove, { passive: false });
+      btn.addEventListener("touchend", endMove, { passive: false });
+    });
+    document.getElementById("btn-look-reset").addEventListener("click", () => { pitch = 0; });
+
+    let isDragging = false, dragDistance = 0, prevPointer = { x: 0, y: 0 };
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function onPointerDown(cx, cy) { isDragging = true; dragDistance = 0; prevPointer = { x: cx, y: cy }; }
+    function onPointerMove(cx, cy) {
+      if (!isDragging) return;
+      const dx = cx - prevPointer.x, dy = cy - prevPointer.y;
+      dragDistance += Math.hypot(dx, dy);
+      yaw -= dx * 0.0042;
+      pitch = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, pitch - dy * 0.0035));
+      prevPointer = { x: cx, y: cy };
+      autoLookTarget = null;
+    }
+    function onPointerUp(cx, cy) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragDistance < 8) {
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(screenMeshes);
+        if (hits.length > 0) openScreenModal(hits[0].object.userData.screenIndex);
+      }
+    }
+
+    renderer.domElement.addEventListener("mousedown", (e) => onPointerDown(e.clientX, e.clientY));
+    window.addEventListener("mousemove", (e) => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", (e) => onPointerUp(e.clientX, e.clientY));
+    renderer.domElement.addEventListener("touchstart", (e) => { if (e.touches.length === 1) onPointerDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    renderer.domElement.addEventListener("touchmove", (e) => { if (e.touches.length === 1) onPointerMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    renderer.domElement.addEventListener("touchend", (e) => { if (e.changedTouches.length === 1) onPointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+
+    function flyToScreen(idx) {
+      const cfg = screenConfigs[idx];
+      autoMoveTarget = cfg.viewPos.clone();
+      autoLookTarget = cfg.lookAt.clone();
+      highlightNavItem(idx);
+    }
+    document.getElementById("btn-reset-pos").addEventListener("click", () => {
+      autoMoveTarget = INITIAL_POS.clone();
+      autoLookTarget = new THREE.Vector3(0, 1.8, -6);
+    });
+
+    // ==========================================
+    // 5. SIDEBAR, MỤC TIÊU TỰ HỌC & MỞ MÀN HÌNH
+    // ==========================================
+    const sidebarPanel = document.getElementById("sidebar-panel");
+    const sidebarList = document.getElementById("sidebar-list");
+    const interactPrompt = document.getElementById("interact-prompt");
+    let nearestScreenIndex = -1;
+
+    document.getElementById("sidebar-toggle").addEventListener("click", () => {
+      sidebarPanel.classList.toggle("collapsed");
+      document.getElementById("sidebar-arrow").textContent = sidebarPanel.classList.contains("collapsed") ? "▲" : "▼";
+    });
+
+    function renderSidebar() {
+      sidebarList.innerHTML = "";
+      screensData.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "nav-item";
+        btn.dataset.idx = idx;
+        const ok = screenHasContent(item);
+        btn.innerHTML = `
+          <span class="nav-badge">${idx + 1}</span>
+          <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.title}</span>
+          <span style="font-size:11px; color:${ok ? '#34d399' : '#64748b'};">●</span>
+        `;
+        btn.addEventListener("click", () => {
+          flyToScreen(idx);
+          if (window.innerWidth <= 768) sidebarPanel.classList.add("collapsed");
+        });
+        sidebarList.appendChild(btn);
       });
+    }
 
-      let dragWrong = 0;
-      document.querySelectorAll(".drop-zone").forEach(zone => {
-        if ((zone.dataset.value || "") === zone.dataset.answer) { totalScore += 0.5; correctItems++; zone.style.background = "var(--green-100)"; }
-        else { dragWrong++; zone.style.background = "var(--rose-100)"; wrongList.push(zone.dataset.label); }
-      });
-      const expDrag = document.getElementById("exp-drag");
-      expDrag.className = `exp-box ${dragWrong === 0 ? "correct" : "wrong"}`;
-      expDrag.innerHTML = `<strong>${dragWrong === 0 ? "✅ Hoàn hảo Phần 2!" : "📘 Thông số chuẩn Phần 2:"}</strong> (1) 10 mL nước cất – 40×; (2) 50°C đến 55°C – 40°C – 8 đến 10 giờ; (3) 3 thìa muối (~60 g) – 1 thìa đường (~20 g) – 2 ngày.`;
-      expDrag.style.display = "block";
+    function highlightNavItem(idx) {
+      document.querySelectorAll(".nav-item").forEach((el, i) => el.classList.toggle("active", i === idx));
+    }
 
-      const finalScore = Math.round(totalScore * 10) / 10;
-      document.getElementById("final-score").textContent = `${finalScore}/10`;
-      document.getElementById("correct-count").textContent = `Đúng ${correctItems}/16 ý`;
-      document.getElementById("feedback-message").textContent = finalScore >= 8 ? "🌟 Xuất sắc! Em đã nắm vững quy trình thực hành Bài 23!" : "👍 Em đã hoàn thành bài tự đánh giá — xem kỹ giải thích bên dưới nhé!";
-      const wrongEl = document.getElementById("wrong-questions");
-      if (wrongList.length) { wrongEl.innerHTML = `<strong>❌ Các câu/ô cần ôn lại:</strong><br>${wrongList.join(", ")}`; }
-      else { wrongEl.style.background = "var(--green-100)"; wrongEl.style.color = "#14532d"; wrongEl.innerHTML = "<strong>✅ Em đã trả lời đúng toàn bộ 16/16 ý!</strong>"; }
-      wrongEl.style.display = "block";
+    interactPrompt.addEventListener("click", () => {
+      if (nearestScreenIndex >= 0) openScreenModal(nearestScreenIndex);
+    });
 
-      document.getElementById("submitQuizBtn").style.display = "none";
-      const resPanel = document.getElementById("result-panel");
-      resPanel.style.display = "block"; resPanel.scrollIntoView({ behavior: "smooth" });
+    // Mục tiêu tự học modal
+    const goalsModal = document.getElementById("goals-modal-backdrop");
+    document.getElementById("btn-goals").addEventListener("click", () => goalsModal.classList.add("open"));
+    document.getElementById("btn-close-goals").addEventListener("click", () => goalsModal.classList.remove("open"));
+    document.getElementById("btn-done-goals").addEventListener("click", () => goalsModal.classList.remove("open"));
+    document.querySelectorAll(".goal-cb").forEach(cb => cb.addEventListener("change", updateGoalLabel));
+    function updateGoalLabel() {
+      const all = document.querySelectorAll(".goal-cb");
+      const done = [...all].filter(c => c.checked).length;
+      document.getElementById("goal-progress-lbl").textContent = `Mục tiêu (${done}/${all.length})`;
+    }
 
-      lastReportData = {
-        timestamp: new Date().toLocaleString("vi-VN"),
-        name: name, className: className, lesson: LESSON_LABEL,
-        score: finalScore, correctCount: `${correctItems}/16`,
-        wrongDetails: `[Bài 23] ${wrongList.length ? wrongList.join(", ") : "Không có"}`
+    // Trình trích xuất ID Video YouTube & tạo trang phát kèm câu hỏi định hướng
+    function extractYouTubeId(input) {
+      if (!input) return "";
+      const s = input.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function buildYouTubeDoc(data) {
+      const vid = extractYouTubeId(data.youtubeUrl);
+      const notes = (data.youtubeNotes || "").trim().split("\n").filter(Boolean);
+      const notesHtml = notes.length
+        ? `<div style="margin-top:16px; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; padding:14px 16px;">
+             <h3 style="margin:0 0 8px 0; font-size:14px; color:#b45309;">🧭 Câu hỏi định hướng tự học khi xem video:</h3>
+             <div style="font-size:13.5px; color:#78350f; line-height:1.65;">${notes.map(l => `<div>• ${escapeHtml(l)}</div>`).join("")}</div>
+           </div>`
+        : "";
+      const playerHtml = vid
+        ? `<div style="position:relative; width:100%; padding-top:56.25%; border-radius:16px; overflow:hidden; background:#000; box-shadow:0 12px 30px rgba(0,0,0,0.25);">
+             <iframe src="https://www.youtube.com/embed/${vid}?rel=0" style="position:absolute; inset:0; width:100%; height:100%; border:0;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+           </div>`
+        : `<div style="background:linear-gradient(135deg,#0f172a,#1e293b); color:#e2e8f0; border-radius:16px; padding:34px 20px; text-align:center; border:2px dashed #38bdf8;">
+             <div style="font-size:40px; margin-bottom:8px;">🎬</div>
+             <h3 style="margin:0 0 8px 0; color:#f8fafc;">Khung chờ Video YouTube — ${escapeHtml(data.title)}</h3>
+             <p style="font-size:13.5px; color:#cbd5e1; max-width:560px; margin:0 auto;">Giáo viên bấm <b>🔐 Admin → ✏️ Gắn / Sửa mô phỏng &amp; YouTube</b> để dán link YouTube thật và lưu đồng bộ lên Google Apps Script Cloud.</p>
+             <div style="margin-top:12px; font-size:12.5px; color:#7dd3fc;">Từ khóa gợi ý: <b>"Sinh học 10 Bài 23 ${escapeHtml(data.title)}"</b></div>
+           </div>`;
+      return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+        <style>body{margin:0;padding:18px;font-family:'Segoe UI',system-ui,sans-serif;background:#f4fbf9;color:#1e293b}.wrap{max-width:920px;margin:0 auto}</style>
+        </head><body><div class="wrap"><h2 style="margin:0 0 12px 0; color:#0f766e; font-size:1.2rem;">🎬 ${escapeHtml(data.title)}</h2>${playerHtml}${notesHtml}</div></body></html>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    const simModalBackdrop = document.getElementById("sim-modal-backdrop");
+    const simIframe = document.getElementById("sim-iframe");
+    const emptySimState = document.getElementById("empty-sim-state");
+    const adminEditorDrawer = document.getElementById("admin-editor-drawer");
+    const btnToggleEditor = document.getElementById("btn-toggle-editor");
+
+    function openScreenModal(idx) {
+      currentEditingIndex = idx;
+      const data = screensData[idx];
+      document.getElementById("modal-screen-title").textContent = `Màn hình ${idx + 1}: ${data.title}`;
+      btnToggleEditor.style.display = isAdmin ? "inline-block" : "none";
+      adminEditorDrawer.classList.remove("open");
+
+      loadContentIntoIframe(data);
+
+      document.getElementById("edit-title").value = data.title || "";
+      document.getElementById("edit-type").value = data.type || "url";
+      document.getElementById("edit-url").value = data.url || "";
+      document.getElementById("edit-html").value = data.html || "";
+      document.getElementById("edit-youtube-url").value = data.youtubeUrl || "";
+      document.getElementById("edit-youtube-notes").value = data.youtubeNotes || "";
+      toggleEditSourceFields();
+
+      simModalBackdrop.classList.add("open");
+    }
+
+    function loadContentIntoIframe(data) {
+      if (data.type === "youtube") {
+        simIframe.removeAttribute("src");
+        simIframe.srcdoc = buildYouTubeDoc(data);
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else if (data.type === "url" && data.url && data.url.trim()) {
+        simIframe.removeAttribute("srcdoc");
+        simIframe.src = data.url.trim();
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else if (data.type === "html" && data.html && data.html.trim()) {
+        simIframe.removeAttribute("src");
+        simIframe.srcdoc = data.html;
+        simIframe.style.display = "block";
+        emptySimState.style.display = "none";
+      } else {
+        simIframe.removeAttribute("src");
+        simIframe.removeAttribute("srcdoc");
+        simIframe.style.display = "none";
+        emptySimState.style.display = "flex";
+      }
+    }
+
+    document.getElementById("btn-close-sim").addEventListener("click", () => {
+      simModalBackdrop.classList.remove("open");
+      simIframe.removeAttribute("src");
+      simIframe.removeAttribute("srcdoc");
+    });
+
+    document.getElementById("btn-fullscreen-sim").addEventListener("click", () => {
+      if (simIframe.requestFullscreen) simIframe.requestFullscreen();
+      else if (simIframe.webkitRequestFullscreen) simIframe.webkitRequestFullscreen();
+    });
+
+    // ==========================================
+    // 6. LOGIC ADMIN: ĐĂNG NHẬP, GẮN CODE/YOUTUBE & ĐỒNG BỘ CLOUD
+    // ==========================================
+    const loginModalBackdrop = document.getElementById("login-modal-backdrop");
+    const adminPasswordInput = document.getElementById("admin-password-input");
+    const loginError = document.getElementById("login-error");
+    const btnAdminToggle = document.getElementById("btn-admin-toggle");
+    const btnExportHtml = document.getElementById("btn-export-html");
+
+    btnAdminToggle.addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        btnAdminToggle.classList.remove("admin-active");
+        document.getElementById("admin-status-label").textContent = "Admin";
+        btnExportHtml.style.display = "none";
+        btnToggleEditor.style.display = "none";
+        adminEditorDrawer.classList.remove("open");
+      } else {
+        adminPasswordInput.value = "";
+        loginError.style.display = "none";
+        loginModalBackdrop.classList.add("open");
+        setTimeout(() => adminPasswordInput.focus(), 100);
+      }
+    });
+
+    document.getElementById("btn-cancel-login").addEventListener("click", () => loginModalBackdrop.classList.remove("open"));
+
+    function verifyAdminPassword() {
+      if (adminPasswordInput.value.trim() === ADMIN_PASS) {
+        isAdmin = true;
+        loginModalBackdrop.classList.remove("open");
+        btnAdminToggle.classList.add("admin-active");
+        document.getElementById("admin-status-label").textContent = "Admin ✓";
+        btnExportHtml.style.display = "flex";
+        if (simModalBackdrop.classList.contains("open")) btnToggleEditor.style.display = "inline-block";
+        showToast("🔐 Đã bật chế độ Admin (xuanloc)!");
+      } else {
+        loginError.style.display = "block";
+      }
+    }
+    document.getElementById("btn-submit-login").addEventListener("click", verifyAdminPassword);
+    adminPasswordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAdminPassword(); });
+
+    btnToggleEditor.addEventListener("click", () => adminEditorDrawer.classList.toggle("open"));
+
+    function toggleEditSourceFields() {
+      const t = document.getElementById("edit-type").value;
+      document.getElementById("group-url").style.display = t === "url" ? "flex" : "none";
+      document.getElementById("group-youtube").style.display = t === "youtube" ? "flex" : "none";
+      document.getElementById("group-html").style.display = t === "html" ? "flex" : "none";
+    }
+    document.getElementById("edit-type").addEventListener("change", toggleEditSourceFields);
+
+    document.getElementById("upload-html-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { document.getElementById("edit-html").value = ev.target.result; };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    document.getElementById("btn-save-slot").addEventListener("click", () => {
+      const updated = {
+        ...screensData[currentEditingIndex],
+        title: document.getElementById("edit-title").value.trim() || `Màn hình ${currentEditingIndex + 1}`,
+        type: document.getElementById("edit-type").value,
+        url: document.getElementById("edit-url").value.trim(),
+        html: document.getElementById("edit-html").value,
+        youtubeUrl: document.getElementById("edit-youtube-url").value.trim(),
+        youtubeNotes: document.getElementById("edit-youtube-notes").value
       };
-      fetch(WEBHOOK_URL, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(lastReportData)
-      }).then(() => {
-        document.getElementById("status-message").textContent = "✅ Đã gửi kết quả Bài 23 tự động về Gmail giáo viên thành công!";
-      }).catch(() => {
-        document.getElementById("status-message").textContent = "⚠️ Không thể gửi tự động. Em hãy tải file CSV dự phòng gửi giáo viên nhé!";
-      });
+      screensData[currentEditingIndex] = updated;
+      saveLocalScreens();
+      document.getElementById("modal-screen-title").textContent = `Màn hình ${currentEditingIndex + 1}: ${updated.title}`;
+      loadContentIntoIframe(updated);
+      adminEditorDrawer.classList.remove("open");
+      saveRoomToCloud();
     });
 
-    function exportReportCSV() {
-      if (!lastReportData) return;
-      const csv = "\uFEFFThời gian,Bài học,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" +
-        `"${lastReportData.timestamp}","${lastReportData.lesson}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+    document.getElementById("btn-restore-default").addEventListener("click", () => {
+      const def = { ...DEFAULT_SCREENS[currentEditingIndex] };
+      screensData[currentEditingIndex] = def;
+      saveLocalScreens();
+      openScreenModal(currentEditingIndex);
+      saveRoomToCloud();
+    });
+
+    document.getElementById("btn-clear-slot").addEventListener("click", () => {
+      screensData[currentEditingIndex].html = "";
+      screensData[currentEditingIndex].url = "";
+      screensData[currentEditingIndex].youtubeUrl = "";
+      document.getElementById("edit-html").value = "";
+      document.getElementById("edit-url").value = "";
+      document.getElementById("edit-youtube-url").value = "";
+      saveLocalScreens();
+      loadContentIntoIframe(screensData[currentEditingIndex]);
+      saveRoomToCloud();
+    });
+
+    btnExportHtml.addEventListener("click", () => {
+      const docClone = document.documentElement.cloneNode(true);
+      const dataScript = docClone.querySelector("#embedded-screens-data");
+      dataScript.setAttribute("data-use-embedded", "");
+      dataScript.textContent = "\n" + JSON.stringify(screensData, null, 2).replace(/</g, "\\u003c") + "\n  ";
+      const canvasDiv = docClone.querySelector("#canvas-container");
+      if (canvasDiv) canvasDiv.innerHTML = "";
+      docClone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      const blob = new Blob(["<!DOCTYPE html>\n" + docClone.outerHTML], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `KetQua_Bai23_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, "_")}.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.download = "Phong-Trung-Bay-3D-Bai-23.html";
       a.click();
+    });
+
+    // ==========================================
+    // 7. VÒNG LẶP RENDER 3D
+    // ==========================================
+    const clock = new THREE.Clock();
+    const forwardVec = new THREE.Vector3();
+    const rightVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const moveSpeed = 4.5 * dt;
+
+      if (autoMoveTarget) {
+        camera.position.lerp(autoMoveTarget, 0.08);
+        if (camera.position.distanceTo(autoMoveTarget) < 0.08) {
+          camera.position.copy(autoMoveTarget);
+          autoMoveTarget = null;
+        }
+      }
+      if (autoLookTarget) {
+        const dir = autoLookTarget.clone().sub(camera.position).normalize();
+        const targetYaw = Math.atan2(-dir.x, -dir.z);
+        const targetPitch = Math.asin(Math.max(-0.9, Math.min(0.9, dir.y)));
+        let dyaw = targetYaw - yaw;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        yaw += dyaw * 0.1;
+        pitch += (targetPitch - pitch) * 0.1;
+        if (Math.abs(dyaw) < 0.01 && Math.abs(targetPitch - pitch) < 0.01) autoLookTarget = null;
+      }
+
+      camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+      forwardVec.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
+      rightVec.set(Math.cos(yaw), 0, -Math.sin(yaw)).normalize();
+
+      if (keysPressed["KeyW"] || keysPressed["ArrowUp"]) camera.position.addScaledVector(forwardVec, moveSpeed);
+      if (keysPressed["KeyS"] || keysPressed["ArrowDown"]) camera.position.addScaledVector(forwardVec, -moveSpeed);
+      if (keysPressed["KeyA"] || keysPressed["ArrowLeft"]) camera.position.addScaledVector(rightVec, -moveSpeed);
+      if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) camera.position.addScaledVector(rightVec, moveSpeed);
+
+      camera.position.x = Math.max(-5.2, Math.min(5.2, camera.position.x));
+      camera.position.z = Math.max(-6.4, Math.min(8.2, camera.position.z));
+      camera.position.y = 1.7;
+
+      // Tránh đi xuyên qua bệ Hologram trung tâm (x=0, z=-0.5) khi người dùng đi bộ thủ công
+      if (!autoMoveTarget) {
+        const hdx = camera.position.x - 0;
+        const hdz = camera.position.z - (-0.5);
+        const hdist = Math.hypot(hdx, hdz);
+        if (hdist < 1.42 && hdist > 0.001) {
+          camera.position.x = (hdx / hdist) * 1.42;
+          camera.position.z = -0.5 + (hdz / hdist) * 1.42;
+        }
+      }
+
+      // Chuyển động 60fps của các vật thể trang trí Vibrant Sci-Fi Bio-Lab
+      const elapsed = clock.elapsedTime;
+      bacteriaHolder.rotation.y += dt * 0.55;
+      bacteriaHolder.position.y = 1.26 + Math.sin(elapsed * 2.0) * 0.05;
+      energyRing1.rotation.z += dt * 0.7;
+      energyRing1.rotation.y += dt * 0.35;
+      energyRing2.rotation.z -= dt * 0.9;
+      energyRing2.rotation.x += dt * 0.25;
+      dnaHelix.rotation.y += dt * 0.65;
+
+      for (let i = 0; i < floatingMolecules.length; i++) {
+        const m = floatingMolecules[i];
+        m.group.rotation.y += dt * 0.45;
+        m.group.rotation.x += dt * 0.22;
+        m.group.position.y = m.baseY + Math.sin(elapsed * 1.6 + m.phase) * 0.1;
+      }
+
+      for (let i = 0; i < tankBubbles.length; i++) {
+        const b = tankBubbles[i];
+        b.mesh.position.y += b.speed * dt;
+        b.mesh.position.x = b.baseX + Math.sin(elapsed * 2.2 + b.phase) * 0.025;
+        if (b.mesh.position.y > b.maxY) b.mesh.position.y = b.minY;
+      }
+
+      const bArr = bioParticles.geometry.attributes.position.array;
+      for (let i = 0; i < bioCount; i++) {
+        bArr[i * 3 + 1] += dt * 0.16;
+        if (bArr[i * 3 + 1] > 4.8) bArr[i * 3 + 1] = 0.25;
+      }
+      bioParticles.geometry.attributes.position.needsUpdate = true;
+
+      let closestIdx = -1, minDist = 4.6;
+      screenConfigs.forEach((cfg, idx) => {
+        const d = camera.position.distanceTo(cfg.pos);
+        if (d < minDist) { minDist = d; closestIdx = idx; }
+      });
+
+      if (closestIdx !== nearestScreenIndex) {
+        nearestScreenIndex = closestIdx;
+        if (closestIdx >= 0) {
+          interactPrompt.textContent = `👆 Mở Màn hình ${closestIdx + 1}: ${screensData[closestIdx].title}`;
+          interactPrompt.style.display = "block";
+          highlightNavItem(closestIdx);
+        } else {
+          interactPrompt.style.display = "none";
+        }
+      }
+
+      renderer.render(scene, camera);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      drawMicroscope(); updateYogurt(); updatePickle(); initQuiz(); updateProgress();
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    renderSidebar();
+    if (window.innerWidth <= 768) {
+      sidebarPanel.classList.add("collapsed");
+      document.getElementById("sidebar-arrow").textContent = "▲";
+    }
+    syncRoomFromCloud(false);
+    animate();
   </script>
 </body>
 </html>

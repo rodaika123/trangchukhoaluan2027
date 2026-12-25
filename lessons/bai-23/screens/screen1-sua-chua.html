@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 23 — Màn hình 1: Phòng Lab Làm Sữa Chua</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a2036 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .chip { background: rgba(5, 16, 29, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .banner.ok { border-color: #34d399; color: #a7f3d0; }
+    .banner.err { border-color: #f87171; color: #fecaca; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
+    .card { background: rgba(6, 17, 31, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+    .s-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: #22d3ee; cursor: pointer; }
+    .btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(52,211,153,0.65); background: linear-gradient(135deg, rgba(16,185,129,0.38), rgba(5,150,105,0.48)); color: #d1fae5; width: 100%; }
+    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; font-size: 12px; padding: 9px; }
+    .res { display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.48; }
+    .res.ok { display: block; background: rgba(6,78,59,0.72); border: 1px solid #34d399; color: #a7f3d0; }
+    .res.err { display: block; background: rgba(127,29,29,0.75); border: 1px solid #f87171; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🥛 PHÒNG LAB THỰC HÀNH LÀM SỮA CHUA (LÊN MEN LACTIC)</div>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip">Độ pH sữa: <span class="mono" id="hudPh" style="color:#67e8f9;">6.8</span></div>
+          <div class="chip">Độ đông tụ Casein: <span class="mono" id="hudVis" style="color:#34d399;">0%</span></div>
+        </div>
+        <div class="banner" id="banner">🧪 Điều chỉnh nhiệt độ ủ, men cái &amp; thời gian rồi bấm Ủ sữa chua!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="card">
+            <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">THÔNG SỐ Ủ LÊN MEN LACTIC</div>
+            <div><div class="s-row"><span>🌡️ Nhiệt độ ủ</span><span class="mono" id="vT">42°C</span></div><input type="range" id="rT" min="10" max="80" value="42" oninput="syncVals()" /></div>
+            <div><div class="s-row"><span>🦠 Tỉ lệ men cái</span><span class="mono" id="vM">8%</span></div><input type="range" id="rM" min="0" max="20" value="8" oninput="syncVals()" /></div>
+            <div><div class="s-row"><span>⏱️ Thời gian ủ</span><span class="mono" id="vH">7 giờ</span></div><input type="range" id="rH" min="1" max="16" value="7" oninput="syncVals()" /></div>
+            <button class="btn" onclick="startFerment()">▶ Bắt đầu ủ sữa chua</button>
+          </div>
+          <div class="res" id="resBox"></div>
+        </div>
+        <button class="btn btn-ghost" onclick="resetLab()">↺ Pha mẻ sữa mới</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(f1, f2, d = 0.1) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
+        g.gain.setValueAtTime(0.055, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 560, temp = 42, men = 8, hrs = 7, running = false, prog = 0, ph = 6.8, vis = 0, state = "idle";
+    let cells = [];
+    for (let i = 0; i < 30; i++) cells.push({ x: Math.random(), y: Math.random(), a: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8 });
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function syncVals() {
+      temp = +document.getElementById("rT").value;
+      men = +document.getElementById("rM").value;
+      hrs = +document.getElementById("rH").value;
+      document.getElementById("vT").textContent = temp + "°C";
+      document.getElementById("vM").textContent = men + "%";
+      document.getElementById("vH").textContent = hrs + " giờ";
+    }
+
+    function startFerment() {
+      beep(420, 760, 0.12);
+      running = true; prog = 0; ph = 6.8; vis = 0; state = "running";
+      document.getElementById("resBox").className = "res";
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = `⏱️ Đang ủ ở ${temp}°C trong ${hrs} giờ... Quan sát vi khuẩn Lactobacillus & pH!`;
+    }
+
+    function resetLab() {
+      beep(600, 400, 0.07);
+      running = false; prog = 0; ph = 6.8; vis = 0; state = "idle";
+      document.getElementById("resBox").className = "res";
+      document.getElementById("hudPh").textContent = "6.8";
+      document.getElementById("hudVis").textContent = "0%";
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = "🧪 Điều chỉnh nhiệt độ ủ, men cái & thời gian rồi bấm Ủ sữa chua!";
+    }
+
+    function evaluate() {
+      running = false;
+      const box = document.getElementById("resBox"), ban = document.getElementById("banner");
+      if (men === 0) {
+        state = "fail"; beep(200, 110, 0.18);
+        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại:</b> Không có men cái (vi khuẩn lactic) nên sữa không thể lên men đông tụ!";
+        ban.className = "banner err"; ban.textContent = "❌ Sữa vẫn lỏng vì thiếu vi khuẩn lactic!";
+      } else if (temp > 55) {
+        state = "dead"; beep(200, 110, 0.18);
+        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại (Quá nóng >55°C):</b> Nhiệt độ quá cao đã làm chết vi khuẩn lactic trong men cái, sữa không đông!";
+        ban.className = "banner err"; ban.textContent = "🔥 Quá nóng! Vi khuẩn lactic đã chết hết!";
+      } else if (temp < 28) {
+        state = "cold"; beep(220, 140, 0.16);
+        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại (Quá lạnh <28°C):</b> Vi khuẩn lactic bị kìm hãm hoạt động yếu, pH giảm rất chậm nên sữa chưa đông!";
+        ban.className = "banner err"; ban.textContent = "❄️ Quá lạnh! Men hoạt động quá yếu, sữa không đông!";
+      } else if (hrs < 5) {
+        state = "fail"; beep(240, 150, 0.16);
+        box.className = "res err"; box.innerHTML = "❌ <b>Chưa đủ thời gian (<5 giờ):</b> Lactic acid sinh ra chưa đủ hạ pH xuống ~4.5 nên sữa mới hơi sệt!";
+        ban.className = "banner err"; ban.textContent = "⏱️ Thời gian ủ quá ngắn, sữa chưa kịp đông đặc!";
+      } else if (hrs > 11) {
+        state = "sour"; beep(260, 160, 0.16);
+        box.className = "res err"; box.innerHTML = "⚠️ <b>Ủ quá lâu (>11 giờ):</b> pH giảm quá sâu (<3.9) làm sữa chua gắt và bị tách nước (tách váng)!";
+        ban.className = "banner err"; ban.textContent = "⚠️ Sữa quá chua & bị tách nước do ủ quá lâu!";
+      } else if (temp >= 38 && temp <= 46) {
+        state = "ok"; beep(523, 1046, 0.22);
+        box.className = "res ok"; box.innerHTML = "✅ <b>THÀNH CÔNG RỰC RỠ!</b> Ủ ở 40–45°C trong 6–8 giờ giúp <i>Lactobacillus</i> lên men tạo lactic acid hạ pH ≈ 4.5, đông tụ protein <b>casein</b> mịn dẻo, vị chua dịu!";
+        ban.className = "banner ok"; ban.textContent = "🏆 Thành công! Sữa chua đông mịn hoàn hảo (pH ≈ 4.5)!";
+      } else {
+        state = "fail"; beep(240, 160, 0.16);
+        box.className = "res err"; box.innerHTML = "⚠️ <b>Nhiệt độ chưa tối ưu:</b> Hãy chỉnh nhiệt độ ủ chuẩn trong khoảng <b>40–45°C</b> để sữa chua đạt chất lượng tốt nhất!";
+        ban.className = "banner err"; ban.textContent = "⚠️ Nhiệt độ chưa đạt vùng tối ưu 40–45°C!";
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      if (running) {
+        prog += 0.012;
+        const okTemp = temp >= 32 && temp <= 50 && men > 0;
+        const targetPh = okTemp ? Math.max(3.6, 6.8 - (hrs / 7.5) * 2.3) : (temp < 28 ? 6.4 : 6.8);
+        const targetVis = okTemp ? Math.min(100, (hrs / 6.5) * 100) : (temp < 28 ? 15 : 0);
+        ph = 6.8 + (targetPh - 6.8) * Math.min(1, prog);
+        vis = targetVis * Math.min(1, prog);
+        document.getElementById("hudPh").textContent = ph.toFixed(1);
+        document.getElementById("hudVis").textContent = Math.round(vis) + "%";
+        if (prog >= 1) evaluate();
+      }
+
+      // Draw Glass Yogurt Jar
+      const cx = W / 2, cy = H / 2 + 10, jw = Math.min(W * 0.42, 240), jh = Math.min(H * 0.62, 310);
+      ctx.save();
+      // Heat / cold aura
+      if (temp > 55) {
+        const hg = ctx.createRadialGradient(cx, cy, jw * 0.3, cx, cy, jw * 1.1);
+        hg.addColorStop(0, "rgba(239,68,68,0.28)"); hg.addColorStop(1, "transparent");
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, jw * 1.1, 0, 6.28); ctx.fill();
+      } else if (temp < 25) {
+        const cg = ctx.createRadialGradient(cx, cy, jw * 0.3, cx, cy, jw * 1.1);
+        cg.addColorStop(0, "rgba(56,189,248,0.25)"); cg.addColorStop(1, "transparent");
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, jw * 1.1, 0, 6.28); ctx.fill();
+      }
+
+      // Jar body
+      ctx.fillStyle = "rgba(15, 32, 54, 0.72)"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(cx - jw / 2, cy - jh / 2, jw, jh, 28); ctx.fill(); ctx.stroke();
+
+      // Milk / Yogurt fill
+      const creamAlpha = 0.55 + (vis / 100) * 0.42;
+      ctx.fillStyle = state === "sour" ? `rgba(254, 249, 195, ${creamAlpha})` : `rgba(241, 245, 249, ${creamAlpha})`;
+      ctx.beginPath(); ctx.roundRect(cx - jw / 2 + 7, cy - jh * 0.25, jw - 14, jh * 0.75 - 7, 22); ctx.fill();
+
+      // Whey separation layer if overly sour
+      if (state === "sour") {
+        ctx.fillStyle = "rgba(253, 224, 71, 0.5)";
+        ctx.fillRect(cx - jw / 2 + 9, cy - jh * 0.25, jw - 18, 22);
+      }
+
+      // Lactobacillus rods inside milk
+      const alive = temp <= 55 && men > 0;
+      const moveFactor = !alive ? 0 : (temp < 28 ? 0.15 : 1);
+      const visCount = Math.round((men / 20) * cells.length);
+      for (let i = 0; i < visCount; i++) {
+        const c = cells[i];
+        c.a += (Math.random() - 0.5) * 0.1 * moveFactor;
+        c.x = (c.x + Math.cos(c.a) * 0.004 * moveFactor + 1) % 1;
+        c.y = (c.y + Math.sin(c.a) * 0.004 * moveFactor + 1) % 1;
+        const bx = cx - jw / 2 + 22 + c.x * (jw - 44);
+        const by = cy - jh * 0.2 + c.y * (jh * 0.65);
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(c.a);
+        ctx.fillStyle = alive ? "#10b981" : "#ef4444";
+        ctx.beginPath(); ctx.roundRect(-8, -3, 16, 6, 3); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    resize(); syncVals(); loop();
+  </script>
+</body>
+</html>

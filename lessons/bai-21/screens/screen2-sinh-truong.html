@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Màn hình 2: Game "Quản lý Bể Lên Men" — Sinh trưởng quần thể vi khuẩn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #071726; color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .app {
+      width: 100vw; height: 100vh;
+      display: flex; flex-direction: column;
+      padding: 10px 12px; gap: 10px;
+    }
+
+    /* TOP HUD */
+    .hud {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      background: rgba(12, 32, 52, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px; padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .hud-item {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; font-weight: 700;
+    }
+    .hud-val {
+      font-family: 'Consolas', 'JetBrains Mono', monospace;
+      color: #7dd3fc; font-size: 14px; font-weight: 800;
+    }
+    .bar-wrap {
+      width: 94px; height: 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.12s linear; }
+    .bar-nutr { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-tox { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+
+    .timer-pill {
+      display: none; align-items: center; gap: 8px;
+      background: rgba(245, 158, 11, 0.18); border: 1.5px solid #fbbf24;
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; color: #fde047;
+    }
+    .timer-pill.show { display: inline-flex; }
+
+    /* MAIN 60 / 40 SPLIT */
+    .stage {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 3fr 2fr; gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .stage { grid-template-columns: 1fr; grid-template-rows: 1.15fr 1fr; }
+    }
+
+    /* LEFT 60%: BIOREACTOR CANVAS */
+    .tank-wrap {
+      position: relative;
+      background: #091d30;
+      border: 2.5px solid rgba(56, 189, 248, 0.5);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .tank-wrap.danger {
+      border-color: #ef4444;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.75) inset, 0 0 18px rgba(239, 68, 68, 0.6);
+      animation: alarmBlink 0.55s infinite;
+    }
+    @keyframes alarmBlink {
+      0%, 100% { border-color: #ef4444; }
+      50% { border-color: #fca5a5; }
+    }
+    #tankCanvas { width: 100%; height: 100%; display: block; }
+    .tank-badge {
+      position: absolute; top: 10px; left: 12px;
+      background: rgba(7, 23, 38, 0.78); border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: #e0f2fe; pointer-events: none;
+    }
+    .alarm-tag {
+      position: absolute; top: 10px; right: 12px;
+      background: rgba(220, 38, 38, 0.92); color: #fff;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; display: none; pointer-events: none;
+    }
+    .tank-wrap.danger .alarm-tag { display: block; }
+
+    /* RIGHT 40%: CHART + CONTROLS */
+    .right-col {
+      display: flex; flex-direction: column; gap: 10px; min-height: 0;
+    }
+    .chart-card {
+      flex: 1.08; min-height: 0;
+      background: #0b2238; border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    #chartCanvas { width: 100%; flex: 1; min-height: 0; display: block; border-radius: 10px; background: #071828; }
+    .phase-line {
+      font-size: 12.5px; font-weight: 700; color: #a7f3d0;
+      background: rgba(6, 78, 59, 0.45); border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 9px; padding: 5px 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .ctrl-card {
+      flex: 0.92; min-height: 0;
+      background: #0b2238; border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 10px 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+
+    /* Mode Switcher */
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn {
+      padding: 8px 6px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.7); color: #cbd5e1;
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: 0.18s;
+    }
+    .mode-btn.active { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; border-color: #7dd3fc; }
+
+    /* Mode 1 Controls */
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; }
+    select {
+      background: #071828; color: #f8fafc; border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: 12px; font-weight: 600;
+      flex: 1;
+    }
+    input[type="range"] { flex: 1; accent-color: #14b8a6; cursor: pointer; }
+    .spd-group { display: flex; gap: 5px; }
+    .spd-btn {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35);
+      background: #071828; color: #cbd5e1; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .spd-btn.active { background: #0ea5e9; color: #fff; border-color: #7dd3fc; }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 9px 10px; border-radius: 11px; border: none;
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-play { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-reset { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; flex: 0.55; }
+
+    /* Mode 2 Big Game Buttons */
+    .game-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+    .big-btn {
+      border-radius: 14px; border: 2px solid transparent; padding: 10px 8px;
+      font-family: inherit; font-weight: 800; font-size: 13px; color: #fff;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: 0.12s;
+    }
+    .big-btn:active { transform: scale(0.94); }
+    .btn-pump { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; }
+    .btn-drain { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #7dd3fc; }
+    .kbd { font-size: 10.5px; background: rgba(0,0,0,0.3); padding: 1px 7px; border-radius: 6px; font-family: monospace; }
+
+    /* Victory Popup */
+    .popup-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 10, 20, 0.8); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .popup-bg.open { display: flex; }
+    .popup-card {
+      width: min(94vw, 500px); background: #0f172a; border: 2px solid #34d399;
+      border-radius: 20px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .popup-card h2 { color: #34d399; font-size: 1.2rem; margin-bottom: 10px; }
+    .cmp-box {
+      background: rgba(30, 41, 59, 0.9); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .quick-q {
+      background: rgba(245, 158, 11, 0.14); border: 1.5px solid #fbbf24;
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 12px;
+    }
+    .quick-q p { font-size: 13px; font-weight: 700; color: #fef08a; margin-bottom: 8px; }
+    .q-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .q-opt {
+      padding: 7px; border-radius: 8px; border: 1.5px solid #475569;
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .q-opt.ok { background: #059669; border-color: #34d399; }
+    .q-opt.no { background: #dc2626; border-color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP HUD -->
+    <header class="hud">
+      <div class="hud-item">⏱️ t: <span class="hud-val" id="hudTime">0.0h</span></div>
+      <div class="hud-item">🦠 N<sub>t</sub>: <span class="hud-val" id="hudPop">2</span></div>
+      <div class="hud-item">
+        <span>🟢 Dinh dưỡng</span>
+        <div class="bar-wrap"><div class="bar-fill bar-nutr" id="barNutr" style="width:100%"></div></div>
+        <span class="hud-val" id="txtNutr" style="color:#34d399;">100%</span>
+      </div>
+      <div class="hud-item">
+        <span>🔴 Chất độc</span>
+        <div class="bar-wrap"><div class="bar-fill bar-tox" id="barTox" style="width:0%"></div></div>
+        <span class="hud-val" id="txtTox" style="color:#f87171;">0%</span>
+      </div>
+      <div class="timer-pill" id="gameTimerPill">
+        <span>⏳ <span id="gameCountdown">30.0s</span></span>
+        <span>•</span>
+        <span>🏆 <span id="gameScore">0</span></span>
+      </div>
+    </header>
+
+    <!-- MAIN 60 / 40 SPLIT -->
+    <main class="stage">
+      <!-- LEFT 60%: BIOREACTOR CANVAS -->
+      <section class="tank-wrap" id="tankWrap">
+        <canvas id="tankCanvas"></canvas>
+        <div class="tank-badge" id="tankBadge">🧪 Bể nuôi cấy không liên tục</div>
+        <div class="alarm-tag" id="alarmTag">⚠️ NGOÀI VÙNG TỐI ƯU!</div>
+      </section>
+
+      <!-- RIGHT 40%: CHART + CONTROLS -->
+      <section class="right-col">
+        <div class="chart-card">
+          <canvas id="chartCanvas"></canvas>
+          <div class="phase-line" id="phaseLine">📌 Chọn biến số rồi bấm ▶ Chạy để quan sát 4 pha.</div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="btnMode1" onclick="switchMode(1)">🔬 Không liên tục</button>
+            <button class="mode-btn" id="btnMode2" onclick="switchMode(2)">🎮 Liên tục (30s)</button>
+          </div>
+
+          <!-- MODE 1 PANEL -->
+          <div id="panelMode1" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="ctrl-row">
+              <span>Loài:</span>
+              <select id="speciesSel" onchange="resetSim()">
+                <option value="ecoli" selected>E. coli (g = 20 phút)</option>
+                <option value="tb">Vi khuẩn lao (g = 12 giờ)</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span>Ban đầu N<sub>0</sub>: <strong id="n0Lbl" style="color:#7dd3fc;">2</strong></span>
+              <input type="range" id="n0Range" min="1" max="10" value="2" oninput="onN0Change()">
+              <div class="spd-group">
+                <button class="spd-btn active" onclick="setSpeed(1,this)">1×</button>
+                <button class="spd-btn" onclick="setSpeed(2,this)">2×</button>
+                <button class="spd-btn" onclick="setSpeed(4,this)">4×</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-play" id="btnPlay1" onclick="togglePlay1()">▶ Chạy</button>
+              <button class="btn btn-reset" onclick="resetSim()">↺ Đặt lại</button>
+            </div>
+          </div>
+
+          <!-- MODE 2 PANEL (30s CONTINUOUS GAME) -->
+          <div id="panelMode2" style="display:none; flex-direction:column; gap:8px; flex:1;">
+            <div style="font-size:11.5px; color:#fef08a; font-weight:700; text-align:center;">
+              🎯 Giữ Dinh dưỡng &gt;20% &amp; Chất độc &lt;80% suốt 30 giây!
+            </div>
+            <div class="game-actions">
+              <button class="big-btn btn-pump" onclick="pumpNutrient()">
+                <span>💧 Bơm Dinh Dưỡng</span>
+                <span class="kbd">Phím A</span>
+              </button>
+              <button class="big-btn btn-drain" onclick="drainWaste()">
+                <span>♻️ Xả Thải &amp; Thu Hoạch</span>
+                <span class="kbd">Phím D</span>
+              </button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-play" id="btnPlay2" onclick="startOrToggleGame2()">▶ Bắt đầu thử thách 30s</button>
+              <button class="btn btn-reset" onclick="resetSim()">↺</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- VICTORY POPUP -->
+  <div class="popup-bg" id="winPopup">
+    <div class="popup-card">
+      <h2>🏆 Chúc mừng! Em giữ nhịp Bể Lên Men thành công!</h2>
+      <div class="cmp-box">
+        • <strong>Không liên tục:</strong> Không cấp dinh dưỡng, không xả thải → 4 pha (Tiềm phát → Lũy thừa → Cân bằng → Suy vong).<br>
+        • <strong>Liên tục:</strong> Bơm dinh dưỡng &amp; xả thải thường xuyên → Không suy vong, thu sinh khối tối đa (Điểm: <strong id="popScore" style="color:#fde047;">0</strong>).
+      </div>
+      <div class="quick-q">
+        <p>⚡ Tính nhanh: Từ N<sub>0</sub> = 2 tế bào E. coli (g = 20 phút), sau 1 giờ (60 phút) có bao nhiêu tế bào?</p>
+        <div class="q-opts">
+          <button class="q-opt" onclick="checkQuickQ(this, false)">6</button>
+          <button class="q-opt" onclick="checkQuickQ(this, false)">12</button>
+          <button class="q-opt" onclick="checkQuickQ(this, true)">16</button>
+          <button class="q-opt" onclick="checkQuickQ(this, false)">32</button>
+        </div>
+        <div id="quickQMsg" style="font-size:12px; margin-top:7px; font-weight:700;"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-reset" onclick="closePopup()">Đóng</button>
+        <button class="btn btn-play" onclick="closePopup(); resetSim();">↺ Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tankCanvas = document.getElementById("tankCanvas");
+    const tCtx = tankCanvas.getContext("2d");
+    const chartCanvas = document.getElementById("chartCanvas");
+    const cCtx = chartCanvas.getContext("2d");
+
+    let TW = 600, TH = 480, CW = 380, CH = 200;
+    function resizeAll() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tr = tankCanvas.getBoundingClientRect();
+      TW = Math.max(220, tr.width); TH = Math.max(200, tr.height);
+      tankCanvas.width = Math.floor(TW * dpr); tankCanvas.height = Math.floor(TH * dpr);
+      tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cr = chartCanvas.getBoundingClientRect();
+      CW = Math.max(200, cr.width); CH = Math.max(120, cr.height);
+      chartCanvas.width = Math.floor(CW * dpr); chartCanvas.height = Math.floor(CH * dpr);
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeAll);
+
+    // State
+    let mode = 1; // 1 = Batch, 2 = Continuous 30s
+    let running = false;
+    let speedMult = 1;
+    let simTime = 0; // Normalized 0..24 for Mode 1; 0..30s for Mode 2
+    let nutrient = 100;
+    let toxin = 0;
+    let logN = Math.log10(2);
+    let score = 0;
+    let countdown = 30;
+    let won = false;
+    let pumpAnim = 0, drainAnim = 0;
+
+    let history = [];
+    let bacteria = [];
+    let nutrDots = [];
+    let toxDots = [];
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function makeBacterium(x, y) {
+      return {
+        x: x ?? rand(60, TW - 60),
+        y: y ?? rand(75, TH - 75),
+        angle: rand(0, Math.PI * 2),
+        spd: rand(0.5, 1.15),
+        elong: 0, // 0..1 elongation before splitting!
+        dead: false,
+        wobble: rand(0, Math.PI * 2)
+      };
+    }
+
+    function onN0Change() {
+      document.getElementById("n0Lbl").textContent = document.getElementById("n0Range").value;
+      if (!running) resetSim();
+    }
+
+    function setSpeed(s, btn) {
+      speedMult = s;
+      document.querySelectorAll(".spd-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function switchMode(m) {
+      mode = m;
+      document.getElementById("btnMode1").classList.toggle("active", m === 1);
+      document.getElementById("btnMode2").classList.toggle("active", m === 2);
+      document.getElementById("panelMode1").style.display = m === 1 ? "flex" : "none";
+      document.getElementById("panelMode2").style.display = m === 2 ? "flex" : "none";
+      document.getElementById("gameTimerPill").classList.toggle("show", m === 2);
+      document.getElementById("tankBadge").textContent = m === 1 ? "🧪 Bể nuôi cấy không liên tục" : "⚙️ Bể lên men liên tục (30 giây)";
+      resetSim();
+    }
+
+    function resetSim() {
+      running = false; won = false;
+      simTime = 0; countdown = 30; score = 0;
+      pumpAnim = 0; drainAnim = 0;
+      document.getElementById("tankWrap").classList.remove("danger");
+      document.getElementById("btnPlay1").textContent = "▶ Chạy";
+      document.getElementById("btnPlay2").textContent = "▶ Bắt đầu thử thách 30s";
+
+      if (mode === 1) {
+        const n0 = Number(document.getElementById("n0Range").value);
+        nutrient = 100; toxin = 0; logN = Math.log10(n0);
+        history = [{ t: 0, logN, phase: "lag" }];
+        bacteria = Array.from({ length: Math.min(18, Math.max(2, n0 * 2)) }, () => makeBacterium());
+        document.getElementById("phaseLine").textContent = "📌 Bấm ▶ Chạy để xem 4 pha sinh trưởng!";
+      } else {
+        nutrient = 68; toxin = 24; logN = 5.4;
+        history = [{ t: 0, logN: 5.4, ok: true }];
+        bacteria = Array.from({ length: 34 }, () => makeBacterium());
+        document.getElementById("phaseLine").textContent = "🎮 Bấm ▶ Bắt đầu rồi dùng [A] Bơm & [D] Xả giữ vùng vàng!";
+      }
+
+      nutrDots = Array.from({ length: 42 }, () => ({ x: rand(45, TW - 45), y: rand(60, TH - 55), vy: rand(-0.2, 0.25) }));
+      toxDots = Array.from({ length: 10 }, () => ({ x: rand(45, TW - 45), y: rand(60, TH - 55), vy: rand(-0.2, 0.25) }));
+      updateHUD();
+    }
+
+    function togglePlay1() {
+      if (simTime >= 24) resetSim();
+      running = !running;
+      document.getElementById("btnPlay1").textContent = running ? "⏸ Tạm dừng" : "▶ Tiếp tục";
+    }
+
+    function startOrToggleGame2() {
+      if (countdown <= 0) resetSim();
+      running = !running;
+      document.getElementById("btnPlay2").textContent = running ? "⏸ Tạm dừng" : "▶ Tiếp tục 30s";
+    }
+
+    function pumpNutrient() {
+      if (mode !== 2) return;
+      if (!running && countdown === 30) startOrToggleGame2();
+      nutrient = Math.min(100, nutrient + 18);
+      pumpAnim = 18;
+      for (let i = 0; i < 10; i++) {
+        nutrDots.push({ x: TW * 0.28 + rand(-18, 18), y: 26 + rand(0, 20), vy: rand(2.2, 4.2) });
+      }
+      if (nutrDots.length > 75) nutrDots.splice(0, nutrDots.length - 75);
+    }
+
+    function drainWaste() {
+      if (mode !== 2) return;
+      if (!running && countdown === 30) startOrToggleGame2();
+      toxin = Math.max(0, toxin - 18);
+      drainAnim = 18;
+      if (nutrient > 20 && toxin < 80) score += 15;
+      toxDots.splice(0, Math.min(8, toxDots.length));
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (mode === 2) {
+        if (e.code === "KeyA") pumpNutrient();
+        if (e.code === "KeyD") drainWaste();
+      }
+    });
+
+    function formatPop(logVal) {
+      const val = Math.pow(10, logVal);
+      if (val < 10000) return Math.round(val).toLocaleString("vi-VN");
+      return "10^" + logVal.toFixed(1);
+    }
+
+    function updateHUD() {
+      const sp = document.getElementById("speciesSel").value;
+      if (mode === 1) {
+        const displayH = sp === "ecoli" ? simTime * 0.5 : simTime * 12; // E. coli 12h window, TB 288h window
+        document.getElementById("hudTime").textContent = sp === "ecoli" ? `${displayH.toFixed(1)}h` : `${Math.round(displayH)}h`;
+      } else {
+        document.getElementById("hudTime").textContent = `${(30 - countdown).toFixed(1)}s`;
+      }
+      document.getElementById("hudPop").textContent = formatPop(logN);
+      document.getElementById("barNutr").style.width = Math.round(nutrient) + "%";
+      document.getElementById("txtNutr").textContent = Math.round(nutrient) + "%";
+      document.getElementById("barTox").style.width = Math.round(toxin) + "%";
+      document.getElementById("txtTox").textContent = Math.round(toxin) + "%";
+      document.getElementById("gameCountdown").textContent = Math.max(0, countdown).toFixed(1) + "s";
+      document.getElementById("gameScore").textContent = Math.round(score);
+    }
+
+    function checkQuickQ(btn, isOk) {
+      document.querySelectorAll(".q-opt").forEach(b => b.classList.remove("ok", "no"));
+      btn.classList.add(isOk ? "ok" : "no");
+      const m = document.getElementById("quickQMsg");
+      m.style.color = isOk ? "#34d399" : "#fca5a5";
+      m.textContent = isOk
+        ? "✅ Chính xác! n = 60/20 = 3 lần phân chia → Nt = 2 × 2³ = 16 tế bào."
+        : "❌ Chưa đúng! Gợi ý: n = 60/20 = 3 → Nt = 2 × 2³ = 16.";
+    }
+    function closePopup() { document.getElementById("winPopup").classList.remove("open"); }
+
+    // ==================== 60FPS PHYSICS & SIMULATION ====================
+    let lastTs = performance.now();
+    function step(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (pumpAnim > 0) pumpAnim--;
+      if (drainAnim > 0) drainAnim--;
+
+      if (running) {
+        if (mode === 1) {
+          const sp = document.getElementById("speciesSel").value;
+          const spRate = sp === "ecoli" ? 1.0 : 0.45;
+          simTime += dt * 1.15 * speedMult * spRate;
+          if (simTime >= 24) {
+            simTime = 24; running = false;
+            document.getElementById("btnPlay1").textContent = "▶ Chạy lại";
+          }
+
+          const n0 = Number(document.getElementById("n0Range").value);
+          const baseLog = Math.log10(n0);
+          let phase = "lag", note = "";
+          if (simTime < 3.5) {
+            phase = "lag";
+            logN = baseLog + 0.08 * (simTime / 3.5);
+            nutrient = 100 - simTime * 1.5;
+            toxin = simTime * 1.2;
+            note = "1. Tiềm phát: Thích nghi môi trường, tổng hợp enzyme.";
+          } else if (simTime < 11.5) {
+            phase = "log";
+            const p = (simTime - 3.5) / 8;
+            logN = baseLog + 0.08 + p * 5.8;
+            nutrient = Math.max(22, 95 - p * 72);
+            toxin = 4 + p * 46;
+            note = "2. Lũy thừa: Phân đôi cực nhanh theo Nt = N0 × 2^(t/g).";
+          } else if (simTime < 17) {
+            phase = "stat";
+            const p = (simTime - 11.5) / 5.5;
+            logN = baseLog + 5.88 + Math.sin(simTime * 2.5) * 0.04;
+            nutrient = Math.max(8, 22 - p * 14);
+            toxin = 50 + p * 28;
+            note = "3. Cân bằng: Số tế bào sinh ra bằng số chết đi.";
+          } else {
+            phase = "death";
+            const p = (simTime - 17) / 7;
+            logN = Math.max(baseLog + 1.2, baseLog + 5.88 - p * 3.8);
+            nutrient = Math.max(2, 8 - p * 6);
+            toxin = Math.min(98, 78 + p * 20);
+            note = "4. Suy vong: Dinh dưỡng cạn, chất độc cao, tế bào chết.";
+          }
+          document.getElementById("phaseLine").textContent = note;
+          if (!history.length || simTime - history[history.length - 1].t >= 0.2) {
+            history.push({ t: simTime, logN, phase });
+          }
+
+          // Sync visual bacterial division & death
+          const targetCount = Math.min(68, Math.max(3, Math.round(Math.pow(logN, 1.85) * 1.8)));
+          if (phase === "log" && bacteria.length < targetCount) {
+            // Elongate & split an active living cell!
+            const parent = bacteria.find(b => !b.dead);
+            if (parent) {
+              parent.elong += dt * 3.2 * speedMult;
+              if (parent.elong >= 1) {
+                parent.elong = 0;
+                bacteria.push(makeBacterium(parent.x + rand(-14, 14), parent.y + rand(-14, 14)));
+              }
+            }
+          } else if (phase === "death") {
+            const deadTarget = Math.round(bacteria.length * ((simTime - 17) / 7) * 0.75);
+            let curDead = bacteria.filter(b => b.dead).length;
+            for (const b of bacteria) {
+              if (!b.dead && curDead < deadTarget) { b.dead = true; curDead++; }
+            }
+          }
+        } else {
+          // MODE 2: 30s Continuous Bioreactor Mini-game
+          countdown -= dt;
+          simTime = 30 - Math.max(0, countdown);
+          nutrient = Math.max(0, nutrient - dt * 7.8);
+          toxin = Math.min(100, toxin + dt * 7.2);
+
+          const inZone = nutrient > 20 && toxin < 80;
+          document.getElementById("tankWrap").classList.toggle("danger", !inZone);
+
+          if (inZone) {
+            logN += (5.8 - logN) * dt * 2.2 + Math.sin(simTime * 4) * 0.01;
+            score += dt * 12;
+            document.getElementById("phaseLine").textContent = "✅ Đang trong Vùng Vàng tối ưu — Bơm [A] & Xả [D] giữ nhịp!";
+            // Occasional cell division in optimal zone
+            if (bacteria.length < 44 && Math.random() < 0.04) {
+              const p = bacteria[0];
+              if (p) bacteria.push(makeBacterium(p.x + rand(-12, 12), p.y + rand(-12, 12)));
+            }
+            bacteria.forEach(b => b.dead = false);
+          } else {
+            logN = Math.max(2.5, logN - dt * 1.4);
+            document.getElementById("phaseLine").textContent = nutrient <= 20
+              ? "🚨 THIẾU DINH DƯỠNG! Bấm ngay [A] Bơm Dinh Dưỡng!"
+              : "🚨 CHẤT ĐỘC QUÁ CAO! Bấm ngay [D] Xả Thải & Thu Hoạch!";
+            const alive = bacteria.find(b => !b.dead);
+            if (alive && Math.random() < 0.08) alive.dead = true;
+          }
+
+          if (!history.length || simTime - history[history.length - 1].t >= 0.25) {
+            history.push({ t: simTime, logN, ok: inZone });
+          }
+
+          if (countdown <= 0 && !won) {
+            countdown = 0; running = false; won = true;
+            document.getElementById("tankWrap").classList.remove("danger");
+            document.getElementById("popScore").textContent = Math.round(score);
+            document.getElementById("btnPlay2").textContent = "▶ Chơi lại 30s";
+            document.getElementById("winPopup").classList.add("open");
+          }
+        }
+        updateHUD();
+      }
+
+      // Animate swimming bacteria & particles
+      bacteria.forEach(b => {
+        b.wobble += 0.14;
+        if (b.dead) {
+          b.y = Math.min(TH - 32, b.y + 0.45);
+          return;
+        }
+        b.angle += (Math.random() - 0.5) * 0.14;
+        const speedScale = running ? (mode === 1 ? 0.8 + speedMult * 0.25 : 1.1) : 0.45;
+        b.x += Math.cos(b.angle) * b.spd * speedScale;
+        b.y += Math.sin(b.angle) * b.spd * speedScale;
+        if (b.x < 42 || b.x > TW - 42) b.angle = Math.PI - b.angle;
+        if (b.y < 58 || b.y > TH - 46) b.angle = -b.angle;
+        b.x = Math.max(38, Math.min(TW - 38, b.x));
+        b.y = Math.max(54, Math.min(TH - 42, b.y));
+      });
+
+      // Maintain nutrient & toxin particle counts matching percentages
+      const targetNutr = Math.round(nutrient * 0.55);
+      while (nutrDots.length < targetNutr) nutrDots.push({ x: rand(42, TW - 42), y: rand(56, TH - 46), vy: rand(-0.2, 0.25) });
+      if (nutrDots.length > targetNutr) nutrDots.length = targetNutr;
+      nutrDots.forEach(d => {
+        d.y += d.vy;
+        if (d.vy > 0.6) d.vy *= 0.94;
+        if (d.y < 52 || d.y > TH - 40) d.vy *= -1;
+      });
+
+      const targetTox = Math.round(toxin * 0.55);
+      while (toxDots.length < targetTox) toxDots.push({ x: rand(42, TW - 42), y: rand(56, TH - 46), vy: rand(-0.2, 0.25) });
+      if (toxDots.length > targetTox) toxDots.length = targetTox;
+      toxDots.forEach(d => {
+        d.y += d.vy;
+        if (d.y < 52 || d.y > TH - 40) d.vy *= -1;
+      });
+
+      drawTank();
+      drawChart();
+      requestAnimationFrame(step);
+    }
+
+    function drawTank() {
+      tCtx.clearRect(0, 0, TW, TH);
+      // Liquid color shifts smoothly from clear teal -> murky brown as toxin increases
+      const k = toxin / 100;
+      const r = Math.round(12 + k * 95);
+      const g = Math.round(58 + (1 - k) * 38 - k * 14);
+      const b = Math.round(86 - k * 56);
+      const grad = tCtx.createLinearGradient(0, 34, 0, TH);
+      grad.addColorStop(0, `rgb(${r + 12}, ${g + 16}, ${b + 16})`);
+      grad.addColorStop(1, `rgb(${r}, ${g}, ${b})`);
+      tCtx.fillStyle = grad;
+      tCtx.fillRect(20, 38, TW - 40, TH - 58);
+
+      // Glass vessel outline
+      tCtx.strokeStyle = "rgba(125, 211, 252, 0.55)";
+      tCtx.lineWidth = 3;
+      tCtx.beginPath();
+      tCtx.roundRect(20, 38, TW - 40, TH - 58, 20);
+      tCtx.stroke();
+
+      // Top intake valve & bottom drain valve (visible in Continuous Mode)
+      if (mode === 2) {
+        tCtx.fillStyle = pumpAnim > 0 ? "#34d399" : "#0f766e";
+        tCtx.fillRect(TW * 0.28 - 14, 4, 28, 36);
+        if (pumpAnim > 0) {
+          tCtx.fillStyle = "rgba(52, 211, 153, 0.45)";
+          tCtx.fillRect(TW * 0.28 - 9, 40, 18, 65);
+        }
+        tCtx.fillStyle = drainAnim > 0 ? "#38bdf8" : "#0369a1";
+        tCtx.fillRect(TW * 0.72 - 14, TH - 22, 28, 22);
+        if (drainAnim > 0) {
+          tCtx.fillStyle = "rgba(56, 189, 248, 0.45)";
+          tCtx.fillRect(TW * 0.72 - 9, TH - 76, 18, 56);
+        }
+      }
+
+      // Nutrient dots (green)
+      tCtx.fillStyle = "#34d399";
+      nutrDots.forEach(d => { tCtx.beginPath(); tCtx.arc(d.x, d.y, 3.2, 0, Math.PI * 2); tCtx.fill(); });
+
+      // Toxin dots (red)
+      tCtx.fillStyle = "#f87171";
+      toxDots.forEach(d => { tCtx.beginPath(); tCtx.arc(d.x, d.y, 3.5, 0, Math.PI * 2); tCtx.fill(); });
+
+      // Rod-shaped bacteria (elongating when splitting!)
+      bacteria.forEach(cl => {
+        tCtx.save();
+        tCtx.translate(cl.x, cl.y);
+        tCtx.rotate(cl.angle);
+        const halfLen = 10 + cl.elong * 9;
+        if (!cl.dead) {
+          tCtx.strokeStyle = "rgba(94, 234, 212, 0.55)"; tCtx.lineWidth = 1.6;
+          tCtx.beginPath();
+          tCtx.moveTo(-halfLen, 0);
+          tCtx.quadraticCurveTo(-halfLen - 7, Math.sin(cl.wobble) * 5, -halfLen - 14, -Math.sin(cl.wobble) * 4);
+          tCtx.stroke();
+        }
+        tCtx.fillStyle = cl.dead ? "#64748b" : "#2dd4bf";
+        tCtx.strokeStyle = cl.dead ? "#475569" : "#ccfbf1";
+        tCtx.lineWidth = 1.5;
+        tCtx.beginPath();
+        tCtx.roundRect(-halfLen, -5, halfLen * 2, 10, 5);
+        tCtx.fill(); tCtx.stroke();
+        // Pinch groove when dividing
+        if (cl.elong > 0.35 && !cl.dead) {
+          tCtx.strokeStyle = "#0f172a"; tCtx.lineWidth = 2;
+          tCtx.beginPath(); tCtx.moveTo(0, -5); tCtx.lineTo(0, 5); tCtx.stroke();
+        }
+        tCtx.restore();
+      });
+    }
+
+    function drawChart() {
+      cCtx.clearRect(0, 0, CW, CH);
+      const padL = 38, padR = 14, padT = 18, padB = 26;
+      const gw = CW - padL - padR, gh = CH - padT - padB;
+
+      // Optimal Gold Band in Mode 2
+      if (mode === 2) {
+        const yTop = padT + gh * (1 - (6.4 / 8));
+        const yBot = padT + gh * (1 - (4.8 / 8));
+        cCtx.fillStyle = "rgba(250, 204, 21, 0.16)";
+        cCtx.fillRect(padL, yTop, gw, yBot - yTop);
+        cCtx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        cCtx.setLineDash([5, 4]);
+        cCtx.strokeRect(padL, yTop, gw, yBot - yTop);
+        cCtx.setLineDash([]);
+        cCtx.fillStyle = "#fde047"; cCtx.font = "bold 10.5px Segoe UI, sans-serif";
+        cCtx.fillText("Vùng Vàng tối ưu", padL + 8, yTop + 13);
+      }
+
+      // Axes
+      cCtx.strokeStyle = "#475569"; cCtx.lineWidth = 1.5;
+      cCtx.beginPath(); cCtx.moveTo(padL, padT); cCtx.lineTo(padL, padT + gh); cCtx.lineTo(padL + gw, padT + gh); cCtx.stroke();
+      cCtx.fillStyle = "#94a3b8"; cCtx.font = "bold 10px monospace";
+      cCtx.fillText("Log N", 4, padT + 10);
+      cCtx.textAlign = "right";
+      cCtx.fillText(mode === 1 ? "Thời gian (t)" : "30 giây", CW - 10, CH - 6);
+      cCtx.textAlign = "left";
+
+      if (history.length > 1) {
+        const maxT = mode === 1 ? 24 : 30;
+        cCtx.lineWidth = 3;
+        cCtx.strokeStyle = mode === 2
+          ? (history[history.length - 1].ok ? "#fde047" : "#ef4444")
+          : "#2dd4bf";
+        cCtx.beginPath();
+        history.forEach((pt, i) => {
+          const px = padL + Math.min(1, pt.t / maxT) * gw;
+          const py = padT + gh - Math.min(1, Math.max(0, pt.logN / 8)) * gh;
+          if (i === 0) cCtx.moveTo(px, py); else cCtx.lineTo(px, py);
+        });
+        cCtx.stroke();
+      }
+    }
+
+    resizeAll();
+    resetSim();
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 22 — Màn hình 1: Vai trò của Vi sinh vật</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --glass-bg: rgba(10, 22, 38, 0.74); --glass-border: rgba(56, 189, 248, 0.25); --cyan: #22d3ee; --emerald: #34d399; --amber: #fbbf24; --red: #f87171; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); font-size: 13px; font-weight: 800; color: #e0f2fe; }
+    .top-tools { display: flex; align-items: center; gap: 8px; }
+    .live-tag { padding: 6px 11px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #7dd3fc; display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
+    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } .live-tag { display: none; } }
+    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #092035 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .chip { background: rgba(5, 16, 29, 0.78); border: 1px solid rgba(56, 189, 248, 0.3); backdrop-filter: blur(10px); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
+    .banner.ok { border-color: var(--emerald); color: #a7f3d0; }
+    .banner.err { border-color: var(--red); color: #fecaca; }
+    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow-y: auto; }
+    .card { background: rgba(6, 17, 31, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .q-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; line-height: 1.4; }
+    .q-sub { font-size: 12px; color: #94a3b8; }
+    .btn { padding: 11px 12px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent; display: flex; align-items: center; justify-content: space-between; color: #f8fafc; transition: 0.18s; width: 100%; }
+    .btn:active { transform: scale(0.98); }
+    .btn-nat { background: linear-gradient(135deg, rgba(16,185,129,0.34), rgba(5,150,105,0.44)); border-color: rgba(52,211,153,0.65); color: #d1fae5; }
+    .btn-hum { background: linear-gradient(135deg, rgba(14,165,233,0.34), rgba(37,99,235,0.44)); border-color: rgba(56,189,248,0.65); color: #e0f2fe; }
+    .btn-bad { background: linear-gradient(135deg, rgba(239,68,68,0.34), rgba(220,38,38,0.44)); border-color: rgba(248,113,113,0.65); color: #fee2e2; }
+    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; justify-content: center; gap: 6px; font-size: 12px; padding: 9px; }
+    .leds { display: flex; gap: 6px; flex-wrap: wrap; }
+    .led { width: 12px; height: 12px; border-radius: 50%; background: #1e293b; border: 1.5px solid #475569; transition: 0.25s; }
+    .led.done { background: #34d399; border-color: #a7f3d0; box-shadow: 0 0 9px #34d399; }
+    .verdict { display: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 700; line-height: 1.48; background: rgba(6, 78, 59, 0.72); border: 1px solid rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🌍 PHÂN LOẠI VAI TRÒ VI SINH VẬT (BÀI 22)</div>
+      <div class="top-tools">
+        <div class="live-tag"><span class="dot"></span><span>BIO-RADAR 60FPS</span></div>
+        <button class="icon-btn" id="btnSound" onclick="toggleSound()" title="Bật/tắt âm thanh">🔊</button>
+      </div>
+    </header>
+    <main class="stage">
+      <section class="viewport">
+        <canvas id="c"></canvas>
+        <div class="hud">
+          <div class="chip">Điểm: <span class="mono" id="hudScore" style="color:#34d399;">0</span></div>
+          <div class="chip">Tiến độ: <span class="mono" id="hudProg" style="color:#67e8f9;">1/6</span></div>
+        </div>
+        <div class="banner" id="banner">🎯 Phân loại từng mẫu vi sinh vật vào đúng cổng vai trò tương ứng!</div>
+      </section>
+      <aside class="console">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:800; color:#7dd3fc; letter-spacing:0.6px;">TIẾN ĐỘ PHÂN LOẠI</span>
+            <div class="leds" id="leds"></div>
+          </div>
+          <div class="card" id="taskCard">
+            <span style="font-size:11px; font-weight:800; color:#fde68a; text-transform:uppercase;" id="itemBadge">MẪU VẬT #1</span>
+            <div class="q-title" id="itemTitle"></div>
+            <div class="q-sub" id="itemSub"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;" id="btnGroup">
+            <button class="btn btn-nat" onclick="choose('nat')"><span>🌿 Vai trò trong Tự nhiên</span><span class="mono">[1]</span></button>
+            <button class="btn btn-hum" onclick="choose('hum')"><span>🧪 Có ích cho Con người</span><span class="mono">[2]</span></button>
+            <button class="btn btn-bad" onclick="choose('bad')"><span>⚠️ Gây hại / Bệnh tật</span><span class="mono">[3]</span></button>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <button class="btn btn-ghost" onclick="resetGame()">↺ Chơi lại vòng phân loại</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    let soundOn = true, actx = null;
+    function beep(freq, endF, dur = 0.09, type = "sine") {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(endF, actx.currentTime + dur);
+        g.gain.setValueAtTime(0.06, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+
+    const ITEMS = [
+      { name: "Vi khuẩn phân giải xác thực vật", sub: "Chuyển hóa chất hữu cơ thành muối khoáng CO₂, H₂O", cat: "nat", color: "#34d399", icon: "🍂", note: "Khép kín vòng tuần hoàn vật chất trong tự nhiên!" },
+      { name: "Vi khuẩn Rhizobium nốt sần cây Đậu", sub: "Cố định N₂ khí quyển thành NH₃ làm giàu đạm cho đất", cat: "nat", color: "#2dd4bf", icon: "🌱", note: "Cung cấp nguồn đạm tự nhiên cho hệ sinh thái!" },
+      { name: "Nấm mốc Penicillium notatum", sub: "Tổng hợp kháng sinh Penicillin cứu sống hàng triệu người", cat: "hum", color: "#38bdf8", icon: "💊", note: "Ứng dụng y dược sản xuất thuốc kháng sinh!" },
+      { name: "Vi khuẩn Lactobacillus & Nấm men", sub: "Lên men sản xuất sữa chua, dưa chua, bánh mì, rượu vang", cat: "hum", color: "#60a5fa", icon: "🥛", note: "Ứng dụng quan trọng trong công nghiệp thực phẩm!" },
+      { name: "Vi khuẩn lao & Nấm mốc độc thực phẩm", sub: "Gây bệnh cho người, vật nuôi và làm ôi thiu thức ăn", cat: "bad", color: "#f87171", icon: "☣️", note: "Cần bảo quản thực phẩm & giữ vệ sinh phòng bệnh!" },
+      { name: "Vi khuẩn đường ruột cộng sinh", sub: "Tổng hợp vitamin K, hỗ trợ tiêu hóa và bảo vệ miễn dịch", cat: "hum", color: "#818cf8", icon: "🧬", note: "Hệ vi sinh vật có lợi bảo vệ sức khỏe con người!" }
+    ];
+
+    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+    let W = 700, H = 600, idx = 0, score = 0, finished = false, t = 0;
+    let bubble = { x: 350, y: 180, vx: 0, vy: 0, target: null, scale: 1 };
+    let particles = [], motes = [];
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!bubble.target) { bubble.x = W / 2; bubble.y = H * 0.34; }
+    }
+    window.addEventListener("resize", resize);
+
+    function portals() {
+      return [
+        { id: "nat", label: "🌿 TỰ NHIÊN", x: W * 0.2, y: H * 0.78, color: "#34d399" },
+        { id: "hum", label: "🧪 CON NGƯỜI", x: W * 0.5, y: H * 0.78, color: "#38bdf8" },
+        { id: "bad", label: "⚠️ GÂY HẠI", x: W * 0.8, y: H * 0.78, color: "#f87171" }
+      ];
+    }
+
+    function spawnBurst(x, y, col, n = 16) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.28, sp = 1 + Math.random() * 3.2;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3, col, life: 1 });
+      }
+    }
+
+    function updateUI() {
+      document.getElementById("hudScore").textContent = score;
+      document.getElementById("hudProg").textContent = `${Math.min(idx + 1, ITEMS.length)}/${ITEMS.length}`;
+      const leds = document.getElementById("leds");
+      leds.innerHTML = ITEMS.map((_, i) => `<span class="led ${i < idx ? 'done' : ''}"></span>`).join("");
+      if (idx < ITEMS.length) {
+        const it = ITEMS[idx];
+        document.getElementById("itemBadge").textContent = `MẪU VẬT #${idx + 1}`;
+        document.getElementById("itemTitle").textContent = `${it.icon} ${it.name}`;
+        document.getElementById("itemSub").textContent = it.sub;
+      }
+    }
+
+    function choose(cat) {
+      if (finished || bubble.target) return;
+      const it = ITEMS[idx];
+      const bEl = document.getElementById("banner");
+      if (cat === it.cat) {
+        score += 100;
+        beep(520, 960, 0.14);
+        const p = portals().find(x => x.id === cat);
+        bubble.target = { x: p.x, y: p.y, col: p.color };
+        bEl.className = "banner ok";
+        bEl.textContent = `✅ Chính xác! ${it.note}`;
+      } else {
+        score = Math.max(0, score - 20);
+        beep(220, 120, 0.18, "sawtooth");
+        spawnBurst(bubble.x, bubble.y, "#f87171", 10);
+        bEl.className = "banner err";
+        bEl.textContent = "❌ Chưa đúng cổng! Hãy đọc kỹ mô tả tác động của vi sinh vật này.";
+      }
+      document.getElementById("hudScore").textContent = score;
+    }
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "1") choose("nat");
+      if (e.key === "2") choose("hum");
+      if (e.key === "3") choose("bad");
+    });
+
+    function resetGame() {
+      beep(660, 440, 0.06);
+      idx = 0; score = 0; finished = false;
+      bubble = { x: W / 2, y: H * 0.34, target: null, scale: 1 };
+      document.getElementById("verdict").style.display = "none";
+      document.getElementById("btnGroup").style.display = "flex";
+      document.getElementById("banner").className = "banner";
+      document.getElementById("banner").textContent = "🎯 Phân loại từng mẫu vi sinh vật vào đúng cổng vai trò tương ứng!";
+      updateUI();
+    }
+
+    for (let i = 0; i < 40; i++) motes.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3.5, a: 0.06 + Math.random() * 0.1, vy: -0.0004 - Math.random() * 0.0005 });
+
+    function loop() {
+      t += 0.016;
+      ctx.clearRect(0, 0, W, H);
+      // Background motes & subtle grid
+      motes.forEach(m => {
+        m.y += m.vy; if (m.y < 0) m.y = 1;
+        ctx.fillStyle = `rgba(125,211,252,${m.a})`;
+        ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, 6.28); ctx.fill();
+      });
+
+      // Draw 3 glowing portals
+      portals().forEach(p => {
+        ctx.save();
+        const g = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, 64);
+        g.addColorStop(0, p.color + "55"); g.addColorStop(1, "transparent");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = p.color; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 44 + Math.sin(t * 3) * 2.5, 0, 6.28); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "800 12px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(p.label, p.x, p.y + 4);
+        ctx.restore();
+      });
+
+      // Current microbe orb
+      if (!finished && idx < ITEMS.length) {
+        const it = ITEMS[idx];
+        if (bubble.target) {
+          bubble.x += (bubble.target.x - bubble.x) * 0.16;
+          bubble.y += (bubble.target.y - bubble.y) * 0.16;
+          bubble.scale *= 0.93;
+          if (Math.hypot(bubble.target.x - bubble.x, bubble.target.y - bubble.y) < 16) {
+            spawnBurst(bubble.target.x, bubble.target.y, bubble.target.col, 20);
+            idx++;
+            bubble = { x: W / 2, y: H * 0.34, target: null, scale: 1 };
+            if (idx >= ITEMS.length) {
+              finished = true;
+              beep(523, 1046, 0.25);
+              document.getElementById("btnGroup").style.display = "none";
+              const v = document.getElementById("verdict");
+              v.style.display = "block";
+              v.innerHTML = `🏆 Hoàn thành 6/6 mẫu (${score} điểm)!<br><b>Kết luận SGK:</b> Vi sinh vật có vai trò to lớn trong khép kín vòng tuần hoàn vật chất, hỗ trợ con người sản xuất thực phẩm, dược phẩm, nông nghiệp; đồng thời cần phòng ngừa một số VSV gây bệnh.`;
+              document.getElementById("banner").className = "banner ok";
+              document.getElementById("banner").textContent = "🏆 Xuất sắc! Em đã nắm vững vai trò của vi sinh vật trong tự nhiên và đời sống!";
+            }
+            updateUI();
+          }
+        } else {
+          bubble.x = W / 2 + Math.sin(t * 2) * 18;
+          bubble.y = H * 0.34 + Math.cos(t * 2.5) * 10;
+        }
+        ctx.save();
+        ctx.translate(bubble.x, bubble.y); ctx.scale(bubble.scale, bubble.scale);
+        ctx.shadowColor = it.color; ctx.shadowBlur = 26;
+        const g = ctx.createRadialGradient(-12, -12, 8, 0, 0, 56);
+        g.addColorStop(0, "#ffffffcc"); g.addColorStop(0.45, it.color); g.addColorStop(1, "#0f172a");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 52, 0, 6.28); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = "34px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(it.icon, 0, 2);
+        ctx.restore();
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.028;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    resize(); updateUI(); loop();
+  </script>
+</body>
+</html>
