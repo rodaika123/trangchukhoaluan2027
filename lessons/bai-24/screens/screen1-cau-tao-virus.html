@@ -3,251 +3,1015 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài 24 — Màn hình 1: Cấu tạo &amp; 4 dạng hình thái Virus</title>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <title>Virology BioLab — Bài 24 (Màn hình 1): Khái quát về Virus &amp; Cấu tạo Virus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-panel: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --sky: #0EA5E9;
+      --sky-dark: #0284C7;
+      --bio: #10B981;
+      --bio-dark: #059669;
+      --indigo: #6366F1;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #1c1438 0%, #070d1c 60%, #02050c 100%); color: #f1f5f9; user-select: none; }
-    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #f5d0fe; }
-    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
-    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
-    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
-    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #151233 0%, #050a16 100%); border: 1px solid rgba(244, 114, 182, 0.32); border-radius: 22px; overflow: hidden; }
-    canvas { width: 100%; height: 100%; display: block; }
-    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
-    .chip { background: rgba(5, 12, 26, 0.82); border: 1px solid rgba(244, 114, 182, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fce7f3; }
-    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 14, 28, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
-    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .vbtn { padding: 10px; border-radius: 12px; background: rgba(6,17,31,0.65); border: 1px solid rgba(56,189,248,0.22); color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s; }
-    .vbtn.active { background: linear-gradient(135deg, rgba(236,72,153,0.34), rgba(168,85,247,0.34)); border-color: #f472b6; color: #fff; box-shadow: 0 0 16px rgba(244,114,182,0.25); }
-    .toggle-btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; border: 1px solid rgba(34,211,238,0.6); background: rgba(14,165,233,0.28); color: #e0f2fe; width: 100%; }
-    .toggle-btn.on { background: rgba(16,185,129,0.36); border-color: #34d399; color: #d1fae5; }
-    .card { background: rgba(6,17,31,0.68); border: 1px solid rgba(56,189,248,0.22); border-radius: 14px; padding: 12px; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
-    .card b { color: #fde68a; }
-    .leds { display: flex; gap: 6px; }
-    .led { width: 10px; height: 10px; border-radius: 50%; background: #1e293b; border: 1.5px solid #475569; }
-    .led.done { background: #34d399; border-color: #a7f3d0; box-shadow: 0 0 8px #34d399; }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #F1F5F9;
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    i { font-style: italic; }
+    .shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+
+    /* TOPBAR — Clean Bright Virology Lab Header */
+    .topbar {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: #0F172A;
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1.5px solid #E2E8F0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      z-index: 20;
+    }
+    .left-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .home-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 8px;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      color: #0F172A; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .home-btn:hover { background: #E0F2FE; border-color: #0284C7; color: #0284C7; }
+    .brand-title { font-size: 13.5px; font-weight: 800; color: #0F172A; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stage-tabs { display: flex; gap: 4px; background: #F1F5F9; padding: 3px; border-radius: 10px; border: 1px solid #E2E8F0; }
+    .st-btn {
+      padding: 5px 10px; border-radius: 7px; border: none; background: transparent;
+      color: #64748B; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .st-btn.active { background: #0284C7; color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.28); }
+    .st-btn.done { color: #059669; }
+    .st-btn.done.active { background: #059669; color: #fff; }
+    .st-btn.locked { opacity: 0.42; cursor: not-allowed; }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid #CBD5E1; background: #FFFFFF;
+      color: #0F172A; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { background: #F0F9FF; border-color: #0284C7; color: #0284C7; }
+
+    /* MAIN */
+    .main { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
+    .stage-panel { display: none; width: 100%; height: 100%; }
+    .stage-panel.active { display: flex; }
+
+    .bench-wrap { flex: 1; min-width: 0; position: relative; overflow: hidden; background: #F1F5F9; display: flex; flex-direction: column; }
+    .bench-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    .bench-wrap canvas.grabbing { cursor: grabbing; }
+
+    .float-bar {
+      position: absolute; top: 8px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 5; flex-wrap: wrap;
+    }
+    .float-chip {
+      pointer-events: auto; background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55); color: #E0F2FE;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .float-btn {
+      pointer-events: auto; background: var(--bio); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .float-btn.sky { background: var(--sky); }
+    .float-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .bottom-hud {
+      position: absolute; bottom: 8px; left: 12px; right: 12px;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 5; flex-wrap: wrap;
+    }
+    .bottom-tip {
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #F0F9FF; padding: 6px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; max-width: 94%; text-align: center;
+    }
+
+    /* RIGHT COLLAPSIBLE NOTEBOOK */
+    .notebook {
+      width: 274px; flex-shrink: 0; background: #FFFFFF; border-left: 2px solid #CBD5E1;
+      display: flex; flex-direction: column; overflow-y: auto; padding: 11px; gap: 8px;
+      transition: width 0.2s, padding 0.2s;
+    }
+    .notebook.collapsed { width: 0; padding: 0; border-left: none; overflow: hidden; }
+    .nb-title { font-size: 13px; font-weight: 800; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .step-row { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; color: #334155; padding: 5px 7px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; }
+    .step-row.done { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; font-weight: 700; }
+    .info-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-left: 4px solid var(--sky); border-radius: 9px; padding: 8px 10px; font-size: 11.5px; line-height: 1.48; color: #0C4A6E; }
+    .info-box.bio { background: #ECFDF5; border-color: #A7F3D0; border-left-color: var(--bio); color: #065F46; }
+
+    /* STAGE 1 CONTROLS OVERLAY CARD */
+    .s1-dock {
+      position: absolute; bottom: 44px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+      pointer-events: none; z-index: 6; flex-wrap: wrap;
+    }
+    .dock-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 9px 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+      display: flex; flex-direction: column; gap: 6px;
+      max-width: 340px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 11px; border-radius: 9px; border: 1.5px solid transparent;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-bio { background: var(--bio); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--sky); color: var(--sky-dark); background: #F0F9FF; }
+    .btn-outline.active { background: #0284C7; border-color: #0284C7; color: #fff; }
+
+    /* STAGE 4 REPORT */
+    .s4-wrap { width: 100%; height: 100%; overflow-y: auto; background: linear-gradient(160deg, #F8FAFC 0%, #E0F2FE 100%); padding: 14px 18px; }
+    .s4-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; max-width: 1160px; margin: 10px auto 0; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    textarea.ans-box {
+      width: 100%; min-height: 70px; border: 1.5px solid var(--border-strong); border-radius: 9px;
+      padding: 8px 10px; font-family: inherit; font-size: 12px; resize: vertical;
+      user-select: text; -webkit-user-select: text;
+    }
+    .kw-hl { background: #D1FAE5; color: #065F46; padding: 1px 4px; border-radius: 4px; font-weight: 700; text-decoration: underline; text-decoration-color: #10B981; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 11.5px; line-height: 1.48; }
+    .cmp-col { padding: 8px; border-radius: 9px; border: 1px solid var(--border); background: #F8FAFC; }
+    .cmp-col.std { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .rubric-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .r-btn { padding: 7px 5px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text-muted); }
+    .r-btn.active { background: var(--sky); border-color: var(--sky-dark); color: #fff; }
+
+    .toast {
+      position: fixed; top: 54px; right: 14px; z-index: 90;
+      background: #0F172A; color: #F8FAFC; border: 1.5px solid var(--bio);
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); transform: translateY(-16px);
+      opacity: 0; transition: 0.22s; pointer-events: none; max-width: 350px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.err { border-color: var(--danger); background: #450A0A; color: #FECACA; }
+
+    @media (max-width: 1080px) { .brand-sub { display: none; } .brand-title { font-size: 12px; } }
+    @media (max-width: 920px) {
+      .notebook { position: absolute; right: 0; top: 0; bottom: 0; z-index: 15; box-shadow: -8px 0 24px rgba(0,0,0,0.22); }
+      .s4-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header class="topbar">
-      <div class="brand">🦠 KHÁM PHÁ CẤU TẠO &amp; 4 DẠNG HÌNH THÁI VIRUS (BÀI 24)</div>
-      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+      <div class="left-bar">
+        <a class="home-btn" href="../../../index.html" target="_top">← Trang chủ</a>
+        <div>
+          <div class="brand-title">🦠 VIROLOGY BIOLAB — BÀI 24: KHÁI QUÁT &amp; CẤU TẠO VIRUS</div>
+          <div class="brand-sub">SGK Sinh học 10 (tr.141–142) • Kiểm định sự sống, Lắp ráp 4 dạng virus &amp; Truy vết ổ chứa</div>
+        </div>
+      </div>
+
+      <nav class="stage-tabs">
+        <button class="st-btn active" id="tab-1" onclick="goStage(1)">1. Kiểm định</button>
+        <button class="st-btn locked" id="tab-2" onclick="goStage(2)">2. Lắp ráp 4 dạng</button>
+        <button class="st-btn locked" id="tab-3" onclick="goStage(3)">3. Truy vết vật chủ</button>
+        <button class="st-btn locked" id="tab-4" onclick="goStage(4)">4. Suy ngẫm</button>
+      </nav>
+
+      <div class="top-right">
+        <button class="icon-btn" onclick="toggleNotebook()">📖 Sổ Hướng Dẫn</button>
+        <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊</button>
+      </div>
     </header>
-    <main class="stage">
-      <section class="viewport">
-        <canvas id="c"></canvas>
-        <div class="hud">
-          <div class="chip" id="hudType">Dạng cầu có vỏ ngoài</div>
-          <div class="chip">Kích thước: <span style="color:#67e8f9; font-family:'JetBrains Mono',monospace;">20–300 nm</span></div>
+
+    <main class="main">
+      <!-- ==================== CHẶNG 1: KIỂM ĐỊNH SỰ SỐNG CỦA VIRUS ==================== -->
+      <section class="stage-panel active" id="stage-1">
+        <div class="bench-wrap">
+          <canvas id="c1"></canvas>
+          <div class="float-bar">
+            <button class="float-chip" onclick="toggleGuide()">✨ Gợi ý thao tác: <b class="g-lbl">BẬT</b></button>
+            <div style="display:flex; gap:6px;">
+              <button class="float-btn sky" id="btn-fast-time" disabled onclick="runPetriTime()">⏩ Tua nhanh thời gian</button>
+              <button class="float-btn" id="btn-s1-next" style="display:none;" onclick="goStage(2)">🧩 Sang Chặng 2: Lắp ráp Virus →</button>
+            </div>
+          </div>
+
+          <div class="s1-dock">
+            <!-- 1A Zoom Slider -->
+            <div class="dock-card" style="width:320px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; font-weight:800;">
+                <span style="white-space:nowrap;">🔬 1A. Kính hiển vi</span>
+                <span class="mono" id="zoom-lbl" style="color:var(--sky-dark); white-space:nowrap;">20 μm (TB Động vật)</span>
+              </div>
+              <input type="range" id="zoom-slider" min="0" max="100" value="0" oninput="onZoom(this.value)" style="width:100%; accent-color:var(--sky); cursor:pointer;" />
+              <div style="font-size:10.5px; color:var(--text-muted);" id="zoom-fact">Kéo thanh phóng đại xuống <b>20 nm – 300 nm</b> để soi rõ hạt virus!</div>
+            </div>
+
+            <!-- 1B Conclusion Gate (appears after running Petri experiment) -->
+            <div class="dock-card" id="s1-conclude-card" style="display:none; max-width:360px;">
+              <div style="font-size:11.5px; font-weight:800; color:var(--sky-dark);">🧠 Chốt kiến thức từ thí nghiệm Đĩa A &amp; Đĩa B:</div>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <button class="btn btn-outline" style="font-size:11px; text-align:left;" onclick="pickS1Conclusion(false)">A. Virus là tế bào sống độc lập, tự trao đổi chất trên thạch.</button>
+                <button class="btn btn-outline" style="font-size:11px; text-align:left; justify-content:flex-start;" onclick="pickS1Conclusion(true)"><span>B. Virus chưa có cấu tạo tế bào — là <b>vật kí sinh bắt buộc</b> trong tế bào sống.</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-hud">
+            <div class="bottom-tip" id="s1-tip">🖱️ 1A: Kéo thanh Kính hiển vi xuống 20–300 nm • 1B: Kéo Ống nhỏ giọt hút dịch virus nhỏ vào cả Đĩa A và Đĩa B rồi Tua nhanh thời gian!</div>
+          </div>
         </div>
-        <div class="banner" id="banner">🔬 Bấm "Mở lớp cắt X-Ray" để soi lõi Nucleic acid &amp; vỏ Capsid bên trong!</div>
+
+        <aside class="notebook" id="nb-drawer">
+          <div class="nb-title"><span>📖 Sổ Hướng Dẫn</span><span class="mono" style="font-size:10.5px; color:var(--sky-dark);">Bài 24 • Mục I</span></div>
+          <div class="step-row" id="chk-1a"><span>⬜</span><span><b>1A.</b> Zoom Kính hiển vi xuống ngưỡng 20 nm – 300 nm</span></div>
+          <div class="step-row" id="chk-1b"><span>⬜</span><span><b>1B.</b> Kéo ống hút thả virus vào Đĩa A &amp; Đĩa B → Tua nhanh → Chốt kết luận</span></div>
+          <div class="step-row" id="chk-2"><span>⬜</span><span><b>Chặng 2.</b> Lắp ráp đủ 4 dạng cấu tạo virus (Hình 24.1)</span></div>
+          <div class="step-row" id="chk-3"><span>⬜</span><span><b>Chặng 3.</b> Truy vết đủ 4 ổ chứa vật chủ của virus</span></div>
+          <div class="step-row" id="chk-4"><span>⬜</span><span><b>Chặng 4.</b> Trả lời Suy ngẫm &amp; lưu Hồ sơ Tự học</span></div>
+          <div class="info-box" id="nb-fact">
+            <b>Kiến thức chuẩn SGK (tr.141):</b><br>
+            • Thuật ngữ <i>virus</i> (tiếng Latin: <i>chất độc</i>) được ghi nhận lần đầu năm <b>1728</b>.<br>
+            • Kích thước siêu nhỏ (<b>20 nm – 300 nm</b>), đã xác định trên <b>2.000 loài</b>.
+          </div>
+        </aside>
       </section>
-      <aside class="console">
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11.5px; font-weight:800; color:#f472b6;">CHỌN 4 DẠNG VIRUS</span>
-            <div class="leds" id="leds"><span class="led done" id="l0"></span><span class="led" id="l1"></span><span class="led" id="l2"></span><span class="led" id="l3"></span></div>
+
+      <!-- ==================== CHẶNG 2: XƯỞNG LẮP RÁP 4 DẠNG CẤU TẠO VIRUS ==================== -->
+      <section class="stage-panel" id="stage-2">
+        <div class="bench-wrap">
+          <canvas id="c2"></canvas>
+          <div class="float-bar">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; pointer-events:auto;">
+              <button class="btn btn-outline active" id="vtab-0" onclick="selectVirusBlueprint(0)">1. Trần xoắn (TMV)</button>
+              <button class="btn btn-outline" id="vtab-1" onclick="selectVirusBlueprint(1)">2. Trần đa diện (Adeno)</button>
+              <button class="btn btn-outline" id="vtab-2" onclick="selectVirusBlueprint(2)">3. Có vỏ ngoài (SARS-CoV-2)</button>
+              <button class="btn btn-outline" id="vtab-3" onclick="selectVirusBlueprint(3)">4. Hỗn hợp (Phage T4)</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="float-chip" onclick="toggleGuide()">✨ Gợi ý: <b class="g-lbl">BẬT</b></button>
+              <button class="float-btn" id="btn-s2-next" style="display:none;" onclick="goStage(3)">🗺️ Sang Chặng 3: Truy vết →</button>
+            </div>
           </div>
-          <div class="grid2">
-            <button class="vbtn active" id="v0" onclick="setMode(0)">🔴 Cầu (Có vỏ ngoài)<br><span style="font-size:10.5px; color:#94a3b8;">SARS-CoV-2 / HIV</span></button>
-            <button class="vbtn" id="v1" onclick="setMode(1)">🕷️ Hỗn hợp (Phage)<br><span style="font-size:10.5px; color:#94a3b8;">Thực khuẩn thể T4</span></button>
-            <button class="vbtn" id="v2" onclick="setMode(2)">🧬 Dạng xoắn<br><span style="font-size:10.5px; color:#94a3b8;">Khảm thuốc lá TMV</span></button>
-            <button class="vbtn" id="v3" onclick="setMode(3)">💎 Khối đa diện<br><span style="font-size:10.5px; color:#94a3b8;">Adenovirus (Trần)</span></button>
+          <div class="bottom-hud">
+            <div class="bottom-tip" id="s2-tip">🧩 Kéo từng linh kiện từ khay bên trái thả vào khung lắp ráp giữa bàn để hoàn thiện đủ 4 dạng virus (Hình 24.1 SGK)!</div>
           </div>
-          <button class="toggle-btn" id="btnXray" onclick="toggleXray()">🩻 Mở lớp cắt X-Ray (Soi lõi bên trong)</button>
-          <div class="card" id="infoCard"></div>
         </div>
-        <div class="card" style="border-color:rgba(52,211,153,0.35);">
-          <b>Cấu tạo bắt buộc (SGK tr.141):</b> Mọi virus đều chưa có cấu tạo tế bào, gồm 2 thành phần cơ bản: <b>Lõi Nucleic acid (DNA hoặc RNA)</b> + <b>Vỏ protein Capsid</b> (tạo từ các capsomere).
+      </section>
+
+      <!-- ==================== CHẶNG 3: TRUY VẾT Ổ CHỨA DỊCH BỆNH & VẬT CHỦ ==================== -->
+      <section class="stage-panel" id="stage-3">
+        <div class="bench-wrap">
+          <canvas id="c3"></canvas>
+          <div class="float-bar">
+            <div class="float-chip">🗺️ CHẶNG 3: KÉO 4 MẪU VIRUS VÀO ĐÚNG Ổ CHỨA VẬT CHỦ TRÊN BẢN ĐỒ</div>
+            <div style="display:flex; gap:6px;">
+              <button class="float-chip" onclick="toggleGuide()">✨ Gợi ý: <b class="g-lbl">BẬT</b></button>
+              <button class="float-btn" id="btn-s3-next" style="display:none;" onclick="goStage(4)">📋 Sang Chặng 4: Suy ngẫm →</button>
+            </div>
+          </div>
+          <div class="bottom-hud">
+            <div class="bottom-tip" id="s3-tip">🔎 Kéo từng mẫu virus bên trái thả vào đúng vật chủ kí sinh (Vi khuẩn, Thực vật, Động vật &amp; Người, Nấm)!</div>
+          </div>
         </div>
-      </aside>
+      </section>
+
+      <!-- ==================== CHẶNG 4: DỪNG LẠI VÀ SUY NGẪM & HỒ SƠ ==================== -->
+      <section class="stage-panel" id="stage-4">
+        <div class="s4-wrap">
+          <div style="max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 style="font-size:15.5px; font-weight:800;">📋 CHẶNG 4: DỪNG LẠI VÀ SUY NGẪM &amp; HỒ SƠ CHUYÊN GIA VIRUS HỌC</h2>
+              <p style="font-size:12px; color:var(--text-muted);">Trả lời 2 câu hỏi chuẩn SGK trang 142, đối chiếu từ khóa khoa học và tự đánh giá năng lực tự học.</p>
+            </div>
+            <button class="btn btn-outline" onclick="goStage(2)">← Xem lại 4 dạng Virus</button>
+          </div>
+
+          <div class="s4-grid">
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="font-size:13px; font-weight:800; margin-bottom:5px;">Câu 1: Virus là gì? Vì sao virus không thể tự nhân lên ở môi trường thạch giàu dinh dưỡng ngoài tế bào sống?</div>
+                <textarea class="ans-box" id="ans-v1" placeholder="Nêu đặc điểm chưa có cấu tạo tế bào, kích thước 20–300 nm, kí sinh bắt buộc..."></textarea>
+              </div>
+              <div>
+                <div style="font-size:13px; font-weight:800; margin-bottom:5px;">Câu 2: Nêu 2 thành phần cấu tạo bắt buộc của mọi virus và phân biệt virus trần với virus có vỏ ngoài (kèm ví dụ).</div>
+                <textarea class="ans-box" id="ans-v2" placeholder="Lõi nucleic acid (DNA hoặc RNA) + vỏ protein (capsid); vỏ ngoài phospholipid + gai glycoprotein..."></textarea>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button class="btn btn-sky" onclick="gradeStage4()">✅ Đối chiếu đáp án chuẩn</button>
+                <span id="s4-score" style="font-size:13px; font-weight:800; color:var(--bio-dark);"></span>
+              </div>
+              <div class="cmp-grid" id="cmp-s4" style="display:none;"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card" style="background:linear-gradient(135deg,#0F172A,#0369A1); color:#fff; border-color:#38BDF8;">
+                <div style="font-size:10.5px; font-weight:800; color:#BAE6FD; letter-spacing:0.8px;">VIROLOGY BIOLAB • CHỨNG NHẬN CHUYÊN GIA</div>
+                <div style="font-size:16px; font-weight:800; margin-top:3px;">🏅 CHUYÊN GIA VIRUS HỌC</div>
+                <div style="display:flex; gap:7px; margin-top:9px;">
+                  <input type="text" id="st-name" placeholder="Họ tên học sinh..." oninput="saveState()" style="flex:1; padding:7px 9px; border-radius:8px; border:1px solid #38BDF8; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                  <input type="text" id="st-class" placeholder="Lớp..." oninput="saveState()" style="width:76px; padding:7px 9px; border-radius:8px; border:1px solid #38BDF8; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; font-size:11.5px;">
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">LẮP RÁP VIRUS</div>
+                    <div class="mono" id="rep-asm" style="font-weight:800; color:#6EE7B7; margin-top:2px;">4/4 dạng</div>
+                  </div>
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">TRUY VẾT VẬT CHỦ</div>
+                    <div class="mono" id="rep-host" style="font-weight:800; color:#7DD3FC; margin-top:2px;">4/4 ổ chứa</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px; font-weight:800;">🧭 Học sinh tự đánh giá (Rubric 3 mức)</div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Mức độ nắm vững đặc điểm chung &amp; 4 dạng cấu tạo virus:</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('Chưa vững',this)">Chưa vững</button>
+                  <button class="r-btn" onclick="setRubric('Hiểu cơ bản',this)">Hiểu cơ bản</button>
+                  <button class="r-btn" onclick="setRubric('Tự tin giải thích cho bạn',this)">Giải thích được</button>
+                </div>
+                <div style="display:flex; gap:7px; margin-top:10px;">
+                  <button class="btn btn-bio" style="flex:1;" onclick="handleSubmitReport()">📤 Lưu &amp; Gửi báo cáo Thực hành</button>
+                  <button class="btn btn-outline" onclick="hardReset()" title="Làm lại từ đầu">↺</button>
+                </div>
+                <div id="submit-msg" style="font-size:11.5px; color:var(--bio-dark); font-weight:700; margin-top:6px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    let soundOn = true, actx = null;
-    function beep(f1, f2, d = 0.08) {
+    // =========================================================================
+    // 1. AUDIO, TOAST & STATE
+    // =========================================================================
+    let soundOn = true, actx = null, showGuide = true;
+    function beep(f1 = 520, f2 = 780, d = 0.08, type = 'sine') {
       if (!soundOn) return;
       try {
         if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-        if (actx.state === "suspended") actx.resume();
+        if (actx.state === 'suspended') actx.resume();
         const o = actx.createOscillator(), g = actx.createGain();
-        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
-        g.gain.setValueAtTime(0.05, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.type = type; o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), actx.currentTime + d);
+        g.gain.setValueAtTime(0.045, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
         o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
       } catch (e) {}
     }
-    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
+    function toggleSound() { soundOn = !soundOn; document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇'; }
+    function toggleNotebook() { document.getElementById('nb-drawer').classList.toggle('collapsed'); setTimeout(resizeAll, 210); }
+    function toggleGuide() {
+      showGuide = !showGuide;
+      document.querySelectorAll('.g-lbl').forEach(el => el.textContent = showGuide ? 'BẬT' : 'TẮT');
+    }
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
 
-    const MODES = [
-      { title: "Dạng cầu có vỏ ngoài (SARS-CoV-2 / HIV)", html: "<b>Cấu tạo:</b> Lõi <b>RNA</b> + Vỏ protein <b>Capsid</b> + <b>Vỏ ngoài phospholipid</b> gắn các <b>gai Glycoprotein</b> làm nhiệm vụ kháng nguyên và bám đặc hiệu lên thụ thể tế bào chủ." },
-      { title: "Dạng hỗn hợp (Thực khuẩn thể Phage T4)", html: "<b>Cấu tạo:</b> Đầu khối đa diện chứa lõi <b>DNA</b>, nối với phần <b>đuôi xoắn</b> có bao đuôi co rút và <b>sợi lông đuôi</b> giúp bám vào vi khuẩn E. coli để bơm DNA vào trong." },
-      { title: "Dạng xoắn (Virus khảm thuốc lá TMV)", html: "<b>Cấu tạo:</b> Virus trần (không có vỏ ngoài). Các đơn vị <b>capsomere</b> xếp xoắn ốc đều đặn bao bọc quanh sợi lõi <b>RNA</b> nằm dọc trục giữa." },
-      { title: "Dạng khối đa diện (Adenovirus)", html: "<b>Cấu tạo:</b> Virus trần gồm 20 mặt tam giác đều tạo thành khối <b>capsid đa diện</b> bền chắc bảo vệ lõi <b>DNA</b> bên trong, có các sợi gai ở đỉnh khối." }
+    const STORE_KEY = 'virology_biolab_bai24_s1_v1';
+    let state = loadState();
+    function loadState() {
+      try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+      return {
+        stage: 1, zoomDone: false, petriDone: false, s1Done: false,
+        assembled: [false, false, false, false], s2Done: false,
+        hostsMatched: {}, s3Done: false, s4Score: null, rubric: '', name: '', cls: ''
+      };
+    }
+    function saveState() {
+      const n = document.getElementById('st-name'), c = document.getElementById('st-class');
+      if (n) state.name = n.value; if (c) state.cls = c.value;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      syncUI();
+    }
+    function goStage(n) {
+      if (n === 2 && !state.s1Done) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành Chặng 1 (Zoom + Thí nghiệm 2 Đĩa Petri & Chốt kết luận) trước!', true); return; }
+      if (n === 3 && !state.s2Done) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành lắp ráp đủ 4 dạng cấu tạo virus ở Chặng 2 trước!', true); return; }
+      if (n === 4 && !state.s3Done) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành truy vết đủ 4 ổ chứa vật chủ ở Chặng 3 trước!', true); return; }
+      beep(520, 760, 0.06);
+      state.stage = n;
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stage-' + n).classList.add('active');
+      if (n === 4) renderStage4();
+      saveState();
+      resizeAll();
+    }
+    function syncUI() {
+      const locks = { 1: false, 2: !state.s1Done, 3: !state.s2Done, 4: !state.s3Done };
+      const dones = { 1: state.s1Done, 2: state.s2Done, 3: state.s3Done, 4: state.s4Score !== null };
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('tab-' + i).className = 'st-btn' + (state.stage === i ? ' active' : '') + (locks[i] ? ' locked' : '') + (dones[i] ? ' done' : '');
+      }
+      const setR = (id, ok) => { const e = document.getElementById(id); if (e) { e.classList.toggle('done', ok); e.firstElementChild.textContent = ok ? '✅' : '⬜'; } };
+      setR('chk-1a', state.zoomDone);
+      setR('chk-1b', state.s1Done);
+      setR('chk-2', state.s2Done);
+      setR('chk-3', state.s3Done);
+      setR('chk-4', state.s4Score !== null);
+
+      document.getElementById('btn-s1-next').style.display = state.s1Done ? 'inline-flex' : 'none';
+      document.getElementById('btn-s2-next').style.display = state.s2Done ? 'inline-flex' : 'none';
+      document.getElementById('btn-s3-next').style.display = state.s3Done ? 'inline-flex' : 'none';
+    }
+
+    // =========================================================================
+    // 2. CHẶNG 1: ZOOM 20-300nm & PETRI DISH A vs B HANDS-ON
+    // =========================================================================
+    let zoomVal = 0;
+    const s1 = {
+      pipette: { x: 0.56, y: 0.56, hx: 0.56, hy: 0.56, loaded: false },
+      dishAHas: false, dishBHas: false,
+      timeRunning: false, timeProg: 0
+    };
+    let s1Drag = false;
+
+    function onZoom(val) {
+      zoomVal = Number(val);
+      const lbl = document.getElementById('zoom-lbl');
+      const fct = document.getElementById('zoom-fact');
+      if (zoomVal < 35) {
+        lbl.textContent = '20 μm (Tế bào động vật)';
+        fct.innerHTML = 'Kéo tiếp thanh phóng đại sang phải để thu nhỏ về kích thước vi khuẩn và virus!';
+      } else if (zoomVal < 72) {
+        lbl.textContent = '2 μm (Vi khuẩn)';
+        fct.innerHTML = 'Vi khuẩn nhỏ hơn tế bào động vật ~10 lần — tiếp tục zoom sâu hơn nữa!';
+      } else {
+        lbl.textContent = '20 nm – 300 nm (VIRUS!)';
+        fct.innerHTML = '<b>Đã thấy hạt Virus!</b> Tiếng Latin nghĩa là <i>chất độc</i>, ghi nhận năm <b>1728</b>, hiện xác định trên <b>2.000 loài</b>.';
+        if (!state.zoomDone) {
+          state.zoomDone = true; beep(560, 960, 0.14);
+          showToast('🔬 Đã quan sát hạt virus (20 nm – 300 nm)! Tiếp tục thả virus vào Đĩa A & B.');
+          saveState();
+        }
+      }
+    }
+
+    function runPetriTime() {
+      if (s1.timeRunning || !s1.dishAHas || !s1.dishBHas) return;
+      s1.timeRunning = true; s1.timeProg = 0;
+      document.getElementById('btn-fast-time').disabled = true;
+      beep(480, 760, 0.12);
+      const t0 = performance.now();
+      function step(now) {
+        s1.timeProg = Math.min(1, (now - t0) / 2000);
+        if (s1.timeProg < 1) requestAnimationFrame(step);
+        else {
+          s1.timeRunning = false;
+          state.petriDone = true;
+          document.getElementById('s1-conclude-card').style.display = 'flex';
+          beep(523, 988, 0.18);
+          showToast('⏱️ Quan sát Đĩa A (bất động) vs Đĩa B (nhân lên bùng nổ) và chốt kết luận!');
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function pickS1Conclusion(ok) {
+      if (ok) {
+        state.s1Done = true;
+        beep(523, 1046, 0.2);
+        document.getElementById('s1-conclude-card').innerHTML = `<div class="info-box bio">✅ <b>Chính xác!</b> Virus chưa có cấu tạo tế bào — là <b>vật kí sinh bắt buộc trong tế bào sống</b>! Bấm sang Chặng 2 để lắp ráp 4 dạng virus.</div>`;
+        showToast('🏆 Hoàn thành Chặng 1! Đã mở khóa Xưởng lắp ráp 4 dạng Virus.');
+        saveState();
+      } else {
+        beep(200, 130, 0.18, 'sawtooth');
+        showToast('❌ Chưa đúng! Ở Đĩa A (giàu dinh dưỡng nhưng không có tế bào), virus nằm im bất động!', true);
+      }
+    }
+
+    // =========================================================================
+    // 3. CHẶNG 2: XƯỞNG LẮP RÁP 4 DẠNG CẤU TẠO VIRUS (HÌNH 24.1 SGK)
+    // =========================================================================
+    const BLUEPRINTS = [
+      {
+        name: 'Virus trần cấu trúc xoắn (TMV - Khảm thuốc lá)',
+        need: ['rna', 'capsid_helix'],
+        desc: 'Gồm lõi RNA xoắn và vỏ protein (capsid) sắp xếp hình trụ xoắn, không có vỏ ngoài.'
+      },
+      {
+        name: 'Virus trần cấu trúc khối đa diện (Adenovirus)',
+        need: ['dna', 'capsid_poly'],
+        desc: 'Gồm lõi DNA và vỏ protein (capsid) hình khối đa diện 20 mặt, không có vỏ ngoài.'
+      },
+      {
+        name: 'Virus có vỏ ngoài (SARS-CoV-2 / HIV)',
+        need: ['rna', 'capsid_poly', 'envelope', 'spike'],
+        desc: 'Gồm lõi RNA, vỏ capsid, bao bọc bởi lớp vỏ ngoài phospholipid kép và gai glycoprotein.'
+      },
+      {
+        name: 'Virus cấu trúc hỗn hợp (Thực khuẩn thể Phage T4)',
+        need: ['dna', 'capsid_poly', 'tail'],
+        desc: 'Đầu khối đa diện chứa lõi DNA + vỏ capsid, gắn với đuôi xoắn và các sợi đuôi bám thụ thể.'
+      }
     ];
+    const PARTS = [
+      { id: 'rna', label: 'Lõi RNA', tip: 'Vật chất di truyền dạng mạch đơn RNA', x: 0.11, y: 0.24, col: '#F59E0B' },
+      { id: 'dna', label: 'Lõi DNA', tip: 'Vật chất di truyền dạng mạch kép DNA', x: 0.25, y: 0.24, col: '#0284C7' },
+      { id: 'capsid_helix', label: 'Capsid xoắn', tip: 'Vỏ protein sắp xếp xoắn trụ (TMV)', x: 0.11, y: 0.44, col: '#10B981' },
+      { id: 'capsid_poly', label: 'Capsid đa diện', tip: 'Vỏ protein hình khối đa diện 20 mặt', x: 0.25, y: 0.44, col: '#059669' },
+      { id: 'envelope', label: 'Vỏ ngoài lipid', tip: 'Lớp màng kép phospholipid bao ngoài capsid', x: 0.11, y: 0.64, col: '#8B5CF6' },
+      { id: 'spike', label: 'Gai glycoprotein', tip: 'Gai giúp virus nhận diện & bám thụ thể tế bào chủ', x: 0.25, y: 0.64, col: '#EF4444' },
+      { id: 'tail', label: 'Đuôi & sợi đuôi', tip: 'Cấu trúc đuôi xoắn & sợi bám đặc trưng của Phage', x: 0.18, y: 0.82, col: '#0EA5E9' }
+    ];
+    let curBp = 0;
+    let placedParts = [[], [], [], []];
+    let dragPart = null, dragPartPos = { x: 0, y: 0 }, hoverPart = null;
 
-    let mode = 0, xray = false, t = 0;
-    const seen = { 0: true, 1: false, 2: false, 3: false };
-    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
-    let W = 700, H = 560;
-    function resize() {
-      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function selectVirusBlueprint(idx) {
+      curBp = idx; beep(540, 680, 0.05);
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById('vtab-' + i);
+        b.className = 'btn btn-outline' + (i === idx ? ' active' : '');
+        if (state.assembled[i]) b.style.borderColor = '#10B981';
+      }
+      document.getElementById('s2-tip').textContent = `🧩 Đang lắp: ${BLUEPRINTS[idx].name} — Cần kéo đúng linh kiện từ khay bên trái thả vào giữa bàn!`;
     }
-    window.addEventListener("resize", resize);
 
-    function setMode(m) {
-      beep(680, 480, 0.06);
-      mode = m; seen[m] = true;
-      [0, 1, 2, 3].forEach(i => {
-        document.getElementById("v" + i).classList.toggle("active", i === m);
-        document.getElementById("l" + i).classList.toggle("done", seen[i]);
+    // =========================================================================
+    // 4. CHẶNG 3: TRUY VẾT 4 Ổ CHỨA VẬT CHỦ CỦA VIRUS
+    // =========================================================================
+    const VIRUS_SAMPLES = [
+      { id: 'phage', name: 'Phage T4 (DNA)', host: 'bacteria', x: 0.15, y: 0.26, col: '#0EA5E9' },
+      { id: 'tmv', name: 'Virus Khảm thuốc lá (TMV)', host: 'plant', x: 0.15, y: 0.44, col: '#10B981' },
+      { id: 'sars', name: 'SARS-CoV-2 / HIV', host: 'animal', x: 0.15, y: 0.62, col: '#EF4444' },
+      { id: 'myco', name: 'Mycovirus (Virus nấm)', host: 'fungi', x: 0.15, y: 0.80, col: '#8B5CF6' }
+    ];
+    const HOSTS = [
+      { id: 'bacteria', name: 'Vi khuẩn (E. coli)', x: 0.56, y: 0.34, col: '#0284C7' },
+      { id: 'plant', name: 'Thực vật (Cây thuốc lá)', x: 0.82, y: 0.34, col: '#059669' },
+      { id: 'animal', name: 'Động vật & Người', x: 0.56, y: 0.68, col: '#DC2626' },
+      { id: 'fungi', name: 'Nấm (Nấm men / Nấm sợi)', x: 0.82, y: 0.68, col: '#7C3AED' }
+    ];
+    let dragHostV = null, dragHostPos = { x: 0, y: 0 };
+
+    // =========================================================================
+    // 5. CHẶNG 4: SUY NGẪM & GOOGLE SHEET
+    // =========================================================================
+    const S4_KWS = ['chưa có cấu tạo tế bào', 'kí sinh bắt buộc', '20', '300', 'nucleic acid', 'dna', 'rna', 'capsid', 'protein', 'vỏ ngoài', 'phospholipid', 'glycoprotein'];
+    function gradeStage4() {
+      const t1 = document.getElementById('ans-v1').value.trim();
+      const t2 = document.getElementById('ans-v2').value.trim();
+      const all = (t1 + ' ' + t2).toLowerCase();
+      const hits = S4_KWS.filter(k => all.includes(k)).length;
+      const pct = Math.min(100, Math.round((hits / 6) * 100));
+      state.s4Score = pct; saveState();
+      document.getElementById('s4-score').textContent = `🎯 Khớp từ khóa chuẩn: ${pct}%`;
+      const hl = (s) => {
+        let out = s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        S4_KWS.forEach(k => { out = out.replace(new RegExp(`(${k})`, 'gi'), '<span class="kw-hl">$1</span>'); });
+        return out;
+      };
+      const cmp = document.getElementById('cmp-s4');
+      cmp.style.display = 'grid';
+      cmp.innerHTML = `
+        <div class="cmp-col"><b>📝 Bài làm của em (${pct}%):</b><br><b>1.</b> ${t1 ? hl(t1) : '<i>Chưa trả lời</i>'}<br><b>2.</b> ${t2 ? hl(t2) : '<i>Chưa trả lời</i>'}</div>
+        <div class="cmp-col std"><b>✅ Đáp án chuẩn SGK (tr.141–142):</b><br><b>1.</b> Virus <b>chưa có cấu tạo tế bào</b>, kích thước siêu nhỏ (<b>20 – 300 nm</b>), là thực thể <b>kí sinh bắt buộc</b> nên không tự trao đổi chất hay nhân lên ngoài tế bào sống.<br><b>2.</b> Mọi virus đều gồm 2 thành phần bắt buộc: <b>lõi nucleic acid</b> (DNA hoặc RNA) và <b>vỏ protein (capsid)</b>. Virus trần không có vỏ ngoài (TMV, Adenovirus); virus có vỏ ngoài có thêm màng <b>phospholipid</b> và <b>gai glycoprotein</b> (SARS-CoV-2, HIV).</div>
+      `;
+      beep(523, 988, 0.16);
+    }
+    function setRubric(v, btn) { state.rubric = v; btn.parentElement.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); saveState(); }
+    function renderStage4() {
+      document.getElementById('st-name').value = state.name || '';
+      document.getElementById('st-class').value = state.cls || '';
+      document.getElementById('rep-asm').textContent = `${state.assembled.filter(Boolean).length}/4 dạng`;
+      document.getElementById('rep-host').textContent = `${Object.keys(state.hostsMatched).length}/4 ổ chứa`;
+    }
+    async function submitToGoogleSheet(reportData) {
+      const GOOGLE_SCRIPT_URL = ""; // Giáo viên gắn URL Google Apps Script vào đây
+      if (!GOOGLE_SCRIPT_URL) { console.log("[Virology BioLab Report]", reportData); return { ok: true }; }
+      await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(reportData) });
+      return { ok: true };
+    }
+    async function handleSubmitReport() {
+      saveState();
+      await submitToGoogleSheet({
+        lesson: 'Sinh học 10 - Bài 24 - Màn hình 1 (Khái quát & Cấu tạo Virus)',
+        timestamp: new Date().toISOString(),
+        studentName: state.name, studentClass: state.cls,
+        assembledViruses: state.assembled.filter(Boolean).length + '/4',
+        hostsTraced: Object.keys(state.hostsMatched).length + '/4',
+        reflectionScore: state.s4Score, rubric: state.rubric
       });
-      document.getElementById("hudType").textContent = MODES[m].title;
-      document.getElementById("infoCard").innerHTML = MODES[m].html;
+      beep(523, 1046, 0.2);
+      document.getElementById('submit-msg').textContent = '✅ Đã lưu Hồ sơ Chuyên gia Virus học vào máy & sẵn sàng đồng bộ Google Sheet!';
+      showToast('🏅 Đã lưu Hồ sơ Virology BioLab!');
+    }
+    function hardReset() { if (confirm('Xóa dữ liệu và làm lại từ đầu?')) { localStorage.removeItem(STORE_KEY); location.reload(); } }
+
+    // =========================================================================
+    // 6. CANVAS SETUP & POINTER EVENTS (C1, C2, C3)
+    // =========================================================================
+    const c1 = document.getElementById('c1'), g1 = c1.getContext('2d');
+    const c2 = document.getElementById('c2'), g2 = c2.getContext('2d');
+    const c3 = document.getElementById('c3'), g3 = c3.getContext('2d');
+    let dims = { c1: [800, 500], c2: [800, 500], c3: [800, 500] }, t = 0;
+
+    function resizeOne(cv, ctx, key) {
+      if (!cv || !cv.parentElement || cv.parentElement.clientWidth === 0) return;
+      const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      dims[key] = [r.width, r.height];
+      cv.width = r.width * dpr; cv.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function resizeAll() { resizeOne(c1, g1, 'c1'); resizeOne(c2, g2, 'c2'); resizeOne(c3, g3, 'c3'); }
+    window.addEventListener('resize', resizeAll);
+    function npos(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+
+    // C1 Pointer (Pipette drag: Tube (0.46, 0.56) -> Dish A (0.68, 0.56) & Dish B (0.86, 0.56))
+    c1.addEventListener('pointerdown', (e) => {
+      const p = npos(c1, e);
+      if (Math.hypot(p.x - s1.pipette.x, p.y - s1.pipette.y) < 0.08) {
+        s1Drag = true; c1.classList.add('grabbing'); c1.setPointerCapture(e.pointerId); beep(480, 600, 0.04);
+      }
+    });
+    c1.addEventListener('pointermove', (e) => {
+      if (!s1Drag) return;
+      const p = npos(c1, e);
+      s1.pipette.x = Math.max(0.05, Math.min(0.95, p.x));
+      s1.pipette.y = Math.max(0.12, Math.min(0.88, p.y));
+    });
+    c1.addEventListener('pointerup', () => {
+      if (!s1Drag) return;
+      s1Drag = false; c1.classList.remove('grabbing');
+      const px = s1.pipette.x, py = s1.pipette.y;
+      if (Math.hypot(px - 0.45, py - 0.56) < 0.09) {
+        s1.pipette.loaded = true; beep(580, 860, 0.08);
+        showToast('💧 Đã hút dịch chứa virus — Kéo ống nhỏ giọt thả vào Đĩa A và Đĩa B!');
+      } else if (Math.hypot(px - 0.67, py - 0.56) < 0.10 && s1.pipette.loaded) {
+        s1.dishAHas = true; beep(600, 920, 0.09);
+        showToast('🧫 Đã nhỏ virus vào Đĩa A (Thạch dinh dưỡng không có tế bào)!');
+      } else if (Math.hypot(px - 0.86, py - 0.56) < 0.10 && s1.pipette.loaded) {
+        s1.dishBHas = true; beep(620, 960, 0.09);
+        showToast('🧫 Đã nhỏ virus vào Đĩa B (Có tế bào vật chủ sống)!');
+      }
+      if (s1.dishAHas && s1.dishBHas) document.getElementById('btn-fast-time').disabled = false;
+      s1.pipette.x = s1.pipette.hx; s1.pipette.y = s1.pipette.hy;
+    });
+
+    // C2 Pointer (Drag Virus Parts into Assembly Frame at (0.64, 0.52))
+    c2.addEventListener('pointerdown', (e) => {
+      const p = npos(c2, e);
+      for (const pt of PARTS) {
+        if (Math.hypot(p.x - pt.x, p.y - pt.y) < 0.068) {
+          dragPart = pt.id; dragPartPos = p; c2.classList.add('grabbing'); c2.setPointerCapture(e.pointerId); beep(480, 620, 0.04); return;
+        }
+      }
+    });
+    c2.addEventListener('pointermove', (e) => {
+      const p = npos(c2, e);
+      if (dragPart) { dragPartPos = p; return; }
+      hoverPart = null;
+      for (const pt of PARTS) { if (Math.hypot(p.x - pt.x, p.y - pt.y) < 0.065) { hoverPart = pt; break; } }
+    });
+    c2.addEventListener('pointerup', () => {
+      if (!dragPart) return;
+      const id = dragPart; dragPart = null; c2.classList.remove('grabbing');
+      if (Math.hypot(dragPartPos.x - 0.64, dragPartPos.y - 0.52) < 0.22) {
+        const bp = BLUEPRINTS[curBp];
+        if (!bp.need.includes(id)) {
+          beep(200, 130, 0.16, 'sawtooth');
+          showToast(`⚠️ ${bp.name} không có linh kiện này! Hãy thử linh kiện phù hợp.`, true);
+        } else if (!placedParts[curBp].includes(id)) {
+          placedParts[curBp].push(id);
+          beep(560, 920, 0.1);
+          if (placedParts[curBp].length === bp.need.length) {
+            state.assembled[curBp] = true;
+            beep(523, 1046, 0.2);
+            showToast(`🎉 Lắp ráp hoàn chỉnh: ${bp.name}!`);
+            if (state.assembled.every(Boolean)) {
+              state.s2Done = true;
+              showToast('🏆 Đã lắp xong cả 4 dạng cấu tạo Virus (Hình 24.1)! Mở khóa Chặng 3.');
+            }
+            selectVirusBlueprint(curBp);
+            saveState();
+          }
+        }
+      }
+    });
+
+    // C3 Pointer (Drag Virus Samples -> Host Reservoirs)
+    c3.addEventListener('pointerdown', (e) => {
+      const p = npos(c3, e);
+      for (const v of VIRUS_SAMPLES) {
+        if (state.hostsMatched[v.id]) continue;
+        if (Math.hypot(p.x - v.x, p.y - v.y) < 0.08) {
+          dragHostV = v; dragHostPos = p; c3.classList.add('grabbing'); c3.setPointerCapture(e.pointerId); beep(480, 620, 0.04); return;
+        }
+      }
+    });
+    c3.addEventListener('pointermove', (e) => { if (dragHostV) dragHostPos = npos(c3, e); });
+    c3.addEventListener('pointerup', () => {
+      if (!dragHostV) return;
+      const v = dragHostV; dragHostV = null; c3.classList.remove('grabbing');
+      for (const h of HOSTS) {
+        if (Math.hypot(dragHostPos.x - h.x, dragHostPos.y - h.y) < 0.13) {
+          if (v.host === h.id) {
+            state.hostsMatched[v.id] = true; beep(560, 980, 0.14);
+            showToast(`✅ Truy vết chính xác: ${v.name} kí sinh ở ${h.name}!`);
+            if (Object.keys(state.hostsMatched).length === 4) {
+              state.s3Done = true; beep(523, 1046, 0.22);
+              showToast('🏆 Đã truy vết xong 4 ổ chứa vật chủ! Mở khóa Chặng 4: Suy ngẫm.');
+            }
+            saveState();
+          } else {
+            beep(200, 130, 0.16, 'sawtooth');
+            showToast(`⚠️ ${v.name} không kí sinh ở ${h.name}! Hãy thử lại.`, true);
+          }
+          return;
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. 60FPS 2.5D ILLUSTRATED LAB RENDERERS
+    // =========================================================================
+    function drawLabRoom(g, W, H) {
+      // Bright clean virology lab wall + glass window to sterile room
+      const wg = g.createLinearGradient(0, 0, 0, H * 0.46);
+      wg.addColorStop(0, '#F8FAFC'); wg.addColorStop(1, '#E2E8F0');
+      g.fillStyle = wg; g.fillRect(0, 0, W, H * 0.46);
+      g.strokeStyle = 'rgba(148,163,184,0.22)'; g.lineWidth = 1;
+      for (let y = 0; y < H * 0.46; y += 26) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      // Sterile observation window
+      g.fillStyle = 'rgba(224, 242, 254, 0.72)'; g.strokeStyle = '#94A3B8'; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(W * 0.38, H * 0.09, W * 0.26, H * 0.24, 8); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(W * 0.40, H * 0.11, 14, H * 0.20);
+      // Light composite lab benchtop
+      const bg = g.createLinearGradient(0, H * 0.46, 0, H);
+      bg.addColorStop(0, '#F1F5F9'); bg.addColorStop(1, '#CBD5E1');
+      g.fillStyle = bg; g.fillRect(0, H * 0.46, W, H * 0.54);
+      g.fillStyle = 'rgba(15,23,42,0.1)'; g.fillRect(0, H * 0.46, W, 5);
     }
 
-    function toggleXray() {
-      beep(460, 880, 0.1);
-      xray = !xray;
-      const btn = document.getElementById("btnXray");
-      btn.classList.toggle("on", xray);
-      btn.textContent = xray ? "🔬 Đóng lớp cắt (Xem mặt ngoài)" : "🩻 Mở lớp cắt X-Ray (Soi lõi bên trong)";
-      document.getElementById("banner").textContent = xray ? "🩻 Chế độ X-Ray: Quan sát rõ lõi Nucleic acid (vàng) bên trong vỏ Capsid!" : "🔬 Chế độ bề mặt: Quan sát hình thái ngoài & gai Glycoprotein!";
+    function drawPill(g, txt, x, y, bg = 'rgba(15,23,42,0.86)', fg = '#F8FAFC') {
+      g.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+      const w = g.measureText(txt).width + 14, h = 19;
+      g.fillStyle = bg; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 9); g.fill();
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(txt, x, y + 0.5); g.textBaseline = 'alphabetic';
+    }
+    function drawPulse(g, x, y, r, col = '#0EA5E9') {
+      if (!showGuide) return;
+      g.save(); g.strokeStyle = col; g.lineWidth = 2.5; g.setLineDash([6, 4]);
+      g.beginPath(); g.arc(x, y, r + Math.sin(t * 7) * 4, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]); g.restore();
     }
 
-    function drawLabel(x, y, tx, ty, text, col) {
-      ctx.save();
-      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.28); ctx.fill();
-      ctx.font = "700 12px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = tx > x ? "left" : "right";
-      ctx.fillText(text, tx + (tx > x ? 6 : -6), ty + 4);
-      ctx.restore();
+    function drawC1() {
+      const [W, H] = dims.c1, g = g1;
+      drawLabRoom(g, W, H);
+
+      // Left: Electron Microscope Screen (1A)
+      const mx = W * 0.20, my = H * 0.40, mr = Math.min(W * 0.14, H * 0.24);
+      g.fillStyle = '#0F172A'; g.strokeStyle = '#0284C7'; g.lineWidth = 4;
+      g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.save(); g.beginPath(); g.arc(mx, my, mr - 2, 0, Math.PI * 2); g.clip();
+      if (zoomVal < 35) {
+        g.fillStyle = 'rgba(56,189,248,0.28)'; g.strokeStyle = '#38BDF8'; g.lineWidth = 2;
+        g.beginPath(); g.arc(mx, my, mr * 0.65, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#0284C7'; g.beginPath(); g.arc(mx, my, mr * 0.24, 0, Math.PI * 2); g.fill();
+      } else if (zoomVal < 72) {
+        for (let i = 0; i < 4; i++) {
+          g.fillStyle = '#10B981'; g.strokeStyle = '#A7F3D0'; g.lineWidth = 2;
+          g.beginPath(); g.ellipse(mx - 24 + i * 16, my - 10 + (i % 2) * 24, 18, 8, i * 0.6, 0, Math.PI * 2); g.fill(); g.stroke();
+        }
+      } else {
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9 + t * 0.8, d = (i === 0 ? 0 : mr * 0.48);
+          const vx = mx + Math.cos(a) * d, vy = my + Math.sin(a) * d;
+          g.fillStyle = '#6366F1'; g.strokeStyle = '#F8FAFC'; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(vx, vy, 12, 0, Math.PI * 2); g.fill(); g.stroke();
+          for (let k = 0; k < 6; k++) {
+            const ka = k * Math.PI / 3 + t;
+            g.strokeStyle = '#EF4444'; g.beginPath(); g.moveTo(vx + Math.cos(ka) * 12, vy + Math.sin(ka) * 12); g.lineTo(vx + Math.cos(ka) * 17, vy + Math.sin(ka) * 17); g.stroke();
+          }
+        }
+      }
+      g.restore();
+      drawPill(g, zoomVal >= 72 ? '🔬 Virus (20–300 nm)' : '🔬 Kính hiển vi Điện tử', mx, my + mr + 16, zoomVal >= 72 ? '#059669' : '#0284C7');
+
+      // Virus Sample Tube (0.45, 0.56)
+      const tx = W * 0.45, ty = H * 0.56;
+      g.fillStyle = 'rgba(224,242,254,0.7)'; g.strokeStyle = '#334155'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(tx - 14, ty - 34, 28, 64, [3, 3, 14, 14]); g.fill(); g.stroke();
+      g.fillStyle = '#A855F7'; g.beginPath(); g.roundRect(tx - 11, ty - 6, 22, 33, [0, 0, 11, 11]); g.fill();
+      drawPill(g, 'Ống dịch Virus', tx, ty + 42);
+
+      // Petri Dish A (Nutrient Agar, NO cells) & Dish B (Living Host Cells)
+      const drawDish = (x, y, title, hasCells, hasVirus) => {
+        g.fillStyle = 'rgba(15,23,42,0.14)'; g.beginPath(); g.ellipse(x, y + 36, 48, 12, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = hasCells ? '#DCFCE7' : '#FEF3C7'; g.strokeStyle = '#475569'; g.lineWidth = 2.5;
+        g.beginPath(); g.arc(x, y, 44, 0, Math.PI * 2); g.fill(); g.stroke();
+        if (hasCells) {
+          for (let i = 0; i < 5; i++) {
+            const cx = x + Math.cos(i * 1.25) * 20, cy = y + Math.sin(i * 1.25) * 18;
+            g.fillStyle = 'rgba(16,185,129,0.4)'; g.strokeStyle = '#059669'; g.lineWidth = 1.5;
+            g.beginPath(); g.arc(cx, cy, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+          }
+        }
+        if (hasVirus) {
+          const cnt = hasCells ? Math.round(3 + s1.timeProg * 28) : 3;
+          for (let i = 0; i < cnt; i++) {
+            const vx = x + Math.cos(i * 1.7 + (hasCells ? t * 2 : 0)) * (8 + (i % 4) * 8);
+            const vy = y + Math.sin(i * 2.1 + (hasCells ? t * 2 : 0)) * (8 + (i % 3) * 8);
+            g.fillStyle = '#EF4444'; g.beginPath(); g.arc(vx, vy, 3.2, 0, Math.PI * 2); g.fill();
+          }
+        }
+        drawPill(g, title, x, y + 54, hasVirus && s1.timeProg >= 1 ? (hasCells ? '#059669' : '#D97706') : 'rgba(15,23,42,0.84)');
+      };
+      drawDish(W * 0.67, H * 0.56, s1.timeProg >= 1 ? 'Đĩa A: Bất động (3 hạt)' : 'Đĩa A: Thạch (0 tế bào)', false, s1.dishAHas);
+      drawDish(W * 0.86, H * 0.56, s1.timeProg >= 1 ? 'Đĩa B: Nhân lên bùng nổ!' : 'Đĩa B: Có TB sống', true, s1.dishBHas);
+
+      if (s1Drag && !s1.pipette.loaded) drawPulse(g, tx, ty, 34, '#8B5CF6');
+      if (s1Drag && s1.pipette.loaded) {
+        if (!s1.dishAHas) drawPulse(g, W * 0.67, H * 0.56, 50, '#F59E0B');
+        if (!s1.dishBHas) drawPulse(g, W * 0.86, H * 0.56, 50, '#10B981');
+      }
+
+      // Pipette
+      const px = s1.pipette.x * W, py = s1.pipette.y * H;
+      g.save(); g.translate(px, py); if (s1Drag) g.scale(1.08, 1.08);
+      g.fillStyle = '#EF4444'; g.beginPath(); g.arc(0, -22, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = s1.pipette.loaded ? '#C084FC' : 'rgba(255,255,255,0.85)'; g.strokeStyle = '#334155'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(-4, -15); g.lineTo(4, -15); g.lineTo(1.5, 22); g.lineTo(-1.5, 22); g.closePath(); g.fill(); g.stroke();
+      g.restore();
+      drawPill(g, s1.pipette.loaded ? 'Ống hút (Có virus)' : 'Ống nhỏ giọt', px, py + 34, s1Drag ? '#0284C7' : 'rgba(15,23,42,0.84)');
+    }
+
+    function drawPartIcon(g, id, x, y, sc = 1) {
+      g.save(); g.translate(x, y); g.scale(sc, sc);
+      if (id === 'rna') {
+        g.strokeStyle = '#F59E0B'; g.lineWidth = 3.5; g.beginPath();
+        for (let i = -18; i <= 18; i += 3) { const yy = Math.sin(i * 0.35) * 8; if (i === -18) g.moveTo(i, yy); else g.lineTo(i, yy); }
+        g.stroke();
+      } else if (id === 'dna') {
+        g.strokeStyle = '#0284C7'; g.lineWidth = 2.8;
+        for (const sgn of [-1, 1]) {
+          g.beginPath();
+          for (let i = -18; i <= 18; i += 3) { const yy = Math.sin(i * 0.32) * 8 * sgn; if (i === -18) g.moveTo(i, yy); else g.lineTo(i, yy); }
+          g.stroke();
+        }
+      } else if (id === 'capsid_helix') {
+        g.fillStyle = '#A7F3D0'; g.strokeStyle = '#059669'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-22, -12, 44, 24, 6); g.fill(); g.stroke();
+        for (let i = -14; i <= 14; i += 7) { g.beginPath(); g.moveTo(i, -12); g.lineTo(i + 4, 12); g.stroke(); }
+      } else if (id === 'capsid_poly') {
+        g.fillStyle = '#D1FAE5'; g.strokeStyle = '#059669'; g.lineWidth = 2.2;
+        g.beginPath();
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 6; const px = Math.cos(a) * 20, py = Math.sin(a) * 20; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+        g.closePath(); g.fill(); g.stroke();
+      } else if (id === 'envelope') {
+        g.strokeStyle = '#8B5CF6'; g.lineWidth = 4; g.setLineDash([5, 3]);
+        g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      } else if (id === 'spike') {
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          g.strokeStyle = '#EF4444'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(Math.cos(a) * 10, Math.sin(a) * 10); g.lineTo(Math.cos(a) * 20, Math.sin(a) * 20); g.stroke();
+          g.fillStyle = '#EF4444'; g.beginPath(); g.arc(Math.cos(a) * 21, Math.sin(a) * 21, 3.5, 0, Math.PI * 2); g.fill();
+        }
+      } else if (id === 'tail') {
+        g.fillStyle = '#7DD3FC'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.fillRect(-5, -14, 10, 22); g.strokeRect(-5, -14, 10, 22);
+        g.beginPath(); g.moveTo(-5, 8); g.lineTo(-18, 20); g.moveTo(5, 8); g.lineTo(18, 20); g.moveTo(0, 8); g.lineTo(-8, 22); g.moveTo(0, 8); g.lineTo(8, 22); g.stroke();
+      }
+      g.restore();
+    }
+
+    function drawC2() {
+      const [W, H] = dims.c2, g = g2;
+      drawLabRoom(g, W, H);
+      // Left parts tray
+      g.fillStyle = 'rgba(255,255,255,0.88)'; g.strokeStyle = '#94A3B8'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(W * 0.03, H * 0.14, W * 0.30, H * 0.78, 14); g.fill(); g.stroke();
+      drawPill(g, 'KHAY LINH KIỆN VIRUS', W * 0.18, H * 0.14, '#0F172A');
+
+      const bp = BLUEPRINTS[curBp], placed = placedParts[curBp];
+      PARTS.forEach(pt => {
+        const px = pt.x * W, py = pt.y * H;
+        const needed = showGuide && bp.need.includes(pt.id) && !placed.includes(pt.id);
+        g.fillStyle = needed ? '#E0F2FE' : '#F8FAFC'; g.strokeStyle = needed ? '#0EA5E9' : '#CBD5E1'; g.lineWidth = needed ? 2.5 : 1.5;
+        g.beginPath(); g.roundRect(px - 44, py - 30, 88, 60, 10); g.fill(); g.stroke();
+        drawPartIcon(g, pt.id, px, py - 4, 0.85);
+        g.fillStyle = '#0F172A'; g.font = '700 9.5px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+        g.fillText(pt.label, px, py + 23);
+      });
+
+      // Right Assembly Frame
+      const ax = W * 0.64, ay = H * 0.52;
+      g.fillStyle = '#0F172A'; g.strokeStyle = state.assembled[curBp] ? '#10B981' : '#38BDF8'; g.lineWidth = 3;
+      g.beginPath(); g.arc(ax, ay, Math.min(W * 0.22, H * 0.32), 0, Math.PI * 2); g.fill(); g.stroke();
+      if (dragPart) drawPulse(g, ax, ay, Math.min(W * 0.20, H * 0.29), '#10B981');
+
+      // Render assembled virus layers inside frame!
+      if (placed.includes('envelope')) {
+        g.strokeStyle = '#8B5CF6'; g.lineWidth = 8; g.beginPath(); g.arc(ax, ay, 84, 0, Math.PI * 2); g.stroke();
+      }
+      if (placed.includes('spike')) {
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6 + t * 0.4;
+          g.strokeStyle = '#EF4444'; g.lineWidth = 4;
+          g.beginPath(); g.moveTo(ax + Math.cos(a) * 86, ay + Math.sin(a) * 86); g.lineTo(ax + Math.cos(a) * 102, ay + Math.sin(a) * 102); g.stroke();
+          g.fillStyle = '#EF4444'; g.beginPath(); g.arc(ax + Math.cos(a) * 104, ay + Math.sin(a) * 104, 5, 0, Math.PI * 2); g.fill();
+        }
+      }
+      if (placed.includes('capsid_helix')) drawPartIcon(g, 'capsid_helix', ax, ay, 2.8);
+      if (placed.includes('capsid_poly')) drawPartIcon(g, 'capsid_poly', ax, placed.includes('tail') ? ay - 30 : ay, 2.4);
+      if (placed.includes('tail')) drawPartIcon(g, 'tail', ax, ay + 48, 2.2);
+      if (placed.includes('rna')) drawPartIcon(g, 'rna', ax, ay, 1.8);
+      if (placed.includes('dna')) drawPartIcon(g, 'dna', ax, placed.includes('tail') ? ay - 30 : ay, 1.7);
+
+      drawPill(g, `${bp.name} (${placed.length}/${bp.need.length})`, ax, H * 0.16, state.assembled[curBp] ? '#059669' : '#0284C7');
+      if (hoverPart && !dragPart) drawPill(g, `${hoverPart.label}: ${hoverPart.tip}`, ax, H * 0.87, '#0F172A');
+      if (dragPart) drawPartIcon(g, dragPart, dragPartPos.x * W, dragPartPos.y * H, 1.25);
+    }
+
+    function drawC3() {
+      const [W, H] = dims.c3, g = g3;
+      drawLabRoom(g, W, H);
+      // Left samples tray
+      g.fillStyle = 'rgba(255,255,255,0.9)'; g.strokeStyle = '#94A3B8'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(W * 0.03, H * 0.16, W * 0.25, H * 0.74, 14); g.fill(); g.stroke();
+      drawPill(g, 'MẪU VIRUS CẦN TRUY VẾT', W * 0.155, H * 0.16, '#0F172A');
+
+      VIRUS_SAMPLES.forEach(v => {
+        const done = !!state.hostsMatched[v.id];
+        const vx = v.x * W, vy = v.y * H;
+        g.fillStyle = done ? '#ECFDF5' : '#FFFFFF'; g.strokeStyle = done ? '#10B981' : v.col; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(vx - 92, vy - 22, 184, 44, 10); g.fill(); g.stroke();
+        g.fillStyle = '#0F172A'; g.font = '700 11px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+        g.fillText((done ? '✅ ' : '🦠 ') + v.name, vx, vy + 4);
+      });
+
+      // Right 4 Host Reservoirs
+      HOSTS.forEach(h => {
+        const hx = h.x * W, hy = h.y * H;
+        const matchedV = VIRUS_SAMPLES.find(v => v.host === h.id && state.hostsMatched[v.id]);
+        g.fillStyle = matchedV ? '#ECFDF5' : '#FFFFFF'; g.strokeStyle = matchedV ? '#10B981' : h.col; g.lineWidth = 3;
+        g.beginPath(); g.roundRect(hx - 95, hy - 54, 190, 108, 16); g.fill(); g.stroke();
+        if (dragHostV && showGuide && dragHostV.host === h.id) drawPulse(g, hx, hy, 62, '#10B981');
+        drawPill(g, h.name, hx, hy - 22, h.col);
+        g.fillStyle = matchedV ? '#065F46' : '#64748B'; g.font = '700 11px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+        g.fillText(matchedV ? `✓ ${matchedV.name}` : 'Kéo mẫu virus vào đây', hx, hy + 18);
+      });
+
+      if (dragHostV) drawPill(g, '🦠 ' + dragHostV.name, dragHostPos.x * W, dragHostPos.y * H, dragHostV.col);
     }
 
     function loop() {
-      t += 0.018;
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.25;
-
-      // Reticle rings
-      ctx.strokeStyle = "rgba(125,211,252,0.1)"; ctx.lineWidth = 1;
-      [0.9, 1.45].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, 6.28); ctx.stroke(); });
-
-      if (mode === 0) {
-        // Enveloped Spherical Virus
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * 6.28 + t * 0.35;
-          const x1 = cx + Math.cos(a) * R, y1 = cy + Math.sin(a) * R;
-          const x2 = cx + Math.cos(a) * (R + 28), y2 = cy + Math.sin(a) * (R + 28);
-          ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          ctx.fillStyle = "#fbbf24"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.arc(x2, y2, 8.5, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
-        }
-        const g = ctx.createRadialGradient(cx - 20, cy - 20, 12, cx, cy, R);
-        g.addColorStop(0, xray ? "rgba(244,63,94,0.22)" : "#fb7185");
-        g.addColorStop(1, xray ? "rgba(136,19,55,0.45)" : "#9f1239");
-        ctx.fillStyle = g; ctx.strokeStyle = "#fda4af"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.28); ctx.fill(); ctx.stroke();
-        if (xray) {
-          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(cx, cy, R * 0.68, 0, 6.28); ctx.stroke();
-          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.2; ctx.shadowColor = "#fde047"; ctx.shadowBlur = 12;
-          ctx.beginPath();
-          for (let k = 0; k <= 40; k++) {
-            const p = (k / 40) * Math.PI * 5;
-            const rx = cx + Math.cos(p + t) * (R * 0.35), ry = cy + Math.sin(p * 0.7) * (R * 0.35);
-            if (k === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
-          }
-          ctx.stroke(); ctx.shadowBlur = 0;
-          drawLabel(cx, cy, cx - R - 35, cy - 10, "Lõi RNA", "#fef08a");
-          drawLabel(cx + R * 0.68, cy, cx + R + 35, cy + 35, "Vỏ Capsid", "#c084fc");
-        }
-        drawLabel(cx + R + 22, cy - 30, cx + R + 50, cy - 65, "Gai Glycoprotein", "#fbbf24");
-      } else if (mode === 1) {
-        // Phage T4
-        ctx.save(); ctx.translate(cx, cy - 20);
-        // Tail fibers
-        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
-        [-1, 1].forEach(dir => {
-          [0, 1, 2].forEach(k => {
-            ctx.beginPath(); ctx.moveTo(dir * 14, 75); ctx.lineTo(dir * (52 + k * 14), 48 + k * 14); ctx.lineTo(dir * (68 + k * 16), 115); ctx.stroke();
-          });
-        });
-        // Tail sheath
-        ctx.fillStyle = "#0ea5e9"; ctx.fillRect(-14, 15, 28, 62);
-        // Hexagonal head
-        ctx.fillStyle = xray ? "rgba(56,189,248,0.22)" : "#0284c7";
-        ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * 6.28 - Math.PI / 2;
-          const px = Math.cos(a) * 56, py = -38 + Math.sin(a) * 58;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        if (xray) {
-          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, -38, 26, 0, Math.PI * 1.7); ctx.stroke();
-        }
-        ctx.restore();
-        drawLabel(cx + 48, cy - 60, cx + 115, cy - 90, "Đầu Capsid (DNA)", "#7dd3fc");
-        drawLabel(cx + 62, cy + 75, cx + 115, cy + 85, "Sợi lông đuôi", "#38bdf8");
-      } else if (mode === 2) {
-        // Helical TMV
-        for (let i = -5; i <= 5; i++) {
-          const y = cy + i * 22;
-          const xOff = Math.sin(t * 2 + i * 0.6) * 8;
-          ctx.fillStyle = xray ? "rgba(52,211,153,0.3)" : "#10b981";
-          ctx.strokeStyle = "#6ee7b7"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(cx - 56 + xOff, y - 9, 112, 18, 9); ctx.fill(); ctx.stroke();
-        }
-        if (xray) {
-          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          for (let y = -115; y <= 115; y += 6) {
-            const rx = cx + Math.sin(y * 0.12 + t * 3) * 20;
-            if (y === -115) ctx.moveTo(rx, cy + y); else ctx.lineTo(rx, cy + y);
-          }
-          ctx.stroke();
-        }
-        drawLabel(cx + 56, cy - 40, cx + 115, cy - 60, "Capsomere xoắn", "#6ee7b7");
-      } else {
-        // Icosahedral Adenovirus
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * 6.28;
-          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9);
-          ctx.lineTo(Math.cos(a) * (R + 30), Math.sin(a) * (R + 30)); ctx.stroke();
-          ctx.fillStyle = "#e879f9"; ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 30), Math.sin(a) * (R + 30), 6, 0, 6.28); ctx.fill();
-        }
-        ctx.fillStyle = xray ? "rgba(168,85,247,0.22)" : "#7e22ce";
-        ctx.strokeStyle = "#d8b4fe"; ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * 6.28;
-          const px = Math.cos(a) * R * 0.92, py = Math.sin(a) * R * 0.92;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        if (xray) {
-          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, 5.2); ctx.stroke();
-        }
-        ctx.restore();
-        drawLabel(cx + R * 0.9, cy - 20, cx + R + 55, cy - 50, "Capsid 20 mặt", "#d8b4fe");
-      }
+      t += 0.016;
+      if (state.stage === 1) drawC1();
+      if (state.stage === 2) drawC2();
+      if (state.stage === 3) drawC3();
       requestAnimationFrame(loop);
     }
-    resize(); setMode(0); loop();
+
+    if (window.innerWidth <= 920) document.getElementById('nb-drawer').classList.add('collapsed');
+    syncUI();
+    selectVirusBlueprint(0);
+    if (state.stage > 1) goStage(state.stage);
+    setTimeout(resizeAll, 60);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
