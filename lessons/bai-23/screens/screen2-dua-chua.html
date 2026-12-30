@@ -3,210 +3,1162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài 23 — Màn hình 2: Phòng Lab Muối Dưa Chua</title>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <title>Phòng Lab Thực hành Trực tiếp — Bài 23: Làm Dưa Chua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-panel: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --sky: #0EA5E9;
+      --sky-dark: #0284C7;
+      --bio: #10B981;
+      --bio-dark: #059669;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
-    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
-    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
-    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
-    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
-    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a2036 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
-    canvas { width: 100%; height: 100%; display: block; }
-    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
-    .chip { background: rgba(5, 16, 29, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #F4F1EA;
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
-    .banner.ok { border-color: #34d399; color: #a7f3d0; }
-    .banner.err { border-color: #f87171; color: #fecaca; }
-    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
-    .card { background: rgba(6, 17, 31, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
-    .s-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
-    input[type="range"] { width: 100%; accent-color: #fbbf24; cursor: pointer; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,0.75); border: 1px solid rgba(56,189,248,0.28); font-size: 12.5px; font-weight: 700; cursor: pointer; }
-    .btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(251,191,36,0.65); background: linear-gradient(135deg, rgba(245,158,11,0.38), rgba(217,119,6,0.48)); color: #fef3c7; width: 100%; }
-    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; font-size: 12px; padding: 9px; }
-    .res { display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.48; }
-    .res.ok { display: block; background: rgba(6,78,59,0.72); border: 1px solid #34d399; color: #a7f3d0; }
-    .res.err { display: block; background: rgba(127,29,29,0.75); border: 1px solid #f87171; color: #fecaca; }
+    .shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+
+    /* RESTRAINED BRIGHT LAB TOPBAR */
+    .topbar {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: #0F172A;
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1.5px solid #E2E8F0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      z-index: 20;
+    }
+    .left-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .home-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 8px;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      color: #0F172A; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .home-btn:hover { background: #ECFDF5; border-color: #059669; color: #059669; }
+    .brand-title { font-size: 13.5px; font-weight: 800; color: #0F172A; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stage-tabs { display: flex; gap: 4px; background: #F1F5F9; padding: 3px; border-radius: 10px; border: 1px solid #E2E8F0; }
+    .st-btn {
+      padding: 5px 11px; border-radius: 7px; border: none; background: transparent;
+      color: #64748B; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .st-btn.active { background: #059669; color: #fff; box-shadow: 0 2px 6px rgba(5,150,105,0.28); }
+    .st-btn.locked { opacity: 0.42; cursor: not-allowed; }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid #CBD5E1; background: #FFFFFF;
+      color: #0F172A; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { background: #ECFDF5; border-color: #059669; color: #059669; }
+
+    /* MAIN */
+    .main { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
+    .stage-panel { display: none; width: 100%; height: 100%; }
+    .stage-panel.active { display: flex; }
+
+    .bench-wrap { flex: 1; min-width: 0; position: relative; overflow: hidden; background: #F4F1EA; }
+    .bench-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    .bench-wrap canvas.grabbing { cursor: grabbing; }
+
+    .float-bar {
+      position: absolute; top: 8px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 5; flex-wrap: wrap;
+    }
+    .float-chip {
+      pointer-events: auto; background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.55); color: #ECFDF5;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .float-btn {
+      pointer-events: auto; background: var(--bio); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .float-btn:hover { background: var(--bio-dark); }
+    .float-btn.sky { background: var(--sky); }
+    .float-btn.amber { background: var(--amber); color: #0F172A; }
+
+    .bottom-tip {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(52, 211, 153, 0.55);
+      color: #F0FDF4; padding: 6px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; pointer-events: none; z-index: 5;
+      max-width: 94%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* COLLAPSIBLE LAB NOTEBOOK */
+    .notebook {
+      width: 268px; flex-shrink: 0; background: #FFFDF9; border-left: 2px solid #CBD5E1;
+      display: flex; flex-direction: column; overflow-y: auto; padding: 11px; gap: 8px;
+      transition: width 0.2s, padding 0.2s;
+    }
+    .notebook.collapsed { width: 0; padding: 0; border-left: none; overflow: hidden; }
+    .nb-title { font-size: 13px; font-weight: 800; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .step-check { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; color: #334155; padding: 4px 6px; border-radius: 7px; background: #F8FAFC; }
+    .step-check.done { background: #ECFDF5; color: #065F46; font-weight: 700; }
+    .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; font-size: 10.5px; }
+    .log-item { padding: 4px 7px; border-radius: 6px; background: #F1F5F9; border-left: 3px solid var(--sky); }
+    .log-item.ok { border-left-color: var(--bio); background: #ECFDF5; }
+    .log-item.err { border-left-color: var(--danger); background: #FEF2F2; color: #991B1B; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: 9px; border: 1.5px solid transparent;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-bio { background: var(--bio); color: #fff; }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-main); }
+
+    /* INSPECTION MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: min(94vw, 660px); background: #FFFDF9; border: 2px solid #10B981; border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    .insp-box { background: #0F172A; border-radius: 12px; height: 220px; overflow: hidden; border: 1.5px solid #334155; }
+    .insp-box canvas { width: 100%; height: 100%; display: block; }
+    .nb-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 10px; font-size: 12px; line-height: 1.48; }
+    .nb-card.bio { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .nb-card.warn { background: #FEF3C7; border-color: #FDE68A; color: #78350F; }
+
+    /* STAGE 3 REPORT (SGK 5b) */
+    .s3-wrap { width: 100%; height: 100%; overflow-y: auto; background: linear-gradient(160deg, #FFFDF9 0%, #ECFDF5 100%); padding: 14px 18px; }
+    .s3-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; max-width: 1160px; margin: 10px auto 0; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+    .q4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+    .q4-item { display: flex; flex-direction: column; gap: 4px; }
+    .q4-item label { font-size: 12px; font-weight: 800; color: #0F172A; }
+    textarea.ans-mini {
+      width: 100%; min-height: 62px; border: 1.5px solid var(--border-strong); border-radius: 9px;
+      padding: 7px 9px; font-family: inherit; font-size: 12px; resize: vertical;
+      user-select: text; -webkit-user-select: text;
+    }
+    .kw-hl { background: #D1FAE5; color: #065F46; padding: 1px 4px; border-radius: 4px; font-weight: 700; text-decoration: underline; text-decoration-color: #10B981; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; font-size: 11.5px; line-height: 1.48; }
+    .cmp-col { padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC; }
+    .cmp-col.std { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .rubric-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .r-btn { padding: 7px 5px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text-muted); }
+    .r-btn.active { background: var(--bio); border-color: var(--bio-dark); color: #fff; }
+
+    .toast {
+      position: fixed; top: 54px; right: 14px; z-index: 90;
+      background: #0F172A; color: #F8FAFC; border: 1.5px solid var(--bio);
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); transform: translateY(-16px);
+      opacity: 0; transition: 0.22s; pointer-events: none; max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.err { border-color: var(--danger); background: #450A0A; color: #FECACA; }
+
+    @media (max-width: 1080px) { .brand-sub { display: none; } .brand-title { font-size: 12px; } }
+    @media (max-width: 920px) {
+      .notebook { position: absolute; right: 0; top: 0; bottom: 0; z-index: 15; box-shadow: -8px 0 24px rgba(0,0,0,0.25); }
+      .modal-grid, .s3-grid, .q4-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header class="topbar">
-      <div class="brand">🥬 PHÒNG LAB THỰC HÀNH MUỐI DƯA CHUA (KỊ KHÍ)</div>
-      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+      <div class="left-bar">
+        <a class="home-btn" href="../../index.html" target="_top">← Trang chủ</a>
+        <div>
+          <div class="brand-title">🥬 PHÒNG LAB THỰC HÀNH TRỰC TIẾP — LÀM DƯA CHUA (BÀI 23)</div>
+          <div class="brand-sub">Hands-On Sandbox 2D • Phơi nắng, cắt dao, múc muối đường, khuấy đũa, nén đá &amp; lên men 48h</div>
+        </div>
+      </div>
+
+      <nav class="stage-tabs">
+        <button class="st-btn active" id="tab-1" onclick="goStage(1)">1. Bàn Làm Dưa Chua</button>
+        <button class="st-btn locked" id="tab-2" onclick="goStage(2)">2. Thu Hoạch (5b) &amp; Hồ Sơ</button>
+      </nav>
+
+      <div class="top-right">
+        <button class="icon-btn" onclick="toggleNotebook()">📖 Sổ Hướng Dẫn</button>
+        <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊</button>
+      </div>
     </header>
-    <main class="stage">
-      <section class="viewport">
-        <canvas id="c"></canvas>
-        <div class="hud">
-          <div class="chip">Môi trường: <span class="mono" id="hudEnv" style="color:#34d399;">Kị khí ✓</span></div>
-          <div class="chip">pH nước dưa: <span class="mono" id="hudPh" style="color:#fde68a;">6.5</span></div>
-        </div>
-        <div class="banner" id="banner">🧂 Pha nồng độ muối/đường, nén ngập nước rồi bấm Muối dưa!</div>
-      </section>
-      <aside class="console">
-        <div style="display:flex; flex-direction:column; gap:11px;">
-          <div class="card">
-            <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">THÔNG SỐ MUỐI DƯA CHUA</div>
-            <div><div class="s-row"><span>🧂 Nồng độ muối ăn</span><span class="mono" id="vSalt">3%</span></div><input type="range" id="rSalt" min="0" max="12" value="3" oninput="syncVals()" /></div>
-            <div><div class="s-row"><span>🍯 Lượng đường bổ sung</span><span class="mono" id="vSug">1.5%</span></div><input type="range" id="rSug" min="0" max="5" step="0.5" value="1.5" oninput="syncVals()" /></div>
-            <div><div class="s-row"><span>📅 Thời gian ủ</span><span class="mono" id="vDay">3 ngày</span></div><input type="range" id="rDay" min="1" max="7" value="3" oninput="syncVals()" /></div>
-            <label class="toggle-row">
-              <span>🪨 Nén chặt ngập nước (Kị khí)</span>
-              <input type="checkbox" id="chkSub" checked onchange="syncVals()" style="width:18px; height:18px; accent-color:#34d399;" />
-            </label>
-            <button class="btn" onclick="startPickle()">▶ Bắt đầu muối dưa chua</button>
+
+    <main class="main">
+      <!-- ==================== BÀN LAB LÀM DƯA CHUA (GIAI ĐOẠN 1 & 2) ==================== -->
+      <section class="stage-panel active" id="stage-1">
+        <div class="bench-wrap">
+          <canvas id="pickle-canvas"></canvas>
+          <div class="float-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="float-chip" id="btn-guide" onclick="toggleGuide()">✨ Gợi ý thao tác: <b id="guide-lbl">BẬT</b></button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="float-btn sky" id="btn-ferment" style="display:none;" onclick="startFerment()">▶ Bắt đầu ủ (2 ngày)</button>
+              <button class="float-btn" id="btn-inspect" style="display:none;" onclick="openInspect()">🔍 Mở nắp kiểm tra hũ dưa</button>
+              <button class="float-btn amber" onclick="resetBatch()" style="padding:5px 10px;">↺ Mẻ mới</button>
+            </div>
           </div>
-          <div class="res" id="resBox"></div>
+          <div class="bottom-tip" id="bench-tip">🖱️ Kéo Khay cải lên Cửa sổ nắng để phơi hơi héo, rửa Hành dưới vòi nước, cắt trên Thớt gỗ &amp; pha 3 thìa muối + 1 thìa đường!</div>
         </div>
-        <button class="btn btn-ghost" onclick="resetLab()">↺ Rửa vại muối mẻ mới</button>
-      </aside>
+
+        <aside class="notebook" id="nb-drawer">
+          <div class="nb-title">
+            <span>📖 Sổ Hướng Dẫn</span>
+            <span class="mono" style="font-size:10.5px; color:var(--bio-dark);">Mẻ #<span id="nb-batch">1</span></span>
+          </div>
+          <div class="step-check" id="sc-sun"><span>⬜</span><span>1. Phơi khay cải trên cửa sổ nắng đến <b>Hơi héo</b></span></div>
+          <div class="step-check" id="sc-wash"><span>⬜</span><span>2. Rửa hành dưới vòi nước &amp; cắt rau trên thớt (3 cm)</span></div>
+          <div class="step-check" id="sc-brine"><span>⬜</span><span>3. Pha 1L nước ấm + <b>3 thìa muối</b> (60g) + <b>1 thìa đường</b> (20g), khuấy tan</span></div>
+          <div class="step-check" id="sc-layer"><span>⬜</span><span>4. Xếp Cọng cải dưới, Lá cải trên &amp; rắc Hành vào hũ</span></div>
+          <div class="step-check" id="sc-press"><span>⬜</span><span>5. Đặt <b>Đá nén</b>, nhấn giữ rót nước <b>ngập mặt rau</b> &amp; đậy nắp</span></div>
+          <div class="step-check" id="sc-ferm"><span>⬜</span><span>6. Đặt hũ vào Góc thoáng mát &amp; ủ lên men <b>2 ngày (48h)</b></span></div>
+
+          <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); margin-top:3px;">NHẬT KÝ THAO TÁC:</div>
+          <div class="log-list" id="action-log"></div>
+        </aside>
+      </section>
+
+      <!-- ==================== GIAI ĐOẠN 3: THU HOẠCH (SGK TR.139 - CÂU 5b) ==================== -->
+      <section class="stage-panel" id="stage-2">
+        <div class="s3-wrap">
+          <div style="max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 style="font-size:15.5px; font-weight:800;">📋 THU HOẠCH (SGK TRANG 139 — CÂU 5b) &amp; HỒ SƠ NĂNG LỰC TỰ HỌC</h2>
+              <p style="font-size:12px; color:var(--text-muted);">Giải thích cơ sở khoa học của 4 thao tác quan trọng khi muối dưa chua dựa trên trải nghiệm vừa làm.</p>
+            </div>
+            <button class="btn btn-outline" onclick="goStage(1)">← Quay lại Bàn Lab</button>
+          </div>
+
+          <div class="s3-grid">
+            <div class="card">
+              <div style="font-size:13px; font-weight:800; color:var(--bio-dark);">
+                Câu hỏi 5b (SGK tr.139): "Vì sao khi làm dưa chua nên phơi héo rau, cần cho thêm đường, đổ nước ngập mặt rau và phải dùng vật nặng nén chặt?"
+              </div>
+              <div class="q4-grid">
+                <div class="q4-item">
+                  <label>1. Vì sao nên phơi héo rau cải?</label>
+                  <textarea class="ans-mini" id="q5b-1" placeholder="Giảm lượng nước trong rau để không làm loãng dung dịch, giúp dưa giòn..."></textarea>
+                </div>
+                <div class="q4-item">
+                  <label>2. Vì sao cần cho thêm đường?</label>
+                  <textarea class="ans-mini" id="q5b-2" placeholder="Cung cấp nguồn thức ăn/đường ban đầu cho vi khuẩn lactic..."></textarea>
+                </div>
+                <div class="q4-item">
+                  <label>3. Vì sao phải đổ nước ngập mặt rau?</label>
+                  <textarea class="ans-mini" id="q5b-3" placeholder="Tạo môi trường kị khí (loại O₂), ngăn vi sinh vật hiếu khí gây thối..."></textarea>
+                </div>
+                <div class="q4-item">
+                  <label>4. Vì sao phải dùng vật nặng nén chặt?</label>
+                  <textarea class="ans-mini" id="q5b-4" placeholder="Giữ rau chìm hoàn toàn dưới mặt nước, không nổi lên tiếp xúc O₂..."></textarea>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+                <button class="btn btn-bio" onclick="gradeQ5b()">✅ Đối chiếu đáp án chuẩn</button>
+                <span id="q5b-score" style="font-size:13px; font-weight:800; color:var(--bio-dark);"></span>
+              </div>
+              <div class="cmp-grid" id="cmp-5b" style="display:none;"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card" style="background:linear-gradient(135deg,#0F172A,#065F46); color:#fff; border-color:#34D399;">
+                <div style="font-size:10.5px; font-weight:800; color:#A7F3D0; letter-spacing:0.8px;">HỒ SƠ NĂNG LỰC TỰ CHỦ &amp; TỰ HỌC</div>
+                <div style="font-size:16px; font-weight:800; margin-top:3px;">🏅 CHUYÊN GIA LÊN MEN LACTIC</div>
+                <div style="display:flex; gap:7px; margin-top:9px;">
+                  <input type="text" id="st-name" placeholder="Họ tên học sinh..." oninput="saveProfile()" style="flex:1; padding:7px 9px; border-radius:8px; border:1px solid #34D399; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                  <input type="text" id="st-class" placeholder="Lớp..." oninput="saveProfile()" style="width:76px; padding:7px 9px; border-radius:8px; border:1px solid #34D399; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; font-size:11.5px;">
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">SỐ MẺ DƯA ĐÃ THỬ</div>
+                    <div class="mono" id="stat-batches" style="font-weight:800; color:#7DD3FC; margin-top:2px;">1 mẻ</div>
+                  </div>
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">LỖI TỰ KHẮC PHỤC</div>
+                    <div class="mono" id="stat-fixes" style="font-weight:800; color:#6EE7B7; margin-top:2px;">0 lần</div>
+                  </div>
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px; grid-column:span 2;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">ĐIỂM GIẢI THÍCH KHOA HỌC (5b)</div>
+                    <div class="mono" id="stat-q5b" style="font-weight:800; color:#FDE68A; margin-top:2px;">Chưa đối chiếu</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px; font-weight:800;">🧭 Học sinh tự đánh giá (Rubric 3 mức)</div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Mức độ làm chủ quy trình muối dưa chua &amp; giải thích lên men kị khí:</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('Cần xem lại',this)">Cần xem lại</button>
+                  <button class="r-btn" onclick="setRubric('Đã nắm vững',this)">Đã nắm vững</button>
+                  <button class="r-btn" onclick="setRubric('Tự tin muối dưa tại nhà',this)">Tự tin làm tại nhà</button>
+                </div>
+                <div style="display:flex; gap:7px; margin-top:10px;">
+                  <button class="btn btn-bio" style="flex:1;" onclick="handleSubmitReport()">📤 Lưu &amp; Gửi báo cáo Thực hành</button>
+                  <button class="btn btn-outline" onclick="hardReset()" title="Làm lại từ đầu">↺</button>
+                </div>
+                <div id="submit-msg" style="font-size:11.5px; color:var(--bio-dark); font-weight:700; margin-top:6px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- INSPECTION MODAL (CHOPSTICK TASTE & CRUNCH TEST) -->
+  <div class="modal-bg" id="inspect-modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px; font-weight:800;" id="insp-title">🔍 Kiểm tra Hũ Dưa Chua sau 2 ngày</h3>
+        <button class="btn btn-outline" onclick="closeInspect()" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="insp-box"><canvas id="insp-canvas"></canvas></div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="nb-card" id="insp-params"></div>
+          <div class="nb-card" id="insp-diag"></div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;" id="insp-actions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
+    // =========================================================================
+    // 1. AUDIO & TOAST
+    // =========================================================================
     let soundOn = true, actx = null;
-    function beep(f1, f2, d = 0.1) {
+    function beep(f1 = 520, f2 = 780, d = 0.08, type = 'sine') {
       if (!soundOn) return;
       try {
         if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-        if (actx.state === "suspended") actx.resume();
+        if (actx.state === 'suspended') actx.resume();
         const o = actx.createOscillator(), g = actx.createGain();
-        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
-        g.gain.setValueAtTime(0.055, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
-        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+        o.type = type;
+        o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), actx.currentTime + d);
+        g.gain.setValueAtTime(0.045, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + d + 0.02);
       } catch (e) {}
     }
-    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
-
-    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
-    let W = 700, H = 560, salt = 3, sug = 1.5, days = 3, sub = true, running = false, prog = 0, ph = 6.5, state = "idle";
-    let bubbles = [];
-    for (let i = 0; i < 24; i++) bubbles.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 3.5 });
-
-    function resize() {
-      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-
-    function syncVals() {
-      salt = +document.getElementById("rSalt").value;
-      sug = +document.getElementById("rSug").value;
-      days = +document.getElementById("rDay").value;
-      sub = document.getElementById("chkSub").checked;
-      document.getElementById("vSalt").textContent = salt + "%";
-      document.getElementById("vSug").textContent = sug + "%";
-      document.getElementById("vDay").textContent = days + " ngày";
-      document.getElementById("hudEnv").textContent = sub ? "Kị khí ✓" : "Hở khí (O₂) ⚠️";
-      document.getElementById("hudEnv").style.color = sub ? "#34d399" : "#f87171";
+    function toggleSound() { soundOn = !soundOn; document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇'; }
+    function toggleNotebook() { document.getElementById('nb-drawer').classList.toggle('collapsed'); setTimeout(resizeCanvas, 210); }
+    let showGuide = true;
+    function toggleGuide() { showGuide = !showGuide; document.getElementById('guide-lbl').textContent = showGuide ? 'BẬT' : 'TẮT'; }
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function startPickle() {
-      beep(420, 740, 0.12);
-      running = true; prog = 0; ph = 6.5; state = "running";
-      document.getElementById("resBox").className = "res";
-      document.getElementById("banner").className = "banner";
-      document.getElementById("banner").textContent = "⏱️ Đang lên men dưa cải... Quan sát màu lá dưa và bề mặt nước!";
+    // =========================================================================
+    // 2. PROFILE & STAGE NAV
+    // =========================================================================
+    const STORE_KEY = 'pickle_sandbox_bai23_s2_v1';
+    let profile = loadProfile();
+    function loadProfile() {
+      try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+      return { stage: 1, batches: 1, fixedErrors: 0, inspectedOnce: false, q5bScore: null, rubric: '', name: '', cls: '' };
+    }
+    function saveProfile() {
+      const n = document.getElementById('st-name'), c = document.getElementById('st-class');
+      if (n) profile.name = n.value;
+      if (c) profile.cls = c.value;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(profile)); } catch (e) {}
+      document.getElementById('tab-1').className = 'st-btn' + (profile.stage === 1 ? ' active' : '');
+      document.getElementById('tab-2').className = 'st-btn' + (profile.stage === 2 ? ' active' : '') + (!profile.inspectedOnce ? ' locked' : '');
+      document.getElementById('nb-batch').textContent = profile.batches;
+    }
+    function goStage(n) {
+      if (n === 2 && !profile.inspectedOnce) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Hãy hoàn tất ủ và mở nắp kiểm tra ít nhất 1 hũ dưa chua trước!', true); return; }
+      beep(520, 760, 0.06);
+      profile.stage = n;
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stage-' + n).classList.add('active');
+      if (n === 2) renderStage3();
+      saveProfile();
+      resizeCanvas();
+    }
+    function addLog(txt, cls = '') {
+      const box = document.getElementById('action-log');
+      const d = document.createElement('div'); d.className = 'log-item ' + cls; d.textContent = txt;
+      box.prepend(d);
     }
 
-    function resetLab() {
-      beep(600, 400, 0.07);
-      running = false; prog = 0; ph = 6.5; state = "idle";
-      document.getElementById("resBox").className = "res";
-      document.getElementById("hudPh").textContent = "6.5";
-      document.getElementById("banner").className = "banner";
-      document.getElementById("banner").textContent = "🧂 Pha nồng độ muối/đường, nén ngập nước rồi bấm Muối dưa!";
+    // =========================================================================
+    // 3. HANDS-ON PICKLING SANDBOX STATE
+    // =========================================================================
+    let sim = createFreshSim();
+    function createFreshSim() {
+      return {
+        sunProg: 0, // 0..100 (0-35 fresh, 36-78 hơi héo chuẩn, >78 khô quắt)
+        greensOnWindow: false,
+        onionWashed: false,
+        greensOnBoard: false,
+        onionOnBoard: false,
+        cutCount: 0, // 0..4 -> splits into stems, leaves, cutOnion
+        cutDone: false,
+        caWater: false,
+        saltSpoons: 0,
+        sugarSpoons: 0,
+        dissolve: 0, // 0..100
+        spoonLoad: '', // '' | 'salt' | 'sugar'
+        jarLayers: [], // array of 'stems' | 'leaves' | 'onion'
+        jarPressed: false,
+        jarWater: 0, // 0..100 (needs >= 80 to cover veggies)
+        jarSealed: false,
+        jarInCoolZone: false,
+        fermenting: false,
+        fermProg: 0, // 0..1 (48h)
+        fermDone: false,
+        livePH: 6.2,
+        phHist: [6.2],
+        items: {
+          greens:    { x: 0.09, y: 0.61, hx: 0.09, hy: 0.61, label: 'Khay cải 1kg' },
+          onion:     { x: 0.09, y: 0.78, hx: 0.09, hy: 0.78, label: 'Hành củ & lá' },
+          knife:     { x: 0.25, y: 0.86, hx: 0.25, hy: 0.86, label: 'Dao cắt' },
+          stems:     { x: 0.19, y: 0.56, hx: 0.19, hy: 0.56, used: false, label: 'Cọng cải 3cm' },
+          leaves:    { x: 0.27, y: 0.56, hx: 0.27, hy: 0.56, used: false, label: 'Lá cải 3cm' },
+          cutOnion:  { x: 0.34, y: 0.56, hx: 0.34, hy: 0.56, used: false, label: 'Hành cắt' },
+          warmWater: { x: 0.42, y: 0.60, hx: 0.42, hy: 0.60, label: 'Nước ấm 1L' },
+          ca:        { x: 0.52, y: 0.71, hx: 0.52, hy: 0.71, label: 'Ca pha' },
+          spoon:     { x: 0.60, y: 0.56, hx: 0.60, hy: 0.56, label: 'Thìa múc (20g)' },
+          chopstick: { x: 0.60, y: 0.78, hx: 0.60, hy: 0.78, label: 'Đũa khuấy' },
+          jar:       { x: 0.76, y: 0.68, hx: 0.76, hy: 0.68, label: 'Hũ thủy tinh' },
+          stone:     { x: 0.86, y: 0.58, hx: 0.86, hy: 0.58, used: false, label: 'Đá nén' },
+          lid:       { x: 0.86, y: 0.74, hx: 0.86, hy: 0.74, used: false, label: 'Nắp kín' }
+        }
+      };
     }
 
-    function evaluate() {
-      running = false;
-      const box = document.getElementById("resBox"), ban = document.getElementById("banner");
-      if (!sub) {
-        state = "mold"; beep(200, 110, 0.18);
-        box.className = "res err"; box.innerHTML = "❌ <b>Dưa bị mốc trắng &amp; khú!</b> Do không nén ngập nước, O₂ tạo điều kiện cho <b>nấm mốc hiếu khí</b> phát triển trên mặt vại!";
-        ban.className = "banner err"; ban.textContent = "🦠 Lên váng mốc trắng do không nén ngập nước kị khí!";
-      } else if (salt < 2) {
-        state = "rot"; beep(200, 110, 0.18);
-        box.className = "res err"; box.innerHTML = "❌ <b>Thiếu muối (<2%):</b> Không đủ ức chế vi khuẩn gây thối nên dưa bị nhớt và hỏng!";
-        ban.className = "banner err"; ban.textContent = "❌ Dưa bị nhớt hỏng do nồng độ muối quá thấp!";
-      } else if (salt > 6) {
-        state = "salty"; beep(220, 130, 0.16);
-        box.className = "res err"; box.innerHTML = "❌ <b>Quá mặn (>6%):</b> Áp suất thẩm thấu cao gây co nguyên sinh, ức chế cả vi khuẩn lactic nên dưa mặn chát và không chua!";
-        ban.className = "banner err"; ban.textContent = "🧂 Quá mặn! Vi khuẩn lactic bị ức chế không lên men được!";
-      } else if (days < 2) {
-        state = "raw"; beep(240, 160, 0.15);
-        box.className = "res err"; box.innerHTML = "⚠️ <b>Chưa đủ thời gian (<2 ngày):</b> Dưa còn xanh và cay hăng, cần ủ đủ 2–3 ngày!";
-        ban.className = "banner err"; ban.textContent = "⏱️ Dưa chưa kịp chín vàng, hãy tăng thời gian lên 2–3 ngày!";
-      } else {
-        state = "ok"; beep(523, 1046, 0.22);
-        box.className = "res ok"; box.innerHTML = "✅ <b>DƯA CHUA VÀNG GIÒN HOÀN HẢO!</b> Nồng độ muối 2–4% + chút đường + nén ngập nước tạo môi trường <b>kị khí</b> giúp vi khuẩn lactic phát triển mạnh, tạo vị chua thơm và ức chế nấm mốc!";
-        ban.className = "banner ok"; ban.textContent = "🏆 Thành công! Dưa vàng ươm, giòn ngon, pH ≈ 4.0!";
+    function resetBatch() {
+      profile.batches++;
+      sim = createFreshSim();
+      document.getElementById('action-log').innerHTML = '';
+      document.getElementById('btn-ferment').style.display = 'none';
+      document.getElementById('btn-inspect').style.display = 'none';
+      closeInspect();
+      addLog(`Bắt đầu Mẻ dưa chua #${profile.batches}`);
+      updateChecklist();
+      saveProfile();
+      showToast(`↺ Đã chuẩn bị nguyên liệu cho Mẻ #${profile.batches}!`);
+    }
+
+    function updateChecklist() {
+      const setC = (id, ok) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('done', ok);
+        el.firstElementChild.textContent = ok ? '✅' : '⬜';
+      };
+      setC('sc-sun', sim.sunProg >= 35 && sim.sunProg <= 80 && !sim.greensOnWindow);
+      setC('sc-wash', sim.onionWashed && sim.cutDone);
+      setC('sc-brine', sim.caWater && sim.saltSpoons === 3 && sim.sugarSpoons === 1 && sim.dissolve >= 95);
+      setC('sc-layer', sim.jarLayers.length >= 3);
+      setC('sc-press', sim.jarPressed && sim.jarWater >= 80 && sim.jarSealed);
+      setC('sc-ferm', sim.fermDone);
+
+      document.getElementById('btn-ferment').style.display = (sim.jarSealed && sim.jarInCoolZone && !sim.fermenting && !sim.fermDone) ? 'inline-flex' : 'none';
+      document.getElementById('btn-inspect').style.display = sim.fermDone ? 'inline-flex' : 'none';
+    }
+
+    // =========================================================================
+    // 4. POINTER DRAG & PHYSICS ENGINE
+    // =========================================================================
+    const cv = document.getElementById('pickle-canvas'), ctx = cv.getContext('2d');
+    let CW = 900, CH = 560, t = 0;
+    let dragId = null, hoverId = null, lastX = 0, lastY = 0, pouringCa = false, chopCooldown = 0;
+
+    function getPos(e) {
+      const r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+
+    cv.addEventListener('pointerdown', (e) => {
+      const p = getPos(e);
+      lastX = p.x; lastY = p.y;
+      const order = ['knife', 'spoon', 'chopstick', 'stone', 'lid', 'stems', 'leaves', 'cutOnion', 'greens', 'onion', 'warmWater', 'ca', 'jar'];
+      for (const id of order) {
+        const o = sim.items[id];
+        if ((id === 'stems' || id === 'leaves' || id === 'cutOnion') && (!sim.cutDone || o.used)) continue;
+        if ((id === 'greens' || id === 'onion') && sim.cutDone) continue;
+        if ((id === 'stone' || id === 'lid') && o.used) continue;
+        if (id === 'ca' && !sim.caWater) continue;
+        if (id === 'jar' && (!sim.jarSealed || sim.fermenting)) continue;
+        const rad = (id === 'jar' || id === 'ca' || id === 'greens') ? 0.068 : 0.052;
+        if (Math.hypot(p.x - o.x, p.y - o.y) < rad) {
+          dragId = id;
+          cv.classList.add('grabbing');
+          cv.setPointerCapture(e.pointerId);
+          beep(480, 600, 0.04);
+          return;
+        }
       }
-    }
+    });
 
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-      if (running) {
-        prog += 0.013;
-        const ok = sub && salt >= 2 && salt <= 6;
-        const targetPh = ok ? Math.max(3.8, 6.5 - days * 0.85) : 6.1;
-        ph = 6.5 + (targetPh - 6.5) * Math.min(1, prog);
-        document.getElementById("hudPh").textContent = ph.toFixed(1);
-        if (prog >= 1) evaluate();
+    cv.addEventListener('pointermove', (e) => {
+      const p = getPos(e);
+      if (!dragId) {
+        hoverId = null;
+        for (const [id, o] of Object.entries(sim.items)) {
+          if ((id === 'stems' || id === 'leaves' || id === 'cutOnion') && (!sim.cutDone || o.used)) continue;
+          if ((id === 'greens' || id === 'onion') && sim.cutDone) continue;
+          if ((id === 'stone' || id === 'lid') && o.used) continue;
+          if (Math.hypot(p.x - o.x, p.y - o.y) < 0.055) { hoverId = id; break; }
+        }
+        return;
       }
+      const dx = p.x - lastX, dy = p.y - lastY, dist = Math.hypot(dx, dy);
+      lastX = p.x; lastY = p.y;
+      const o = sim.items[dragId];
+      o.x = Math.max(0.04, Math.min(0.96, p.x));
+      o.y = Math.max(0.10, Math.min(0.92, p.y));
 
-      const cx = W / 2, cy = H / 2 + 10, jw = Math.min(W * 0.46, 260), jh = Math.min(H * 0.62, 310);
-      ctx.save();
-      ctx.fillStyle = "rgba(15, 32, 54, 0.72)"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(cx - jw / 2, cy - jh / 2, jw, jh, 26); ctx.fill(); ctx.stroke();
-
-      // Brine liquid
-      const brineTop = sub ? cy - jh * 0.3 : cy - jh * 0.12;
-      ctx.fillStyle = state === "ok" ? "rgba(250, 204, 21, 0.32)" : (state === "rot" ? "rgba(120, 53, 15, 0.45)" : "rgba(56, 189, 248, 0.22)");
-      ctx.beginPath(); ctx.roundRect(cx - jw / 2 + 7, brineTop, jw - 14, (cy + jh / 2 - 7) - brineTop, 20); ctx.fill();
-
-      // Cabbage leaves inside jar
-      const leafCol = state === "ok" ? "#eab308" : (state === "rot" ? "#713f12" : "#22c55e");
-      for (let i = 0; i < 8; i++) {
-        const lx = cx - jw * 0.32 + (i % 4) * (jw * 0.21);
-        const ly = (sub ? cy + jh * 0.06 : cy - jh * 0.15) + Math.floor(i / 4) * 44;
-        ctx.fillStyle = leafCol;
-        ctx.beginPath(); ctx.ellipse(lx, ly, 24, 15, (i % 2 ? 0.35 : -0.35), 0, 6.28); ctx.fill();
-      }
-
-      // Pressing weight stone if submerged
-      if (sub) {
-        ctx.fillStyle = "#64748b";
-        ctx.beginPath(); ctx.roundRect(cx - jw * 0.36, brineTop + 14, jw * 0.72, 18, 9); ctx.fill();
-      }
-
-      // White mold layer on top if not submerged and finished
-      if (state === "mold") {
-        ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
-        for (let m = 0; m < 10; m++) {
-          ctx.beginPath(); ctx.arc(cx - jw * 0.38 + m * (jw * 0.085), brineTop, 11 + (m % 3) * 4, 0, 6.28); ctx.fill();
+      // 1. Chopping with Knife across Cutting Board (x: 0.18..0.34, y: 0.62..0.78)
+      if (dragId === 'knife' && (sim.greensOnBoard || sim.onionOnBoard) && !sim.cutDone) {
+        if (o.x > 0.17 && o.x < 0.35 && o.y > 0.58 && o.y < 0.80 && dist > 0.015 && chopCooldown <= 0) {
+          sim.cutCount++;
+          chopCooldown = 14;
+          beep(320, 180, 0.06, 'triangle');
+          if (sim.cutCount >= 4) {
+            sim.cutDone = true;
+            beep(560, 960, 0.14);
+            addLog('🔪 Đã cắt rau cải & hành thành khúc đều 3 cm!', 'ok');
+            updateChecklist();
+          }
         }
       }
 
-      // Fermentation bubbles
-      if (state === "ok" || running) {
-        bubbles.forEach(b => {
-          b.y -= 0.006; if (b.y < 0.05) b.y = 0.95;
-          ctx.fillStyle = "rgba(254, 240, 138, 0.7)";
-          ctx.beginPath(); ctx.arc(cx - jw * 0.38 + b.x * jw * 0.76, brineTop + b.y * ((cy + jh / 2) - brineTop - 12), b.r, 0, 6.28); ctx.fill();
-        });
+      // 2. Stirring Chopsticks in circles inside Ca pha
+      if (dragId === 'chopstick' && sim.caWater && (sim.saltSpoons > 0 || sim.sugarSpoons > 0)) {
+        const ca = sim.items.ca;
+        if (Math.hypot(o.x - ca.x, o.y - ca.y) < 0.08 && dist > 0.004 && sim.dissolve < 100) {
+          sim.dissolve = Math.min(100, sim.dissolve + dist * 240);
+          if (sim.dissolve >= 100) {
+            beep(600, 980, 0.12);
+            addLog('🥢 Khuấy tan hoàn toàn muối & đường trong 1L nước ấm!', 'ok');
+            updateChecklist();
+          }
+        }
       }
-      ctx.restore();
-      requestAnimationFrame(loop);
+
+      // 3. Holding Ca pha over Jar mouth to pour water!
+      if (dragId === 'ca' && sim.caWater && !sim.jarSealed) {
+        const j = sim.items.jar;
+        pouringCa = Math.hypot(o.x - j.x, o.y - (j.y - 0.11)) < 0.08;
+      }
+    });
+
+    cv.addEventListener('pointerup', () => {
+      if (!dragId) return;
+      const id = dragId, o = sim.items[id];
+      dragId = null;
+      pouringCa = false;
+      cv.classList.remove('grabbing');
+
+      // A. Sun-drying Greens on Window Sill (x: 0.12..0.38, y: 0.10..0.36) OR placing on Cutting Board (0.17..0.35, 0.58..0.80)
+      if (id === 'greens') {
+        if (o.x > 0.12 && o.x < 0.40 && o.y < 0.40) {
+          sim.greensOnWindow = true; sim.greensOnBoard = false;
+          o.x = 0.25; o.y = 0.30;
+          beep(560, 820, 0.09);
+          addLog('☀️ Đặt khay cải lên cửa sổ phơi nắng — Nhấc vào khi Hơi héo!');
+          return;
+        }
+        if (o.x > 0.17 && o.x < 0.36 && o.y > 0.56 && o.y < 0.82) {
+          sim.greensOnWindow = false; sim.greensOnBoard = true;
+          o.x = 0.24; o.y = 0.68;
+          beep(520, 740, 0.08);
+          addLog(`🥬 Đặt cải lên thớt gỗ (${sim.sunProg < 35 ? 'còn tươi' : sim.sunProg <= 80 ? 'hơi héo chuẩn' : 'khô quắt'})`);
+          updateChecklist();
+          return;
+        }
+        sim.greensOnWindow = false; sim.greensOnBoard = false;
+        o.x = o.hx; o.y = o.hy;
+        updateChecklist();
+        return;
+      }
+
+      // B. Rinsing Onion at Faucet (x: 0.03..0.13, y: 0.36..0.52) OR placing on Board
+      if (id === 'onion') {
+        if (o.x < 0.14 && o.y > 0.34 && o.y < 0.54) {
+          sim.onionWashed = true; beep(520, 860, 0.1);
+          addLog('💧 Đã rửa sạch hành củ & hành lá dưới vòi nước!', 'ok');
+          o.x = o.hx; o.y = o.hy; updateChecklist(); return;
+        }
+        if (o.x > 0.17 && o.x < 0.36 && o.y > 0.56 && o.y < 0.82) {
+          sim.onionOnBoard = true; o.x = 0.29; o.y = 0.70;
+          beep(520, 720, 0.08);
+          addLog('🧅 Đặt hành lên thớt gỗ — Kéo Dao cắt qua lại!');
+          return;
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // C. Warm Water 1L -> Ca pha
+      if (id === 'warmWater') {
+        if (Math.hypot(o.x - sim.items.ca.x, o.y - sim.items.ca.y) < 0.10) {
+          sim.caWater = true; beep(480, 720, 0.1);
+          addLog('💧 Đổ 1 lít nước đun sôi để ấm vào Ca pha', 'ok');
+          updateChecklist();
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // D. Spoon scooping Salt (0.42, 0.78) or Sugar (0.50, 0.56) -> Ca pha
+      if (id === 'spoon') {
+        if (Math.hypot(o.x - 0.42, o.y - 0.80) < 0.065) {
+          sim.spoonLoad = 'salt'; beep(620, 780, 0.06);
+          showToast('🧂 Đã múc 1 thìa Muối hạt (≈20g) — Kéo thả vào Ca pha!');
+          o.x = o.hx; o.y = o.hy; return;
+        }
+        if (Math.hypot(o.x - 0.51, o.y - 0.55) < 0.065) {
+          sim.spoonLoad = 'sugar'; beep(640, 820, 0.06);
+          showToast('🍬 Đã múc 1 thìa Đường (≈20g) — Kéo thả vào Ca pha!');
+          o.x = o.hx; o.y = o.hy; return;
+        }
+        if (Math.hypot(o.x - sim.items.ca.x, o.y - sim.items.ca.y) < 0.09 && sim.spoonLoad) {
+          if (sim.spoonLoad === 'salt') {
+            sim.saltSpoons++; sim.dissolve = Math.max(0, sim.dissolve - 35);
+            addLog(`🧂 Cho thìa Muối #${sim.saltSpoons} (tổng ${sim.saltSpoons * 20}g) vào Ca pha`);
+          } else {
+            sim.sugarSpoons++; sim.dissolve = Math.max(0, sim.dissolve - 35);
+            addLog(`🍬 Cho thìa Đường #${sim.sugarSpoons} (tổng ${sim.sugarSpoons * 20}g) vào Ca pha`);
+          }
+          sim.spoonLoad = ''; beep(540, 860, 0.08);
+          updateChecklist();
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // E. Layering Stems, Leaves, Onion into Jar
+      if (id === 'stems' || id === 'leaves' || id === 'cutOnion') {
+        if (Math.hypot(o.x - sim.items.jar.x, o.y - sim.items.jar.y) < 0.10 && !sim.jarSealed) {
+          o.used = true;
+          sim.jarLayers.push(id === 'cutOnion' ? 'onion' : id);
+          beep(560, 860, 0.09);
+          const lbl = id === 'stems' ? 'Cọng cải' : id === 'leaves' ? 'Lá cải' : 'Hành';
+          if (id === 'stems' && sim.jarLayers.indexOf('leaves') >= 0 && sim.jarLayers.indexOf('leaves') < sim.jarLayers.indexOf('stems')) {
+            addLog('⚠️ Xếp Lá dưới Cọng trên (lá dễ dập/chín không đều!)', 'err');
+          } else {
+            addLog(`🥬 Đã xếp ${lbl} vào hũ thủy tinh`, 'ok');
+          }
+          updateChecklist();
+          return;
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // F. Pressing Stone onto Jar
+      if (id === 'stone') {
+        if (Math.hypot(o.x - sim.items.jar.x, o.y - sim.items.jar.y) < 0.10 && sim.jarLayers.length > 0 && !sim.jarSealed) {
+          o.used = true; sim.jarPressed = true; beep(420, 640, 0.12);
+          addLog('🪨 Đặt cục đá nén chặt khối rau xuống dưới!', 'ok');
+          updateChecklist(); return;
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // G. Lid onto Jar
+      if (id === 'lid') {
+        if (Math.hypot(o.x - sim.items.jar.x, o.y - sim.items.jar.y) < 0.10) {
+          o.used = true; sim.jarSealed = true; beep(620, 920, 0.1);
+          addLog('🔒 Đã đậy kín nắp hũ — Kéo hũ đặt lên Góc thoáng mát (bên phải trên)!', 'ok');
+          updateChecklist(); return;
+        }
+        o.x = o.hx; o.y = o.hy; return;
+      }
+
+      // H. Jar -> Cool Zone (x: 0.72..0.97, y: 0.12..0.44)
+      if (id === 'jar') {
+        if (o.x > 0.70 && o.y < 0.48 && sim.jarSealed) {
+          sim.jarInCoolZone = true; o.x = 0.84; o.y = 0.34;
+          beep(560, 920, 0.12);
+          addLog('🌬️ Đã đặt hũ dưa ở Góc thoáng mát — Bấm "Bắt đầu ủ (2 ngày)"!', 'ok');
+          updateChecklist(); return;
+        }
+        sim.jarInCoolZone = false; o.x = o.hx; o.y = o.hy; updateChecklist(); return;
+      }
+
+      o.x = o.hx; o.y = o.hy;
+    });
+
+    // =========================================================================
+    // 5. FERMENTATION & REAL BIOLOGICAL EVALUATION
+    // =========================================================================
+    function evaluatePickle() {
+      const noPressOrSubmerge = !sim.jarPressed || sim.jarWater < 78;
+      const notWilted = sim.sunProg < 35;
+      const overDried = sim.sunProg > 82;
+      const lowSalt = sim.saltSpoons < 2;
+      const highSalt = sim.saltSpoons > 4;
+      const noSugar = sim.sugarSpoons === 0;
+
+      if (noPressOrSubmerge) {
+        return { code: 'mold', ok: false, ph: 5.5,
+          title: '❌ Hỏng: Nổi váng trắng / nấm mốc, dưa bị khú!',
+          diag: 'Do quên đặt đá nén hoặc rót nước chưa ngập mặt rau → phần rau nhô lên tiếp xúc khí O₂ làm vi sinh vật hiếu khí gây thối phát triển!' };
+      }
+      if (lowSalt) {
+        return { code: 'rot', ok: false, ph: 5.4,
+          title: '❌ Hỏng: Dưa bị nhớt, có mùi khú!',
+          diag: `Lượng muối quá ít (${sim.saltSpoons} thìa ≈ ${sim.saltSpoons * 20}g < 40g) không đủ ức chế vi khuẩn gây thối! Chuẩn SGK: 3 thìa muối (≈60g) / 1L nước.` };
+      }
+      if (highSalt) {
+        return { code: 'salty', ok: false, ph: 5.9,
+          title: '❌ Lỗi: Dưa mặn chát, xanh nguyên, không chua!',
+          diag: `Cho quá nhiều muối (${sim.saltSpoons} thìa ≈ ${sim.saltSpoons * 20}g > 80g) đã ức chế luôn cả vi khuẩn lactic! Chuẩn SGK: 3 thìa muối (≈60g).` };
+      }
+      if (noSugar) {
+        return { code: 'nosugar', ok: false, ph: 5.6,
+          title: '⚠️ Sau 2 ngày dưa chưa kịp chua vàng!',
+          diag: 'Quên cho đường (0 thìa) nên thiếu nguồn đường ban đầu cho vi khuẩn lactic lên men nhanh. Chuẩn SGK: 1 thìa đường (≈20g) / 1L nước.' };
+      }
+      if (notWilted || overDried) {
+        return { code: 'mushy', ok: false, ph: 4.3,
+          title: notWilted ? '⚠️ Dưa mềm nhũn, không giòn!' : '⚠️ Dưa bị dai xác do phơi khô quắt!',
+          diag: notWilted ? 'Không phơi héo cải làm nước trong rau tiết ra gây loãng dịch muối, dưa mềm nhũn và nhanh hỏng!' : 'Phơi quá lâu khiến lá cải khô quắt. Chỉ cần phơi đến trạng thái Hơi héo!' };
+      }
+      return { code: 'perfect', ok: true, ph: 4.0,
+        title: '🎉 ĐẠT CHUẨN 100%: Dưa vàng ươm, giòn rụm, thơm dịu!',
+        diag: 'pH giảm đẹp xuống ~4.0! Môi trường kị khí (ngập nước + nén đá) cùng 3 thìa muối + 1 thìa đường/1L nước giúp vi khuẩn lactic chiếm ưu thế, tạo màu vàng ươm và độ giòn rụm chuẩn SGK!' };
     }
 
-    resize(); syncVals(); loop();
+    let lastEval = null;
+    function startFerment() {
+      if (sim.fermenting) return;
+      sim.fermenting = true; sim.fermProg = 0; sim.phHist = [6.2];
+      document.getElementById('btn-ferment').style.display = 'none';
+      lastEval = evaluatePickle();
+      beep(480, 740, 0.12);
+      addLog('⏱️ Đang ủ lên men kị khí 2 ngày (48 giờ)...');
+
+      const t0 = performance.now();
+      function step(now) {
+        sim.fermProg = Math.min(1, (now - t0) / 2400);
+        sim.livePH = 6.2 - (6.2 - lastEval.ph) * sim.fermProg;
+        if (sim.phHist.length < 28) sim.phHist.push(sim.livePH);
+        if (sim.fermProg < 1) requestAnimationFrame(step);
+        else {
+          sim.fermenting = false; sim.fermDone = true;
+          beep(523, 988, 0.18);
+          addLog('✅ Đã hết 2 ngày! Bấm "Mở nắp kiểm tra hũ dưa".', 'ok');
+          updateChecklist();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    const iCv = document.getElementById('insp-canvas'), iCtx = iCv.getContext('2d');
+    function openInspect() {
+      lastEval = evaluatePickle();
+      profile.inspectedOnce = true;
+      if (lastEval.ok && profile.batches > 1) profile.fixedErrors++;
+      saveProfile();
+
+      document.getElementById('insp-title').textContent = lastEval.title;
+      document.getElementById('insp-params').innerHTML = `<b>Thông số Mẻ #${profile.batches}:</b> Phơi nắng ${Math.round(sim.sunProg)}% • Muối: ${sim.saltSpoons} thìa (${sim.saltSpoons*20}g) • Đường: ${sim.sugarSpoons} thìa (${sim.sugarSpoons*20}g) • Đá nén: ${sim.jarPressed ? 'Có' : 'Không'} • Mực nước: ${Math.round(sim.jarWater)}% • pH cuối: <b>${lastEval.ph.toFixed(1)}</b>`;
+      const dEl = document.getElementById('insp-diag');
+      dEl.className = 'nb-card ' + (lastEval.ok ? 'bio' : 'warn');
+      dEl.innerHTML = `<b>Phân tích sinh học:</b> ${lastEval.diag}`;
+
+      document.getElementById('insp-actions').innerHTML = lastEval.ok
+        ? `<button class="btn btn-bio" style="flex:1;" onclick="closeInspect(); goStage(2);">📋 Sang Giai đoạn 3: Thu hoạch (Câu 5b) →</button>`
+        : `<button class="btn btn-sky" style="flex:1;" onclick="resetBatch()">↺ Làm lại mẻ mới để sửa lỗi</button>
+           <button class="btn btn-bio" style="flex:1;" onclick="closeInspect(); goStage(2);">📋 Vẫn sang phần Thu hoạch →</button>`;
+
+      document.getElementById('inspect-modal').classList.add('open');
+      setTimeout(drawInspectPreview, 40);
+    }
+    function closeInspect() { document.getElementById('inspect-modal').classList.remove('open'); }
+    function drawInspectPreview() {
+      const r = iCv.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      iCv.width = r.width * dpr; iCv.height = r.height * dpr;
+      iCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = r.width, H = r.height;
+      iCtx.fillStyle = '#0F172A'; iCtx.fillRect(0, 0, W, H);
+
+      // Chopsticks lifting a pickled mustard slice
+      const col = lastEval.code === 'perfect' ? '#EAB308' : lastEval.code === 'salty' || lastEval.code === 'nosugar' ? '#22C55E' : '#A16207';
+      iCtx.strokeStyle = '#D97706'; iCtx.lineWidth = 4;
+      iCtx.beginPath(); iCtx.moveTo(W * 0.15, H * 0.18); iCtx.lineTo(W * 0.56, H * 0.52);
+      iCtx.moveTo(W * 0.22, H * 0.12); iCtx.lineTo(W * 0.58, H * 0.45); iCtx.stroke();
+
+      iCtx.fillStyle = col; iCtx.strokeStyle = '#FEF08A'; iCtx.lineWidth = 2;
+      iCtx.beginPath(); iCtx.roundRect(W * 0.42, H * 0.42, 68, 30, 8); iCtx.fill(); iCtx.stroke();
+
+      if (lastEval.code === 'mold') {
+        iCtx.fillStyle = 'rgba(255,255,255,0.85)';
+        iCtx.beginPath(); iCtx.arc(W * 0.5, H * 0.48, 8, 0, Math.PI * 2); iCtx.arc(W * 0.6, H * 0.54, 7, 0, Math.PI * 2); iCtx.fill();
+      }
+      iCtx.fillStyle = '#F8FAFC'; iCtx.font = '700 12px "Be Vietnam Pro", sans-serif'; iCtx.textAlign = 'center';
+      iCtx.fillText(lastEval.code === 'perfect' ? '✨ Vàng ươm — GIÒN RỤM!' : lastEval.code === 'mold' ? '⚠️ Váng trắng / Nấm mốc!' : '🥬 Kết cấu chưa đạt chuẩn', W * 0.5, H - 18);
+    }
+
+    // =========================================================================
+    // 6. STAGE 3: REPORT (SGK TR.139 - CÂU 5b) & GOOGLE SHEET
+    // =========================================================================
+    const Q5B_STD = [
+      { id: 'q5b-1', kws: ['giảm nước', 'bớt nước', 'không loãng', 'giòn', 'mềm'], std: '<b>Phơi héo rau:</b> Giảm lượng nước trong rau để không làm loãng dung dịch muối, giúp dưa giòn ngon và lâu hỏng.' },
+      { id: 'q5b-2', kws: ['đường', 'thức ăn', 'vi khuẩn lactic', 'lên men', 'nhanh chua'], std: '<b>Cho thêm đường:</b> Cung cấp nguồn đường (thức ăn) ban đầu giúp vi khuẩn lactic phát triển nhanh, tạo lactic acid làm dưa nhanh chua.' },
+      { id: 'q5b-3', kws: ['kị khí', 'o2', 'oxygen', 'không khí', 'gây thối', 'mốc', 'váng'], std: '<b>Đổ nước ngập mặt rau:</b> Tạo môi trường kị khí (ngăn O₂), hạn chế vi sinh vật hiếu khí gây thối/nấm mốc phát triển.' },
+      { id: 'q5b-4', kws: ['chìm', 'nổi', 'ngập', 'kị khí', 'tiếp xúc'], std: '<b>Dùng vật nặng nén chặt:</b> Giữ toàn bộ rau chìm hoàn toàn dưới mặt nước muối, tránh rau nổi lên tiếp xúc với không khí gây khú.' }
+    ];
+    function gradeQ5b() {
+      let hitSum = 0, targetSum = 8;
+      let userHtml = '', stdHtml = '';
+      Q5B_STD.forEach((q, idx) => {
+        const val = document.getElementById(q.id).value.trim();
+        const low = val.toLowerCase();
+        const h = q.kws.filter(k => low.includes(k)).length;
+        hitSum += Math.min(2, h);
+        let safe = val.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        q.kws.forEach(k => { safe = safe.replace(new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<span class="kw-hl">$1</span>'); });
+        userHtml += `<div style="margin-bottom:5px;"><b>${idx+1}.</b> ${val ? safe : '<i style="color:var(--danger);">Chưa trả lời</i>'}</div>`;
+        stdHtml += `<div style="margin-bottom:5px;">${idx+1}. ${q.std}</div>`;
+      });
+      const pct = Math.min(100, Math.round((hitSum / targetSum) * 100));
+      profile.q5bScore = pct;
+      saveProfile();
+      document.getElementById('q5b-score').textContent = `🎯 Khớp từ khóa chuẩn: ${pct}%`;
+      const cmp = document.getElementById('cmp-5b');
+      cmp.style.display = 'grid';
+      cmp.innerHTML = `<div class="cmp-col"><b>📝 Giải thích của em (${pct}%):</b><br>${userHtml}</div><div class="cmp-col std"><b>✅ Đáp án chuẩn SGK trang 139:</b><br>${stdHtml}</div>`;
+      renderStage3();
+      beep(523, 988, 0.16);
+    }
+    function setRubric(v, btn) { profile.rubric = v; btn.parentElement.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); saveProfile(); }
+    function renderStage3() {
+      document.getElementById('st-name').value = profile.name || '';
+      document.getElementById('st-class').value = profile.cls || '';
+      document.getElementById('stat-batches').textContent = `${profile.batches} mẻ`;
+      document.getElementById('stat-fixes').textContent = `${profile.fixedErrors} lần tự sửa`;
+      document.getElementById('stat-q5b').textContent = profile.q5bScore !== null ? `${profile.q5bScore}% từ khóa chuẩn` : 'Chưa đối chiếu';
+    }
+    async function submitToGoogleSheet(reportData) {
+      const GOOGLE_SCRIPT_URL = ""; // Giáo viên dán link Web App Google Apps Script vào đây
+      if (!GOOGLE_SCRIPT_URL) { console.log("[Pickle Lab Report]", reportData); return { ok: true }; }
+      await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(reportData) });
+      return { ok: true };
+    }
+    async function handleSubmitReport() {
+      saveProfile();
+      await submitToGoogleSheet({
+        lesson: 'Sinh học 10 - Bài 23 - Màn hình 2 (Làm dưa chua)',
+        timestamp: new Date().toISOString(),
+        studentName: profile.name, studentClass: profile.cls,
+        batchesTried: profile.batches, selfFixedErrors: profile.fixedErrors,
+        question5bScore: profile.q5bScore, rubric: profile.rubric
+      });
+      beep(523, 1046, 0.2);
+      document.getElementById('submit-msg').textContent = '✅ Đã lưu Hồ sơ Năng lực vào máy & sẵn sàng gửi Google Sheet!';
+      showToast('🏅 Đã lưu Báo cáo Thực hành Làm Dưa Chua!');
+    }
+    function hardReset() { if (confirm('Xóa dữ liệu và làm lại từ đầu?')) { localStorage.removeItem(STORE_KEY); location.reload(); } }
+
+    // =========================================================================
+    // 7. 60FPS 2.5D ILLUSTRATED RENDERER (3 DEPTH LAYERS, ZERO EMOJIS ON PROPS)
+    // =========================================================================
+    function resizeCanvas() {
+      if (!cv.parentElement || cv.parentElement.clientWidth === 0) return;
+      const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      CW = r.width; CH = r.height;
+      cv.width = CW * dpr; cv.height = CH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawPill(g, txt, x, y, bg = 'rgba(15, 23, 42, 0.84)', fg = '#F8FAFC') {
+      g.font = '700 10px "Be Vietnam Pro", sans-serif';
+      const w = g.measureText(txt).width + 12, h = 18;
+      g.fillStyle = bg; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 9); g.fill();
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(txt, x, y + 0.5); g.textBaseline = 'alphabetic';
+    }
+    function drawGuidePulse(g, x, y, r, col = '#10B981') {
+      if (!showGuide) return;
+      g.save();
+      g.strokeStyle = col; g.lineWidth = 2.5; g.setLineDash([6, 4]);
+      g.beginPath(); g.arc(x, y, r + Math.sin(t * 7) * 4, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]); g.restore();
+    }
+
+    function render() {
+      t += 0.016;
+      if (chopCooldown > 0) chopCooldown--;
+      // Sun drying progress when greens on sunny window!
+      if (sim.greensOnWindow && !sim.cutDone && sim.sunProg < 100) {
+        sim.sunProg = Math.min(100, sim.sunProg + 0.18);
+      }
+      // Pouring Ca pha water into jar while holding!
+      if (pouringCa && dragId === 'ca' && sim.jarWater < 100) {
+        sim.jarWater = Math.min(100, sim.jarWater + 0.8);
+        updateChecklist();
+      }
+
+      const W = CW, H = CH, g = ctx;
+      g.clearRect(0, 0, W, H);
+
+      // === LAYER 1: BRIGHT CERAMIC TILED KITCHEN-LAB WALL ===
+      const wallG = g.createLinearGradient(0, 0, 0, H * 0.48);
+      wallG.addColorStop(0, '#FAF8F3'); wallG.addColorStop(1, '#EFECE4');
+      g.fillStyle = wallG; g.fillRect(0, 0, W, H * 0.48);
+      g.strokeStyle = 'rgba(148,163,184,0.22)'; g.lineWidth = 1;
+      for (let y = 0; y < H * 0.48; y += 26) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+        const off = (Math.floor(y / 26) % 2) * 26;
+        for (let x = off; x < W; x += 52) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, Math.min(H * 0.48, y + 26)); g.stroke(); }
+      }
+
+      // SUNLIT WINDOW (Interactive Sun-Drying Sill!)
+      const wx = W * 0.13, wy = H * 0.09, ww = W * 0.24, wh = H * 0.25;
+      const skyG = g.createLinearGradient(wx, wy, wx, wy + wh);
+      skyG.addColorStop(0, '#FEF08A'); skyG.addColorStop(0.5, '#BAE6FD'); skyG.addColorStop(1, '#E0F2FE');
+      g.fillStyle = skyG; g.beginPath(); g.roundRect(wx, wy, ww, wh, 8); g.fill();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 5; g.stroke();
+      // Sun rays streaming down
+      g.fillStyle = 'rgba(253, 224, 71, 0.16)';
+      g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx + ww, wy + wh); g.lineTo(wx + ww + 28, H * 0.48); g.lineTo(wx - 10, H * 0.48); g.closePath(); g.fill();
+      // Wooden windowsill
+      g.fillStyle = '#B89060'; g.fillRect(wx - 8, wy + wh + 2, ww + 16, 10);
+      const sunState = sim.sunProg < 35 ? 'Tươi nguyên' : sim.sunProg <= 80 ? 'Hơi héo (Chuẩn!)' : 'Khô quắt!';
+      drawPill(g, sim.greensOnWindow ? `☀️ Đang phơi: ${sunState}` : '☀️ Cửa sổ nắng (Kéo cải lên phơi)', wx + ww / 2, wy + wh + 20, sim.sunProg >= 35 && sim.sunProg <= 80 ? '#059669' : '#D97706');
+
+      // Mini Wall Chart (Lactic Fermentation Diagram) + Herb Shelf
+      const chx = W * 0.43, chy = H * 0.10, chw = W * 0.23, chh = H * 0.22;
+      g.fillStyle = '#FFFDF9'; g.strokeStyle = '#94A3B8'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(chx, chy, chw, chh, 8); g.fill(); g.stroke();
+      g.fillStyle = '#0F172A'; g.font = '800 10px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+      g.fillText('SƠ ĐỒ LÊN MEN LACTIC (KỊ KHÍ)', chx + chw / 2, chy + 18);
+      g.fillStyle = '#059669'; g.font = '700 10px "JetBrains Mono", monospace';
+      g.fillText('Đường → Lactic acid (pH ↓ 4.0)', chx + chw / 2, chy + 38);
+      g.fillStyle = '#475569'; g.font = '600 9.5px "Be Vietnam Pro", sans-serif';
+      g.fillText('3 thìa muối (60g) + 1 thìa đường (20g) / 1L', chx + chw / 2, chy + 56);
+      g.fillText('Nén đá + Ngập nước → Ngăn O₂', chx + chw / 2, chy + 72);
+
+      // Cool Zone Shelf (Top-Right for 2-day fermentation)
+      const czx = W * 0.72, czy = H * 0.12, czw = W * 0.24, czh = H * 0.30;
+      g.fillStyle = '#E0F2FE'; g.strokeStyle = sim.fermenting ? '#10B981' : '#38BDF8'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(czx, czy, czw, czh, 12); g.fill(); g.stroke();
+      drawPill(g, sim.fermenting ? `⏱️ Đang ủ: ${Math.round(sim.fermProg * 48)}h / 48h` : '🌬️ Góc thoáng mát (Ủ 2 ngày)', czx + czw / 2, czy - 2, sim.fermenting ? '#059669' : '#0284C7');
+      if (sim.fermenting || sim.fermDone) {
+        g.fillStyle = '#0F172A'; g.beginPath(); g.roundRect(czx + 10, czy + 12, czw - 20, 44, 7); g.fill();
+        g.strokeStyle = '#34D399'; g.lineWidth = 2; g.beginPath();
+        sim.phHist.forEach((v, i) => {
+          const px = czx + 14 + (i / Math.max(1, sim.phHist.length - 1)) * (czw - 28);
+          const py = czy + 52 - ((v - 3) / 4) * 34;
+          if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        });
+        g.stroke();
+        g.fillStyle = '#6EE7B7'; g.font = '700 9.5px "JetBrains Mono", monospace';
+        g.fillText(`pH ${sim.livePH.toFixed(2)} • ${Math.round(sim.fermProg * 48)}h`, czx + czw / 2, czy + 25);
+      }
+
+      // === LAYER 2: WARM OAK WORKBENCH COUNTERTOP ===
+      const topG = g.createLinearGradient(0, H * 0.48, 0, H * 0.92);
+      topG.addColorStop(0, '#E8D5B7'); topG.addColorStop(1, '#D2B48C');
+      g.fillStyle = topG; g.fillRect(0, H * 0.48, W, H * 0.44);
+      g.strokeStyle = 'rgba(133, 94, 52, 0.12)'; g.lineWidth = 1.5;
+      for (let y = H * 0.52; y < H * 0.90; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      g.fillStyle = '#A67C52'; g.fillRect(0, H * 0.92, W, H * 0.08);
+
+      // Water Faucet (Left wall above bench)
+      g.strokeStyle = '#64748B'; g.lineWidth = 7; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(W * 0.03, H * 0.42); g.lineTo(W * 0.08, H * 0.42); g.lineTo(W * 0.08, H * 0.46); g.stroke();
+      drawPill(g, '💧 Vòi rửa', W * 0.07, H * 0.37, '#0284C7');
+
+      // Wooden Cutting Board (Center-Left)
+      g.fillStyle = '#C69C6D'; g.strokeStyle = '#8C6239'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(W * 0.17, H * 0.61, W * 0.18, H * 0.16, 10); g.fill(); g.stroke();
+      drawPill(g, sim.cutDone ? '✓ Đã cắt 3cm' : `Thớt gỗ (${sim.cutCount}/4 nhát)`, W * 0.26, H * 0.79);
+
+      // Static Salt Jar (0.42, 0.80) & Sugar Jar (0.51, 0.55)
+      const drawSpice = (x, y, label, col, cnt) => {
+        g.fillStyle = 'rgba(255,255,255,0.85)'; g.strokeStyle = '#334155'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(x - 20, y - 18, 40, 36, 7); g.fill(); g.stroke();
+        g.fillStyle = col; g.fillRect(x - 17, y - 4, 34, 19);
+        drawPill(g, `${label} (${cnt} thìa)`, x, y + 26);
+      };
+      drawSpice(W * 0.42, H * 0.80, 'Muối hạt', '#E2E8F0', sim.saltSpoons);
+      drawSpice(W * 0.51, H * 0.55, 'Đường', '#FEF3C7', sim.sugarSpoons);
+
+      // CONTEXTUAL GUIDE PULSES
+      if (dragId === 'greens' && sim.sunProg < 35) drawGuidePulse(g, wx + ww / 2, wy + wh - 10, 44, '#F59E0B');
+      if (dragId === 'greens' && sim.sunProg >= 35) drawGuidePulse(g, W * 0.26, H * 0.69, 44, '#10B981');
+      if (dragId === 'onion' && !sim.onionWashed) drawGuidePulse(g, W * 0.08, H * 0.45, 34, '#0EA5E9');
+      if (dragId === 'onion' && sim.onionWashed) drawGuidePulse(g, W * 0.26, H * 0.69, 44, '#10B981');
+      if (dragId === 'knife' && (sim.greensOnBoard || sim.onionOnBoard)) drawGuidePulse(g, W * 0.26, H * 0.69, 46, '#EF4444');
+      if (dragId === 'warmWater' || (dragId === 'spoon' && sim.spoonLoad) || dragId === 'chopstick') drawGuidePulse(g, sim.items.ca.x * W, sim.items.ca.y * H, 42, '#0EA5E9');
+      if (dragId === 'stems' || dragId === 'leaves' || dragId === 'cutOnion' || dragId === 'stone' || dragId === 'ca' || dragId === 'lid') {
+        drawGuidePulse(g, sim.items.jar.x * W, sim.items.jar.y * H, 46, '#10B981');
+      }
+      if (dragId === 'jar' && sim.jarSealed) drawGuidePulse(g, czx + czw / 2, czy + czh / 2, 48, '#0284C7');
+
+      // === LAYER 3: CUSTOM 2.5D VECTOR PROPS (ZERO EMOJIS!) ===
+      const drawObj = (id, fn, customLbl) => {
+        const o = sim.items[id];
+        if ((id === 'stems' || id === 'leaves' || id === 'cutOnion') && (!sim.cutDone || o.used)) return;
+        if ((id === 'greens' || id === 'onion') && sim.cutDone) return;
+        if ((id === 'stone' || id === 'lid') && o.used) return;
+        const x = o.x * W, y = o.y * H, held = dragId === id, hov = hoverId === id;
+        g.save();
+        g.fillStyle = held ? 'rgba(15,23,42,0.12)' : 'rgba(15,23,42,0.20)';
+        g.beginPath(); g.ellipse(x, y + (held ? 30 : 22), 22, 6, 0, 0, Math.PI * 2); g.fill();
+        g.translate(x, y);
+        if (held) g.scale(1.07, 1.07);
+        else if (hov) { g.strokeStyle = '#10B981'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 28, 0, Math.PI * 2); g.stroke(); }
+        fn(g);
+        g.restore();
+        drawPill(g, customLbl || o.label, x, y + 32, held || hov ? '#059669' : 'rgba(15,23,42,0.84)');
+      };
+
+      // Ca pha lớn
+      drawObj('ca', (g) => {
+        g.fillStyle = 'rgba(224,242,254,0.65)'; g.strokeStyle = '#334155'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-24, -26, 48, 52, 8); g.fill(); g.stroke();
+        if (sim.caWater) {
+          g.fillStyle = 'rgba(56, 189, 248, 0.45)'; g.fillRect(-21, -12, 42, 35);
+          if ((sim.saltSpoons > 0 || sim.sugarSpoons > 0) && sim.dissolve < 100) {
+            g.fillStyle = '#FFFFFF';
+            for (let k = 0; k < 7; k++) g.fillRect(-14 + k * 4.5, 16, 3, 3);
+          }
+        }
+        if (pouringCa && dragId === 'ca') { g.fillStyle = '#7DD3FC'; g.fillRect(-4, 24, 8, 44); }
+      }, sim.caWater ? `Ca pha (Tan ${Math.round(sim.dissolve)}%)` : 'Ca pha lớn');
+
+      // Hũ thủy tinh miệng rộng
+      drawObj('jar', (g) => {
+        g.fillStyle = 'rgba(224,242,254,0.35)'; g.strokeStyle = '#334155'; g.lineWidth = 2.5;
+        g.beginPath(); g.roundRect(-30, -38, 60, 74, 10); g.fill();
+        // Veggie layers inside jar (shifting green -> golden yellow during fermentation!)
+        const vegCol = sim.fermProg > 0 ? (lastEval && lastEval.ok ? `rgb(${Math.round(34 + sim.fermProg * 200)},${Math.round(197 - sim.fermProg * 18)},${Math.round(94 - sim.fermProg * 86)})` : '#65A30D') : '#22C55E';
+        const compY = sim.jarPressed ? 8 : 0;
+        sim.jarLayers.forEach((ly, idx) => {
+          g.fillStyle = ly === 'stems' ? (sim.fermProg > 0.5 && lastEval && lastEval.ok ? '#FDE047' : '#86EFAC') : ly === 'leaves' ? vegCol : '#F8FAFC';
+          g.fillRect(-26, 18 - idx * 14 + compY, 52, 13);
+        });
+        if (sim.jarPressed) {
+          g.fillStyle = '#64748B'; g.beginPath(); g.ellipse(0, 12 - sim.jarLayers.length * 11 + compY, 22, 7, 0, 0, Math.PI * 2); g.fill();
+        }
+        if (sim.jarWater > 0) {
+          const wh2 = (sim.jarWater / 100) * 66;
+          g.fillStyle = sim.fermProg > 0.5 && lastEval && lastEval.ok ? 'rgba(250, 204, 21, 0.32)' : 'rgba(56, 189, 248, 0.32)';
+          g.fillRect(-27, 33 - wh2, 54, wh2);
+        }
+        // White mold scum if unpressed/unsubmerged & fermented
+        if (sim.fermDone && lastEval && lastEval.code === 'mold') {
+          g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(-26, -12, 52, 7);
+        }
+        // Fermentation bubbles
+        if (sim.fermenting) {
+          g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.2;
+          for (let b = 0; b < 6; b++) { g.beginPath(); g.arc(-16 + b * 6, 22 - ((t * 40 + b * 14) % 45), 2.5, 0, Math.PI * 2); g.stroke(); }
+        }
+        if (sim.jarSealed) { g.fillStyle = '#059669'; g.beginPath(); g.roundRect(-32, -45, 64, 9, 4); g.fill(); }
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(-23, -30, 5, 55);
+        g.strokeRect(-30, -38, 60, 74);
+      }, `Hũ dưa (Nước ${Math.round(sim.jarWater)}%)`);
+
+      // Greens tray
+      drawObj('greens', (g) => {
+        const col = sim.sunProg < 35 ? '#16A34A' : sim.sunProg <= 80 ? '#65A30D' : '#A16207';
+        g.fillStyle = '#E2E8F0'; g.strokeStyle = '#475569'; g.lineWidth = 1.8;
+        g.beginPath(); g.roundRect(-26, -10, 52, 24, 6); g.fill(); g.stroke();
+        g.fillStyle = col;
+        g.beginPath(); g.ellipse(-8, -6, 15, 7, -0.2, 0, Math.PI * 2); g.ellipse(8, -4, 15, 7, 0.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#DCFCE7'; g.fillRect(-16, 2, 32, 5);
+      });
+
+      // Onion bunch
+      drawObj('onion', (g) => {
+        g.fillStyle = '#F8FAFC'; g.strokeStyle = '#64748B'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(-8, 6, 8, 0, Math.PI * 2); g.arc(4, 8, 7, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.strokeStyle = '#15803D'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(-8, -2); g.lineTo(-4, -18); g.moveTo(4, 0); g.lineTo(10, -18); g.stroke();
+      }, sim.onionWashed ? 'Hành (Đã rửa ✓)' : 'Hành củ & lá');
+
+      // Cut piles
+      drawObj('stems', (g) => { g.fillStyle = '#86EFAC'; g.strokeStyle = '#15803D'; g.lineWidth = 1.5; for (let i = 0; i < 3; i++) { g.fillRect(-16 + i * 11, -8, 9, 18); g.strokeRect(-16 + i * 11, -8, 9, 18); } });
+      drawObj('leaves', (g) => { g.fillStyle = '#22C55E'; g.strokeStyle = '#166534'; g.lineWidth = 1.5; g.beginPath(); g.arc(-6, 0, 10, 0, Math.PI * 2); g.arc(7, 2, 9, 0, Math.PI * 2); g.fill(); g.stroke(); });
+      drawObj('cutOnion', (g) => { g.fillStyle = '#F8FAFC'; g.strokeStyle = '#15803D'; g.lineWidth = 1.5; g.beginPath(); g.arc(-6, 2, 6, 0, Math.PI * 2); g.arc(6, -2, 6, 0, Math.PI * 2); g.fill(); g.stroke(); });
+
+      // Warm Water 1L
+      drawObj('warmWater', (g) => {
+        g.fillStyle = 'rgba(186,230,253,0.75)'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-14, -20, 28, 38, 6); g.fill(); g.stroke();
+        g.fillStyle = '#38BDF8'; g.fillRect(-12, -4, 24, 20);
+      });
+
+      // Knife
+      drawObj('knife', (g) => {
+        g.rotate(-0.3);
+        g.fillStyle = '#CBD5E1'; g.strokeStyle = '#334155'; g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(-22, -6); g.lineTo(8, -6); g.lineTo(14, 6); g.lineTo(-22, 6); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#78350F'; g.fillRect(8, -4, 14, 8);
+      });
+
+      // Spoon
+      drawObj('spoon', (g) => {
+        g.rotate(-0.4);
+        g.fillStyle = '#CBD5E1'; g.strokeStyle = '#475569'; g.lineWidth = 1.5;
+        g.fillRect(-2, -18, 4, 22); g.beginPath(); g.ellipse(0, 10, 8, 10, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        if (sim.spoonLoad) { g.fillStyle = sim.spoonLoad === 'salt' ? '#FFFFFF' : '#FEF08A'; g.beginPath(); g.arc(0, 9, 5, 0, Math.PI * 2); g.fill(); }
+      }, sim.spoonLoad === 'salt' ? 'Thìa (Có Muối)' : sim.spoonLoad === 'sugar' ? 'Thìa (Có Đường)' : 'Thìa múc (20g)');
+
+      // Chopsticks
+      drawObj('chopstick', (g) => {
+        g.strokeStyle = '#B45309'; g.lineWidth = 3.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-14, -18); g.lineTo(10, 18); g.moveTo(-6, -18); g.lineTo(16, 16); g.stroke();
+      });
+
+      // Pressing Stone & Lid
+      drawObj('stone', (g) => {
+        g.fillStyle = '#64748B'; g.strokeStyle = '#334155'; g.lineWidth = 2;
+        g.beginPath(); g.ellipse(0, 0, 20, 13, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      });
+      drawObj('lid', (g) => {
+        g.fillStyle = '#059669'; g.strokeStyle = '#064E3B'; g.lineWidth = 2;
+        g.beginPath(); g.ellipse(0, 0, 22, 8, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    if (window.innerWidth <= 920) document.getElementById('nb-drawer').classList.add('collapsed');
+    saveProfile();
+    updateChecklist();
+    addLog('Chào mừng tới Phòng Lab Làm Dưa Chua!');
+    setTimeout(resizeCanvas, 60);
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>
