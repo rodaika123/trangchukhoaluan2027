@@ -3,218 +3,1759 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài 23 — Màn hình 1: Phòng Lab Làm Sữa Chua</title>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <title>Phòng Lab Thực hành Trực tiếp — Bài 23: Làm sữa chua &amp; Quan sát vi khuẩn lactic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-dark: #0F172A;
+      --bg-panel: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --sky: #0EA5E9;
+      --sky-dark: #0284C7;
+      --bio: #10B981;
+      --bio-dark: #059669;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+      --radius: 14px;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
-    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
-    .icon-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: #bae6fd; cursor: pointer; display: grid; place-items: center; }
-    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
-    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
-    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a2036 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
-    canvas { width: 100%; height: 100%; display: block; }
-    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
-    .chip { background: rgba(5, 16, 29, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #0F172A;
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.6); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
-    .banner.ok { border-color: #34d399; color: #a7f3d0; }
-    .banner.err { border-color: #f87171; color: #fecaca; }
-    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; overflow-y: auto; }
-    .card { background: rgba(6, 17, 31, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px; }
-    .s-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
-    input[type="range"] { width: 100%; accent-color: #22d3ee; cursor: pointer; }
-    .btn { padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid rgba(52,211,153,0.65); background: linear-gradient(135deg, rgba(16,185,129,0.38), rgba(5,150,105,0.48)); color: #d1fae5; width: 100%; }
-    .btn-ghost { background: rgba(15,23,42,0.65); border-color: rgba(148,163,184,0.28); color: #cbd5e1; font-size: 12px; padding: 9px; }
-    .res { display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.48; }
-    .res.ok { display: block; background: rgba(6,78,59,0.72); border: 1px solid #34d399; color: #a7f3d0; }
-    .res.err { display: block; background: rgba(127,29,29,0.75); border: 1px solid #f87171; color: #fecaca; }
+
+    .shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+
+    /* TOP BAR — Restrained Bright Lab Header */
+    .topbar {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: #0F172A;
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1.5px solid #E2E8F0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      z-index: 20;
+    }
+    .left-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .home-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 8px;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      color: #0F172A; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap;
+      transition: 0.16s;
+    }
+    .home-btn:hover { background: #E0F2FE; border-color: #0284C7; color: #0284C7; }
+    .brand-title { font-size: 13.5px; font-weight: 800; color: #0F172A; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stage-tabs {
+      display: flex; gap: 4px;
+      background: #F1F5F9; padding: 3px; border-radius: 10px;
+      border: 1px solid #E2E8F0;
+    }
+    .st-btn {
+      padding: 5px 11px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: #64748B; font-family: inherit;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: 0.16s;
+    }
+    .st-btn.active { background: #0284C7; color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.28); }
+    .st-btn.done { color: #059669; }
+    .st-btn.done.active { background: #059669; color: #fff; }
+    .st-btn.locked { opacity: 0.42; cursor: not-allowed; }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid #CBD5E1; background: #FFFFFF;
+      color: #0F172A; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; transition: 0.16s;
+    }
+    .icon-btn:hover { background: #F0F9FF; border-color: #0284C7; color: #0284C7; }
+
+    /* MAIN AREA */
+    .main { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
+    .stage-panel { display: none; width: 100%; height: 100%; }
+    .stage-panel.active { display: flex; }
+
+    /* SANDBOX WORKSPACE: 75% CANVAS + 25% NOTEBOOK */
+    .bench-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      background: #0F172A;
+      overflow: hidden;
+    }
+    .bench-wrap canvas {
+      width: 100%; height: 100%; display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    .bench-wrap canvas.grabbing { cursor: grabbing; }
+
+    .float-bar {
+      position: absolute; top: 8px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 5; flex-wrap: wrap;
+    }
+    .float-chip {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #E0F2FE; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; backdrop-filter: blur(6px);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .float-btn {
+      pointer-events: auto;
+      background: var(--bio); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 9px; font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+    .float-btn:hover { background: var(--bio-dark); }
+    .float-btn.sky { background: var(--sky); box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4); }
+    .float-btn.amber { background: var(--amber); color: #0F172A; }
+
+    .bottom-tip {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.5);
+      color: #F0F9FF; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; pointer-events: none; z-index: 5;
+      max-width: 94%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* RIGHT NOTEBOOK DRAWER (25%) */
+    .notebook-drawer {
+      width: 270px;
+      flex-shrink: 0;
+      background: #FFFDF9;
+      border-left: 2px solid #CBD5E1;
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+      padding: 11px;
+      gap: 9px;
+      transition: width 0.2s, padding 0.2s;
+    }
+    .notebook-drawer.collapsed { width: 0; padding: 0; border-left: none; overflow: hidden; }
+    .nb-title { font-size: 13px; font-weight: 800; color: #0F172A; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .nb-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; color: #334155; }
+    .nb-card.bio { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .nb-card.warn { background: #FEF3C7; border-color: #FDE68A; color: #78350F; }
+    .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; font-size: 11px; }
+    .log-item { padding: 4px 7px; border-radius: 7px; background: #F1F5F9; color: #1E293B; border-left: 3px solid var(--sky); }
+    .log-item.ok { border-left-color: var(--bio); background: #ECFDF5; }
+    .log-item.err { border-left-color: var(--danger); background: #FEF2F2; color: #991B1B; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: 9px; border: 1.5px solid transparent;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-bio { background: var(--bio); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--sky); color: var(--sky-dark); }
+
+    /* PRODUCT INSPECTION MODAL (TILT JAR TEST) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .inspect-modal {
+      width: min(94vw, 660px);
+      background: #FFFDF9; border: 2px solid #38BDF8; border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .inspect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    .tilt-canvas-box { background: #0F172A; border-radius: 13px; overflow: hidden; height: 240px; border: 1.5px solid #334155; }
+    .tilt-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+    /* STAGE 3 REPORT */
+    .s3-wrap {
+      width: 100%; height: 100%; overflow-y: auto;
+      background: linear-gradient(160deg, #FFFDF9 0%, #F0F9FF 100%);
+      padding: 14px 18px;
+    }
+    .s3-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; max-width: 1160px; margin: 10px auto 0; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    textarea.ans-box {
+      width: 100%; min-height: 92px; border: 1.5px solid var(--border-strong); border-radius: 10px;
+      padding: 9px 11px; font-family: inherit; font-size: 12.5px; resize: vertical;
+      user-select: text; -webkit-user-select: text;
+    }
+    .kw-hl { text-decoration: underline; text-decoration-color: #10B981; text-decoration-thickness: 2.5px; background: #D1FAE5; color: #065F46; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; font-size: 12px; line-height: 1.5; }
+    .cmp-col { padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC; }
+    .cmp-col.std { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .rubric-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .r-btn { padding: 7px 6px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text-muted); }
+    .r-btn.active { background: var(--sky); border-color: var(--sky-dark); color: #fff; }
+
+    .toast {
+      position: fixed; top: 54px; right: 14px; z-index: 90;
+      background: #0F172A; color: #F8FAFC; border: 1.5px solid var(--bio);
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); transform: translateY(-16px);
+      opacity: 0; transition: 0.22s; pointer-events: none; max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.err { border-color: var(--danger); background: #450A0A; color: #FECACA; }
+
+    @media (max-width: 1080px) {
+      .brand-sub { display: none; }
+      .brand-title { font-size: 12px; }
+    }
+    @media (max-width: 920px) {
+      .notebook-drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 15; box-shadow: -8px 0 24px rgba(0,0,0,0.3); }
+      .inspect-grid, .s3-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header class="topbar">
-      <div class="brand">🥛 PHÒNG LAB THỰC HÀNH LÀM SỮA CHUA (LÊN MEN LACTIC)</div>
-      <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+      <div class="left-bar">
+        <a class="home-btn" href="../../index.html" target="_top">← Trang chủ</a>
+        <div>
+          <div class="brand-title">🥛 PHÒNG LAB THỰC HÀNH TRỰC TIẾP — LÀM SỮA CHUA (BÀI 23)</div>
+          <div class="brand-sub">Hands-On Sandbox • Tự tay thao tác bằng chuột/cảm ứng — Tự thử nghiệm &amp; Tự rút kinh nghiệm</div>
+        </div>
+      </div>
+
+      <nav class="stage-tabs">
+        <button class="st-btn active" id="tab-1" onclick="goStage(1)">1. Bàn Làm Sữa Chua</button>
+        <button class="st-btn locked" id="tab-2" onclick="goStage(2)">2. Bàn Kính Hiển Vi</button>
+        <button class="st-btn locked" id="tab-3" onclick="goStage(3)">3. Thu Hoạch &amp; Hồ Sơ</button>
+      </nav>
+
+      <div class="top-right">
+        <button class="icon-btn" id="btn-toggle-nb" onclick="toggleNotebook()">📓 Sổ tay</button>
+        <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊</button>
+      </div>
     </header>
-    <main class="stage">
-      <section class="viewport">
-        <canvas id="c"></canvas>
-        <div class="hud">
-          <div class="chip">Độ pH sữa: <span class="mono" id="hudPh" style="color:#67e8f9;">6.8</span></div>
-          <div class="chip">Độ đông tụ Casein: <span class="mono" id="hudVis" style="color:#34d399;">0%</span></div>
-        </div>
-        <div class="banner" id="banner">🧪 Điều chỉnh nhiệt độ ủ, men cái &amp; thời gian rồi bấm Ủ sữa chua!</div>
-      </section>
-      <aside class="console">
-        <div style="display:flex; flex-direction:column; gap:11px;">
-          <div class="card">
-            <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">THÔNG SỐ Ủ LÊN MEN LACTIC</div>
-            <div><div class="s-row"><span>🌡️ Nhiệt độ ủ</span><span class="mono" id="vT">42°C</span></div><input type="range" id="rT" min="10" max="80" value="42" oninput="syncVals()" /></div>
-            <div><div class="s-row"><span>🦠 Tỉ lệ men cái</span><span class="mono" id="vM">8%</span></div><input type="range" id="rM" min="0" max="20" value="8" oninput="syncVals()" /></div>
-            <div><div class="s-row"><span>⏱️ Thời gian ủ</span><span class="mono" id="vH">7 giờ</span></div><input type="range" id="rH" min="1" max="16" value="7" oninput="syncVals()" /></div>
-            <button class="btn" onclick="startFerment()">▶ Bắt đầu ủ sữa chua</button>
+
+    <main class="main">
+      <!-- ==================== GIAI ĐOẠN 1: BÀN THÍ NGHIỆM LÀM SỮA CHUA ==================== -->
+      <section class="stage-panel active" id="stage-1">
+        <div class="bench-wrap">
+          <canvas id="bench-canvas"></canvas>
+          <div class="float-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="float-chip" id="btn-uv-mode" onclick="toggleMicroView()" style="cursor:pointer;">👁️ Soi vi sinh: <b id="uv-lbl">BẬT</b></button>
+              <button class="float-chip" id="btn-wait-warm" onclick="fastWarmStarter()" style="display:none; cursor:pointer; border-color:#F59E0B; color:#FDE68A;">⏱️ Chờ sữa cái hết lạnh (~25°C)</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="float-btn sky" id="btn-start-inc" style="display:none;" onclick="startIncubating()">▶ Bắt đầu ủ</button>
+              <button class="float-btn" id="btn-inspect-prod" style="display:none;" onclick="openInspectModal()">🔍 Mở nắp kiểm tra sản phẩm</button>
+              <button class="float-btn amber" onclick="resetBatch()" style="padding:5px 10px;">↺ Mẻ mới</button>
+            </div>
           </div>
-          <div class="res" id="resBox"></div>
+          <div class="bottom-tip" id="bench-tip">🖱️ Kéo-thả trực tiếp mọi dụng cụ trên bàn! Bấm mở Tủ lạnh, chà Bông cồn vào lọ, vặn Bếp điện, cắm Nhiệt kế &amp; khuấy Thìa.</div>
         </div>
-        <button class="btn btn-ghost" onclick="resetLab()">↺ Pha mẻ sữa mới</button>
-      </aside>
+
+        <aside class="notebook-drawer" id="nb-drawer">
+          <div class="nb-title">
+            <span>📓 Sổ tay Thực hành</span>
+            <span class="mono" style="font-size:10.5px; color:var(--sky-dark);">Mẻ #<span id="nb-batch-num">1</span></span>
+          </div>
+          <div class="nb-card bio">
+            <b>Mục tiêu:</b> Tự tay tạo ra mẻ sữa chua đặc sánh, trắng mịn, vị chua dịu (pH ~4.5), sau đó đem soi vi khuẩn lactic dưới kính hiển vi.
+          </div>
+          <button class="btn btn-outline" id="btn-hint" onclick="showNextHint()" style="font-size:11.5px;">💡 Gợi ý cấp độ (<span id="hint-lvl">0</span>/4)</button>
+          <div class="nb-card warn" id="hint-box" style="display:none;"></div>
+
+          <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-top:2px;">NHẬT KÝ THAO TÁC TỰ ĐỘNG:</div>
+          <div class="log-list" id="action-log"></div>
+        </aside>
+      </section>
+
+      <!-- ==================== GIAI ĐOẠN 2: BÀN KÍNH HIỂN VI TRỰC TIẾP ==================== -->
+      <section class="stage-panel" id="stage-2">
+        <div class="bench-wrap">
+          <canvas id="micro-canvas"></canvas>
+          <div class="float-bar">
+            <div class="float-chip">🔬 Bàn Kính hiển vi Trực tiếp — Kéo-thả làm tiêu bản &amp; xoay ốc lấy nét</div>
+            <div style="display:flex; gap:6px;">
+              <button class="float-btn sky" id="btn-rotate-lens" onclick="rotateLens()">🔄 Xoay mâm vật kính (<span id="lens-lbl">40×</span>)</button>
+              <button class="float-btn" id="btn-go-s3" style="display:none;" onclick="goStage(3)">📋 Sang Giai đoạn 3: Thu hoạch →</button>
+            </div>
+          </div>
+          <div class="bottom-tip" id="micro-tip">🖱️ Kéo Thìa sữa chua → Ống nghiệm (10 mL nước cất) → Lắc ống nghiệm → Kéo Ống hút nhỏ giọt lên Lam kính → Đậy Lamen → Thấm Giấy thấm → Đặt lên Kính!</div>
+        </div>
+      </section>
+
+      <!-- ==================== GIAI ĐOẠN 3: THU HOẠCH & HỒ SƠ NĂNG LỰC ==================== -->
+      <section class="stage-panel" id="stage-3">
+        <div class="s3-wrap">
+          <div style="max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 style="font-size:16px; font-weight:800;">📋 GIAI ĐOẠN 3: THU HOẠCH &amp; HỒ SƠ NĂNG LỰC TỰ HỌC (SGK TRANG 139)</h2>
+              <p style="font-size:12px; color:var(--text-muted);">Trả lời câu hỏi 5a dựa trên chính mẻ sữa chua em vừa tự tay làm, đối chiếu đáp án chuẩn và tự đánh giá.</p>
+            </div>
+            <button class="btn btn-outline" onclick="goStage(1)">← Quay lại Bàn Lab</button>
+          </div>
+
+          <div class="s3-grid">
+            <div class="card">
+              <div style="font-size:13.5px; font-weight:800; margin-bottom:7px;">
+                Câu hỏi Thu hoạch (SGK trang 139 — Câu 5a):<br>
+                <span style="color:var(--sky-dark);">"Nhận xét về trạng thái, mùi vị của sữa chua sau khi lên men, giải thích sự biến đổi của sữa sau khi lên men."</span>
+              </div>
+              <textarea class="ans-box" id="ans-5a" placeholder="Em hãy tự viết nhận xét về trạng thái, mùi vị mẻ sữa chua vừa kiểm tra và giải thích nguyên nhân biến đổi..."></textarea>
+              <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+                <button class="btn btn-sky" onclick="gradeQ5a()">✅ Đối chiếu đáp án chuẩn</button>
+                <span id="q5a-score" style="font-size:13px; font-weight:800; color:var(--bio-dark);"></span>
+              </div>
+              <div class="cmp-grid" id="cmp-5a" style="display:none;"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card" style="background:linear-gradient(135deg,#0F172A,#0369A1); color:#fff; border-color:#38BDF8;">
+                <div style="font-size:10.5px; font-weight:800; color:#BAE6FD; letter-spacing:0.8px;">HỒ SƠ NĂNG LỰC TỰ CHỦ &amp; TỰ HỌC</div>
+                <div style="font-size:16px; font-weight:800; margin-top:3px;">🏅 CHUYÊN GIA LÊN MEN THỰC PHẨM</div>
+                <div style="display:flex; gap:7px; margin-top:9px;">
+                  <input type="text" id="st-name" placeholder="Họ tên học sinh..." oninput="saveProfile()" style="flex:1; padding:7px 9px; border-radius:8px; border:1px solid #38BDF8; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                  <input type="text" id="st-class" placeholder="Lớp..." oninput="saveProfile()" style="width:76px; padding:7px 9px; border-radius:8px; border:1px solid #38BDF8; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px; user-select:text;" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; font-size:11.5px;">
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">SỐ MẺ ĐÃ THỬ</div>
+                    <div class="mono" id="stat-batches" style="font-weight:800; color:#7DD3FC; margin-top:2px;">1 mẻ</div>
+                  </div>
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">LỖI TỰ KHẮC PHỤC</div>
+                    <div class="mono" id="stat-fixes" style="font-weight:800; color:#6EE7B7; margin-top:2px;">0 lỗi</div>
+                  </div>
+                  <div style="background:rgba(15,23,42,0.6); padding:7px 9px; border-radius:9px; grid-column:span 2;">
+                    <div style="color:#94A3B8; font-size:9.5px; font-weight:700;">TIÊU BẢN &amp; KÍNH HIỂN VI</div>
+                    <div class="mono" id="stat-micro" style="font-weight:800; color:#FDE68A; margin-top:2px;">Hoàn thành 40× &amp; 100×</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px; font-weight:800;">🧭 Học sinh tự đánh giá (Rubric 3 mức)</div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Mức độ tự tin thực hành làm sữa chua &amp; giải thích cơ chế lên men:</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('Cần xem lại',this)">Cần xem lại</button>
+                  <button class="r-btn" onclick="setRubric('Đã nắm vững',this)">Đã nắm vững</button>
+                  <button class="r-btn" onclick="setRubric('Tự tin làm thật tại nhà',this)">Tự tin làm tại nhà</button>
+                </div>
+                <div style="display:flex; gap:7px; margin-top:10px;">
+                  <button class="btn btn-bio" style="flex:1;" onclick="handleSubmitReport()">📤 Lưu &amp; Gửi báo cáo Thực hành</button>
+                  <button class="btn btn-outline" onclick="hardReset()" title="Làm lại toàn bộ">↺</button>
+                </div>
+                <div id="submit-msg" style="font-size:11.5px; color:var(--bio-dark); font-weight:700; margin-top:6px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- PRODUCT INSPECTION MODAL (TILT JAR PHYSICALLY) -->
+  <div class="modal-bg" id="inspect-modal">
+    <div class="inspect-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15.5px; font-weight:800;" id="insp-title">🔍 Kiểm tra Thành phẩm Sữa chua</h3>
+        <button class="btn btn-outline" onclick="closeInspectModal()" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="inspect-grid">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="tilt-canvas-box"><canvas id="tilt-canvas"></canvas></div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700;">
+            <span>Nghiêng lọ thử độ đặc:</span>
+            <input type="range" id="tilt-slider" min="0" max="180" value="0" oninput="tiltAngle=+this.value" style="flex:1; accent-color:var(--sky);" />
+            <span class="mono" id="tilt-deg">0°</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="nb-card" id="insp-summary"></div>
+          <div class="nb-card" id="insp-diagnosis"></div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;" id="insp-actions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
+    // =========================================================================
+    // 1. AUDIO & TOAST
+    // =========================================================================
     let soundOn = true, actx = null;
-    function beep(f1, f2, d = 0.1) {
+    function beep(f1 = 520, f2 = 760, d = 0.08, type = 'sine') {
       if (!soundOn) return;
       try {
         if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-        if (actx.state === "suspended") actx.resume();
+        if (actx.state === 'suspended') actx.resume();
         const o = actx.createOscillator(), g = actx.createGain();
-        o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d);
-        g.gain.setValueAtTime(0.055, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
-        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+        o.type = type;
+        o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), actx.currentTime + d);
+        g.gain.setValueAtTime(0.045, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + d + 0.02);
       } catch (e) {}
     }
-    function toggleSound() { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; }
-
-    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
-    let W = 700, H = 560, temp = 42, men = 8, hrs = 7, running = false, prog = 0, ph = 6.8, vis = 0, state = "idle";
-    let cells = [];
-    for (let i = 0; i < 30; i++) cells.push({ x: Math.random(), y: Math.random(), a: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8 });
-
-    function resize() {
-      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-
-    function syncVals() {
-      temp = +document.getElementById("rT").value;
-      men = +document.getElementById("rM").value;
-      hrs = +document.getElementById("rH").value;
-      document.getElementById("vT").textContent = temp + "°C";
-      document.getElementById("vM").textContent = men + "%";
-      document.getElementById("vH").textContent = hrs + " giờ";
+    function toggleSound() { soundOn = !soundOn; document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇'; }
+    function toggleNotebook() { document.getElementById('nb-drawer').classList.toggle('collapsed'); setTimeout(resizeAll, 210); }
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function startFerment() {
-      beep(420, 760, 0.12);
-      running = true; prog = 0; ph = 6.8; vis = 0; state = "running";
-      document.getElementById("resBox").className = "res";
-      document.getElementById("banner").className = "banner";
-      document.getElementById("banner").textContent = `⏱️ Đang ủ ở ${temp}°C trong ${hrs} giờ... Quan sát vi khuẩn Lactobacillus & pH!`;
+    // =========================================================================
+    // 2. PERSISTENT PROFILE & STAGE NAV
+    // =========================================================================
+    const STORE_KEY = 'yogurt_sandbox_bai23_s1_v2';
+    let profile = loadProfile();
+    function loadProfile() {
+      try {
+        const r = localStorage.getItem(STORE_KEY);
+        if (r) return JSON.parse(r);
+      } catch (e) {}
+      return { stage: 1, batches: 1, fixedErrors: 0, s1Passed: false, s2Passed: false, q5aScore: null, rubric: '', name: '', cls: '' };
+    }
+    function saveProfile() {
+      const n = document.getElementById('st-name'), c = document.getElementById('st-class');
+      if (n) profile.name = n.value;
+      if (c) profile.cls = c.value;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(profile)); } catch (e) {}
+      syncStageTabs();
     }
 
-    function resetLab() {
-      beep(600, 400, 0.07);
-      running = false; prog = 0; ph = 6.8; vis = 0; state = "idle";
-      document.getElementById("resBox").className = "res";
-      document.getElementById("hudPh").textContent = "6.8";
-      document.getElementById("hudVis").textContent = "0%";
-      document.getElementById("banner").className = "banner";
-      document.getElementById("banner").textContent = "🧪 Điều chỉnh nhiệt độ ủ, men cái & thời gian rồi bấm Ủ sữa chua!";
+    function goStage(n) {
+      if (n === 2 && !profile.s1Passed) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Cần tự tay làm thành công 1 mẻ sữa chua đạt chuẩn ở Bàn Lab trước!', true); return; }
+      if (n === 3 && !profile.s2Passed) { beep(220, 150, 0.12, 'sawtooth'); showToast('🔒 Cần tự tay làm tiêu bản & chỉnh nét rõ ở vật kính 40× và 100× trước!', true); return; }
+      beep(540, 780, 0.06);
+      profile.stage = n;
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stage-' + n).classList.add('active');
+      if (n === 3) renderStage3();
+      saveProfile();
+      resizeAll();
     }
 
-    function evaluate() {
-      running = false;
-      const box = document.getElementById("resBox"), ban = document.getElementById("banner");
-      if (men === 0) {
-        state = "fail"; beep(200, 110, 0.18);
-        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại:</b> Không có men cái (vi khuẩn lactic) nên sữa không thể lên men đông tụ!";
-        ban.className = "banner err"; ban.textContent = "❌ Sữa vẫn lỏng vì thiếu vi khuẩn lactic!";
-      } else if (temp > 55) {
-        state = "dead"; beep(200, 110, 0.18);
-        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại (Quá nóng >55°C):</b> Nhiệt độ quá cao đã làm chết vi khuẩn lactic trong men cái, sữa không đông!";
-        ban.className = "banner err"; ban.textContent = "🔥 Quá nóng! Vi khuẩn lactic đã chết hết!";
-      } else if (temp < 28) {
-        state = "cold"; beep(220, 140, 0.16);
-        box.className = "res err"; box.innerHTML = "❌ <b>Thất bại (Quá lạnh <28°C):</b> Vi khuẩn lactic bị kìm hãm hoạt động yếu, pH giảm rất chậm nên sữa chưa đông!";
-        ban.className = "banner err"; ban.textContent = "❄️ Quá lạnh! Men hoạt động quá yếu, sữa không đông!";
-      } else if (hrs < 5) {
-        state = "fail"; beep(240, 150, 0.16);
-        box.className = "res err"; box.innerHTML = "❌ <b>Chưa đủ thời gian (<5 giờ):</b> Lactic acid sinh ra chưa đủ hạ pH xuống ~4.5 nên sữa mới hơi sệt!";
-        ban.className = "banner err"; ban.textContent = "⏱️ Thời gian ủ quá ngắn, sữa chưa kịp đông đặc!";
-      } else if (hrs > 11) {
-        state = "sour"; beep(260, 160, 0.16);
-        box.className = "res err"; box.innerHTML = "⚠️ <b>Ủ quá lâu (>11 giờ):</b> pH giảm quá sâu (<3.9) làm sữa chua gắt và bị tách nước (tách váng)!";
-        ban.className = "banner err"; ban.textContent = "⚠️ Sữa quá chua & bị tách nước do ủ quá lâu!";
-      } else if (temp >= 38 && temp <= 46) {
-        state = "ok"; beep(523, 1046, 0.22);
-        box.className = "res ok"; box.innerHTML = "✅ <b>THÀNH CÔNG RỰC RỠ!</b> Ủ ở 40–45°C trong 6–8 giờ giúp <i>Lactobacillus</i> lên men tạo lactic acid hạ pH ≈ 4.5, đông tụ protein <b>casein</b> mịn dẻo, vị chua dịu!";
-        ban.className = "banner ok"; ban.textContent = "🏆 Thành công! Sữa chua đông mịn hoàn hảo (pH ≈ 4.5)!";
-      } else {
-        state = "fail"; beep(240, 160, 0.16);
-        box.className = "res err"; box.innerHTML = "⚠️ <b>Nhiệt độ chưa tối ưu:</b> Hãy chỉnh nhiệt độ ủ chuẩn trong khoảng <b>40–45°C</b> để sữa chua đạt chất lượng tốt nhất!";
-        ban.className = "banner err"; ban.textContent = "⚠️ Nhiệt độ chưa đạt vùng tối ưu 40–45°C!";
+    function syncStageTabs() {
+      document.getElementById('tab-1').className = 'st-btn' + (profile.stage === 1 ? ' active' : '') + (profile.s1Passed ? ' done' : '');
+      document.getElementById('tab-2').className = 'st-btn' + (profile.stage === 2 ? ' active' : '') + (!profile.s1Passed ? ' locked' : '') + (profile.s2Passed ? ' done' : '');
+      document.getElementById('tab-3').className = 'st-btn' + (profile.stage === 3 ? ' active' : '') + (!profile.s2Passed ? ' locked' : '') + (profile.q5aScore !== null ? ' done' : '');
+      document.getElementById('nb-batch-num').textContent = profile.batches;
+    }
+
+    function addLog(text, type = '') {
+      const box = document.getElementById('action-log');
+      const div = document.createElement('div');
+      div.className = 'log-item ' + type;
+      div.textContent = text;
+      box.prepend(div);
+    }
+
+    const HINTS = [
+      'Gợi ý 1: Chà Bông thấm cồn qua lại trong 2 lọ thủy tinh để diệt vi khuẩn tạp. Mở Tủ lạnh lấy hộp sữa chua cái ra bàn đợi hết lạnh (~25°C).',
+      'Gợi ý 2: Đổ Bình nước vào Nồi, vặn Bếp điện đun đến 50–55°C (kéo Nhiệt kế vào nồi để đo), rồi kéo Nồi đổ sang Bát trộn.',
+      'Gợi ý 3: Đổ Lon sữa đặc vào Bát → cầm Thìa khuấy vòng tròn cho tan 100% → đổ Sữa chua cái → khuấy đều lần 2.',
+      'Gợi ý 4: Kéo Bát trộn lên miệng từng lọ, NHẤN GIỮ chuột để rót (~75%, đừng tràn!), đậy 2 Nắp, xếp vào Thùng ủ, chỉnh 40°C & 8–10 giờ, bấm Ủ → cho vào Tủ lạnh kiểm tra!'
+    ];
+    let hintIdx = 0;
+    function showNextHint() {
+      const box = document.getElementById('hint-box');
+      box.style.display = 'block';
+      box.textContent = HINTS[hintIdx];
+      hintIdx = (hintIdx + 1) % HINTS.length;
+      document.getElementById('hint-lvl').textContent = hintIdx === 0 ? 4 : hintIdx;
+      beep(580, 720, 0.05);
+    }
+
+    // =========================================================================
+    // 3. STAGE 1: HANDS-ON SANDBOX LAB BENCH ENGINE
+    // =========================================================================
+    const bCanvas = document.getElementById('bench-canvas'), bCtx = bCanvas.getContext('2d');
+    let BW = 800, BH = 560;
+    let showMicroView = true;
+    function toggleMicroView() {
+      showMicroView = !showMicroView;
+      document.getElementById('uv-lbl').textContent = showMicroView ? 'BẬT' : 'TẮT';
+    }
+
+    // Physical lab state (all coordinates normalized 0..1)
+    let lab = createFreshLab();
+    function createFreshLab() {
+      return {
+        fridgeOpen: false,
+        stoveLevel: 0, // 0..3
+        potHasWater: false,
+        potInFridge: false,
+        potTemp: 25,
+        bowlWater: false,
+        bowlInFridge: false,
+        bowlWaterTemp: 25,
+        bowlMilk: false,
+        bowlDissolve1: 0, // 0..100
+        bowlStarter: false,
+        starterTempUsed: 25,
+        bowlDissolve2: 0, // 0..100
+        spilledMilk: false,
+        incOpen: false,
+        incTemp: 40, // 20..70
+        incHours: 9, // 2..18
+        incubating: false,
+        incProg: 0,
+        incFinished: false,
+        chilled: false,
+        livePH: 6.6,
+        liveCFU: 1.0,
+        phHist: [6.6],
+        // Draggable items (x, y in 0..1)
+        items: {
+          starter: { x: 0.11, y: 0.28, homeX: 0.11, homeY: 0.28, inFridge: true, temp: 4, used: false, label: 'Sữa cái' },
+          water:   { x: 0.07, y: 0.62, homeX: 0.07, homeY: 0.62, label: 'Nước 1L' },
+          milk:    { x: 0.17, y: 0.62, homeX: 0.17, homeY: 0.62, used: false, label: 'Sữa đặc' },
+          cotton:  { x: 0.07, y: 0.78, homeX: 0.07, homeY: 0.78, label: 'Bông cồn' },
+          cloth:   { x: 0.17, y: 0.78, homeX: 0.17, homeY: 0.78, label: 'Khăn lau' },
+          thermo:  { x: 0.49, y: 0.24, homeX: 0.49, homeY: 0.24, reading: 25, label: 'Nhiệt kế' },
+          pot:     { x: 0.37, y: 0.29, homeX: 0.37, homeY: 0.29, label: 'Nồi nước' },
+          spoon:   { x: 0.46, y: 0.69, homeX: 0.46, homeY: 0.69, label: 'Thìa' },
+          bowl:    { x: 0.36, y: 0.70, homeX: 0.36, homeY: 0.70, label: 'Bát trộn' },
+          jar1:    { x: 0.55, y: 0.74, homeX: 0.55, homeY: 0.74, clean: 0, fill: 0, sealed: false, loc: 'tray', label: 'Lọ 1' },
+          jar2:    { x: 0.64, y: 0.74, homeX: 0.64, homeY: 0.74, clean: 0, fill: 0, sealed: false, loc: 'tray', label: 'Lọ 2' },
+          lid1:    { x: 0.55, y: 0.58, homeX: 0.55, homeY: 0.58, used: false, label: 'Nắp 1' },
+          lid2:    { x: 0.64, y: 0.58, homeX: 0.64, homeY: 0.58, used: false, label: 'Nắp 2' }
+        }
+      };
+    }
+
+    function resetBatch() {
+      profile.batches++;
+      lab = createFreshLab();
+      document.getElementById('action-log').innerHTML = '';
+      document.getElementById('btn-start-inc').style.display = 'none';
+      document.getElementById('btn-inspect-prod').style.display = 'none';
+      document.getElementById('btn-wait-warm').style.display = 'none';
+      closeInspectModal();
+      addLog(`Bắt đầu Mẻ thực hành #${profile.batches}`);
+      saveProfile();
+      showToast(`↺ Đã dọn bàn cho Mẻ #${profile.batches}!`);
+    }
+
+    function fastWarmStarter() {
+      lab.items.starter.temp = 25;
+      document.getElementById('btn-wait-warm').style.display = 'none';
+      beep(580, 880, 0.1);
+      addLog('🌡️ Sữa chua cái đã hết lạnh (25°C)', 'ok');
+    }
+
+    // Pointer interaction state for Stage 1
+    let dragId = null, hoverId = null, lastPX = 0, lastPY = 0, pouringJar = null;
+
+    function getNormPos(cv, e) {
+      const r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+
+    bCanvas.addEventListener('pointerdown', (e) => {
+      const p = getNormPos(bCanvas, e);
+      lastPX = p.x; lastPY = p.y;
+
+      // 1. Check clickable controls first: Fridge door, Stove knob, Incubator lid, Incubator dials
+      // Stove knob at (0.37, 0.43)
+      if (Math.hypot(p.x - 0.37, p.y - 0.43) < 0.042) {
+        lab.stoveLevel = (lab.stoveLevel + 1) % 4;
+        beep(440 + lab.stoveLevel * 90, 520 + lab.stoveLevel * 90, 0.06);
+        addLog(`🔥 Chỉnh bếp điện: Mức ${lab.stoveLevel === 0 ? 'TẮT' : lab.stoveLevel}`);
+        return;
       }
+      // Incubator Temp Dial (- / + at 0.77..0.85, y~0.76)
+      if (p.y > 0.70 && p.y < 0.82 && p.x > 0.74 && p.x < 0.85) {
+        lab.incTemp = p.x < 0.795 ? Math.max(20, lab.incTemp - 5) : Math.min(70, lab.incTemp + 5);
+        beep(520, 640, 0.04);
+        return;
+      }
+      // Incubator Time Dial (- / + at 0.86..0.97, y~0.76)
+      if (p.y > 0.70 && p.y < 0.82 && p.x >= 0.85 && p.x < 0.97) {
+        lab.incHours = p.x < 0.91 ? Math.max(2, lab.incHours - 1) : Math.min(18, lab.incHours + 1);
+        beep(560, 680, 0.04);
+        return;
+      }
+      // Incubator Lid toggle (x: 0.74..0.96, y: 0.22..0.33)
+      if (p.x > 0.74 && p.x < 0.96 && p.y > 0.20 && p.y < 0.34 && !lab.incubating) {
+        lab.incOpen = !lab.incOpen;
+        beep(420, lab.incOpen ? 600 : 340, 0.07);
+        updateStage1Buttons();
+        return;
+      }
+
+      // 2. Check draggable items (priority order: small tools first)
+      const order = ['thermo', 'spoon', 'cotton', 'cloth', 'lid1', 'lid2', 'starter', 'milk', 'water', 'jar1', 'jar2', 'pot', 'bowl'];
+      for (const id of order) {
+        const it = lab.items[id];
+        if (id === 'starter' && it.inFridge && !lab.fridgeOpen) continue;
+        if ((id === 'starter' || id === 'milk' || id === 'lid1' || id === 'lid2') && it.used) continue;
+        if ((id === 'jar1' || id === 'jar2') && it.loc === 'inc' && !lab.incOpen) continue;
+        if ((id === 'jar1' || id === 'jar2') && it.loc === 'fridge' && !lab.fridgeOpen) continue;
+        if (id === 'pot' && (!lab.potHasWater || (lab.potInFridge && !lab.fridgeOpen))) continue;
+        if (id === 'bowl' && (!lab.bowlWater || (lab.bowlInFridge && !lab.fridgeOpen))) continue;
+        const hitR = (id === 'bowl' || id === 'pot') ? 0.065 : 0.048;
+        if (Math.hypot(p.x - it.x, p.y - it.y) < hitR) {
+          dragId = id;
+          bCanvas.classList.add('grabbing');
+          bCanvas.setPointerCapture(e.pointerId);
+          beep(480, 580, 0.04);
+          return;
+        }
+      }
+
+      // 3. Fridge door toggle (x: 0.03..0.21, y: 0.12..0.46)
+      if (p.x > 0.03 && p.x < 0.21 && p.y > 0.12 && p.y < 0.46) {
+        lab.fridgeOpen = !lab.fridgeOpen;
+        beep(380, lab.fridgeOpen ? 560 : 300, 0.08);
+        return;
+      }
+    });
+
+    bCanvas.addEventListener('pointermove', (e) => {
+      const p = getNormPos(bCanvas, e);
+      if (!dragId) {
+        // Track hovered item for tactile highlight & tooltip
+        hoverId = null;
+        const order = ['thermo', 'spoon', 'cotton', 'cloth', 'lid1', 'lid2', 'starter', 'milk', 'water', 'jar1', 'jar2', 'pot', 'bowl'];
+        for (const id of order) {
+          const it = lab.items[id];
+          if (id === 'starter' && it.inFridge && !lab.fridgeOpen) continue;
+          if ((id === 'starter' || id === 'milk' || id === 'lid1' || id === 'lid2') && it.used) continue;
+          if ((id === 'jar1' || id === 'jar2') && it.loc === 'inc' && !lab.incOpen) continue;
+          if ((id === 'jar1' || id === 'jar2') && it.loc === 'fridge' && !lab.fridgeOpen) continue;
+          if (Math.hypot(p.x - it.x, p.y - it.y) < ((id === 'bowl' || id === 'pot') ? 0.068 : 0.05)) {
+            hoverId = id; break;
+          }
+        }
+        return;
+      }
+      const dx = p.x - lastPX, dy = p.y - lastPY;
+      const moveDist = Math.hypot(dx, dy);
+      lastPX = p.x; lastPY = p.y;
+
+      const it = lab.items[dragId];
+      it.x = Math.max(0.03, Math.min(0.97, p.x));
+      it.y = Math.max(0.10, Math.min(0.92, p.y));
+
+      // A. Rubbing alcohol cotton inside jars!
+      if (dragId === 'cotton') {
+        ['jar1', 'jar2'].forEach(jk => {
+          const j = lab.items[jk];
+          if (j.loc === 'tray' && Math.hypot(it.x - j.x, it.y - j.y) < 0.06 && j.clean < 100) {
+            j.clean = Math.min(100, j.clean + moveDist * 260);
+            if (j.clean >= 100) {
+              beep(640, 1020, 0.1);
+              addLog(`✨ Đã chà cồn tiệt trùng sạch bóng ${j.label}`, 'ok');
+            }
+          }
+        });
+      }
+
+      // B. Wiping spilled milk with cloth!
+      if (dragId === 'cloth' && lab.spilledMilk) {
+        if (it.x > 0.48 && it.x < 0.70 && it.y > 0.65 && it.y < 0.90 && moveDist > 0.005) {
+          lab.spilledMilk = false;
+          beep(520, 820, 0.1);
+          addLog('🧽 Đã dùng khăn lau sạch sữa trào ra bàn!', 'ok');
+        }
+      }
+
+      // C. Stirring spoon in circles inside mixing bowl!
+      if (dragId === 'spoon') {
+        const b = lab.items.bowl;
+        if (Math.hypot(it.x - b.x, it.y - b.y) < 0.08 && moveDist > 0.003) {
+          if (lab.bowlWater && lab.bowlMilk && lab.bowlDissolve1 < 100) {
+            lab.bowlDissolve1 = Math.min(100, lab.bowlDissolve1 + moveDist * 210);
+            if (lab.bowlDissolve1 >= 100) {
+              beep(600, 960, 0.12);
+              addLog('🥄 Khuấy tan đều sữa đặc trong nước ấm (100%)', 'ok');
+            }
+          } else if (lab.bowlStarter && lab.bowlDissolve2 < 100) {
+            lab.bowlDissolve2 = Math.min(100, lab.bowlDissolve2 + moveDist * 210);
+            if (lab.bowlDissolve2 >= 100) {
+              beep(620, 1000, 0.12);
+              addLog('🥄 Khuấy tan đều men sữa chua cái (100%)', 'ok');
+            }
+          }
+        }
+      }
+
+      // D. Thermometer live reading in Pot or Bowl!
+      if (dragId === 'thermo') {
+        if (Math.hypot(it.x - lab.items.pot.x, it.y - lab.items.pot.y) < 0.08 && lab.potHasWater) {
+          it.reading = Math.round(lab.potTemp);
+        } else if (Math.hypot(it.x - lab.items.bowl.x, it.y - lab.items.bowl.y) < 0.08 && lab.bowlWater) {
+          it.reading = Math.round(lab.bowlWaterTemp);
+        } else {
+          it.reading = 25;
+        }
+      }
+
+      // E. Holding Mixing Bowl over a jar to pour!
+      if (dragId === 'bowl' && lab.bowlMilk) {
+        pouringJar = null;
+        ['jar1', 'jar2'].forEach(jk => {
+          const j = lab.items[jk];
+          if (j.loc === 'tray' && !j.sealed && Math.hypot(it.x - j.x, it.y - (j.y - 0.07)) < 0.07) {
+            pouringJar = jk;
+          }
+        });
+      }
+    });
+
+    bCanvas.addEventListener('pointerup', (e) => {
+      if (!dragId) return;
+      const it = lab.items[dragId];
+      const id = dragId;
+      dragId = null;
+      pouringJar = null;
+      bCanvas.classList.remove('grabbing');
+
+      // Handle drop interactions!
+      // 1. Starter out of fridge onto bench, OR dropped into bowl!
+      if (id === 'starter') {
+        if (Math.hypot(it.x - lab.items.bowl.x, it.y - lab.items.bowl.y) < 0.09 && lab.bowlWater) {
+          it.used = true;
+          lab.bowlStarter = true;
+          lab.starterTempUsed = Math.round(it.temp);
+          document.getElementById('btn-wait-warm').style.display = 'none';
+          beep(520, 780, 0.1);
+          addLog(`🥣 Đổ sữa chua cái (${lab.starterTempUsed}°C) vào bát trộn`, lab.starterTempUsed >= 20 ? 'ok' : 'err');
+        } else if (it.x > 0.22) {
+          it.inFridge = false;
+          document.getElementById('btn-wait-warm').style.display = it.temp < 24 ? 'inline-flex' : 'none';
+          addLog(`❄️ Lấy hộp sữa chua cái (${Math.round(it.temp)}°C) đặt ra bàn`);
+        } else {
+          it.x = it.homeX; it.y = it.homeY;
+        }
+        return;
+      }
+
+      // 2. Water pitcher -> Pot (fill or cool down!)
+      if (id === 'water') {
+        if (Math.hypot(it.x - lab.items.pot.x, it.y - lab.items.pot.y) < 0.10) {
+          if (!lab.potHasWater) {
+            lab.potHasWater = true; lab.potTemp = 25;
+            addLog('💧 Đổ 1 lít nước lọc (25°C) vào nồi trên bếp');
+          } else {
+            lab.potTemp = Math.max(25, lab.potTemp - 12);
+            addLog(`💧 Pha thêm nước nguội → Nồi còn ${Math.round(lab.potTemp)}°C`);
+          }
+          beep(440, 620, 0.1);
+        }
+        it.x = it.homeX; it.y = it.homeY;
+        return;
+      }
+
+      // 3. Pot -> Mixing Bowl OR Open Fridge (to cool down fast!)
+      if (id === 'pot') {
+        if (lab.fridgeOpen && it.x < 0.23 && it.y > 0.12 && it.y < 0.48) {
+          lab.potInFridge = true;
+          lab.stoveLevel = 0;
+          it.x = 0.12; it.y = 0.34;
+          beep(460, 680, 0.1);
+          addLog(`❄️ Cho Nồi nước (${Math.round(lab.potTemp)}°C) vào Tủ lạnh làm nguội nhanh!`, 'ok');
+          return;
+        }
+        lab.potInFridge = false;
+        if (Math.hypot(it.x - lab.items.bowl.x, it.y - lab.items.bowl.y) < 0.10) {
+          lab.bowlWater = true;
+          lab.bowlWaterTemp = Math.round(lab.potTemp);
+          lab.potHasWater = false;
+          lab.stoveLevel = 0;
+          beep(480, 700, 0.12);
+          addLog(`♨️ Đổ nước ấm (${lab.bowlWaterTemp}°C) sang bát trộn`, (lab.bowlWaterTemp >= 50 && lab.bowlWaterTemp <= 55) ? 'ok' : '');
+        }
+        it.x = it.homeX; it.y = it.homeY;
+        return;
+      }
+
+      // 3b. Mixing Bowl -> Open Fridge (to cool down fast if water was too hot!)
+      if (id === 'bowl') {
+        if (lab.fridgeOpen && it.x < 0.23 && it.y > 0.12 && it.y < 0.48) {
+          lab.bowlInFridge = true;
+          it.x = 0.12; it.y = 0.34;
+          beep(460, 680, 0.1);
+          addLog(`❄️ Cho Bát trộn (${Math.round(lab.bowlWaterTemp)}°C) vào Tủ lạnh làm nguội nhanh!`, 'ok');
+          return;
+        }
+        if (lab.bowlInFridge) {
+          lab.bowlInFridge = false;
+          addLog(`🌡️ Lấy Bát trộn ra khỏi Tủ lạnh (${Math.round(lab.bowlWaterTemp)}°C)`);
+        }
+        it.x = it.homeX; it.y = it.homeY;
+        return;
+      }
+
+      // 4. Condensed Milk -> Mixing Bowl
+      if (id === 'milk') {
+        if (Math.hypot(it.x - lab.items.bowl.x, it.y - lab.items.bowl.y) < 0.10 && lab.bowlWater) {
+          it.used = true;
+          lab.bowlMilk = true;
+          beep(520, 760, 0.12);
+          addLog('🥫 Đổ lon sữa đặc vào bát nước ấm — Cầm thìa khuấy vòng tròn!');
+        } else {
+          it.x = it.homeX; it.y = it.homeY;
+        }
+        return;
+      }
+
+      // 5. Lids -> Jars
+      if (id === 'lid1' || id === 'lid2') {
+        let placed = false;
+        ['jar1', 'jar2'].forEach(jk => {
+          const j = lab.items[jk];
+          if (!placed && j.loc === 'tray' && !j.sealed && Math.hypot(it.x - j.x, it.y - j.y) < 0.07) {
+            j.sealed = true; it.used = true; placed = true;
+            beep(640, 880, 0.08);
+            addLog(`🔒 Đậy nắp kín ${j.label}`, 'ok');
+          }
+        });
+        if (!placed) { it.x = it.homeX; it.y = it.homeY; }
+        return;
+      }
+
+      // 6. Jars -> Incubator (when open) OR -> Fridge (after incubation)
+      if (id === 'jar1' || id === 'jar2') {
+        if (lab.incOpen && !lab.incFinished && it.x > 0.72 && it.y > 0.25 && it.y < 0.70) {
+          it.loc = 'inc';
+          it.x = id === 'jar1' ? 0.81 : 0.89;
+          it.y = 0.54;
+          beep(560, 820, 0.09);
+          addLog(`📦 Xếp ${it.label} vào Thùng ủ nhiệt`);
+          updateStage1Buttons();
+          return;
+        }
+        if (lab.incFinished && lab.fridgeOpen && it.x < 0.23 && it.y > 0.12 && it.y < 0.48) {
+          it.loc = 'fridge';
+          it.x = id === 'jar1' ? 0.08 : 0.15;
+          it.y = 0.36;
+          lab.chilled = true;
+          beep(600, 980, 0.12);
+          addLog(`❄️ Cho ${it.label} vào ngăn mát tủ lạnh làm mát ổn định`, 'ok');
+          updateStage1Buttons();
+          return;
+        }
+        if (it.loc === 'tray') { it.x = it.homeX; it.y = it.homeY; }
+        return;
+      }
+
+      // Snap tools back home except thermo (can stay dipped!)
+      if (id !== 'thermo') {
+        it.x = it.homeX; it.y = it.homeY;
+      }
+    });
+
+    function updateStage1Buttons() {
+      const inInc = (lab.items.jar1.loc === 'inc' || lab.items.jar2.loc === 'inc');
+      document.getElementById('btn-start-inc').style.display = (inInc && !lab.incOpen && !lab.incubating && !lab.incFinished) ? 'inline-flex' : 'none';
+      document.getElementById('btn-inspect-prod').style.display = lab.chilled ? 'inline-flex' : 'none';
+    }
+
+    function startIncubating() {
+      if (lab.incubating) return;
+      lab.incubating = true;
+      lab.incProg = 0;
+      lab.phHist = [6.6];
+      document.getElementById('btn-start-inc').style.display = 'none';
+      beep(480, 740, 0.12);
+      addLog(`⏱️ Bắt đầu ủ ở ${lab.incTemp}°C trong ${lab.incHours} giờ...`);
+
+      const res = evaluateBatch();
+      const t0 = performance.now();
+      function step(now) {
+        lab.incProg = Math.min(1, (now - t0) / 2400);
+        lab.livePH = 6.6 - (6.6 - res.finalPH) * lab.incProg;
+        lab.liveCFU = res.killed ? Math.max(0, 1 - lab.incProg * 1.4) : (1 + (res.finalCFU - 1) * Math.pow(lab.incProg, 1.5));
+        if (lab.phHist.length < 28) lab.phHist.push(lab.livePH);
+        if (lab.incProg < 1) {
+          requestAnimationFrame(step);
+        } else {
+          lab.incubating = false;
+          lab.incFinished = true;
+          beep(523, 988, 0.18);
+          addLog('✅ Đã ủ xong! Mở Thùng ủ & Tủ lạnh rồi kéo lọ vào ngăn mát.', 'ok');
+          showToast('⏱️ Đã ủ xong! Mở nắp thùng ủ & kéo lọ vào Tủ lạnh làm mát.');
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function evaluateBatch() {
+      const jars = [lab.items.jar1, lab.items.jar2].filter(j => j.loc === 'inc' || j.loc === 'fridge');
+      const allClean = jars.every(j => j.clean >= 85);
+      const allSealed = jars.every(j => j.sealed);
+      const anyOverflow = jars.some(j => j.fill > 94) || lab.spilledMilk;
+      const anyEmpty = jars.some(j => j.fill < 25);
+
+      if (lab.bowlWaterTemp > 65 || lab.incTemp > 55) {
+        return { code: 'killed', ok: false, killed: true, finalPH: 6.55, finalCFU: 0,
+          title: '❌ Thất bại: Sữa lỏng như nước, không chua!',
+          diag: `Vi khuẩn lactic đã chết do nhiệt độ quá cao (Nước pha ${lab.bowlWaterTemp}°C / Nhiệt độ ủ ${lab.incTemp}°C > 55°C). Hãy giữ nước pha 50–55°C và ủ ~40°C!` };
+      }
+      if (!allClean || !allSealed) {
+        return { code: 'dirty', ok: false, killed: false, finalPH: 5.1, finalCFU: 160,
+          title: '❌ Cảnh báo: Bề mặt nổi đốm váng / nhiễm khuẩn tạp!',
+          diag: 'Em quên chà sạch cồn tiệt trùng lọ thủy tinh hoặc chưa đậy nắp kín trước khi ủ. Sản phẩm không an toàn!' };
+      }
+      if (!lab.bowlStarter || anyEmpty) {
+        return { code: 'nostarter', ok: false, killed: false, finalPH: 6.5, finalCFU: 0,
+          title: '❌ Chưa có men hoặc lọ quá ít sữa!',
+          diag: 'Cần đổ đủ sữa đặc + sữa chua cái vào bát, khuấy tan và rót ~70–85% lọ.' };
+      }
+      if (lab.incHours > 13) {
+        return { code: 'over', ok: false, killed: false, finalPH: 3.55, finalCFU: 410,
+          title: '❌ Lên men quá mức: Tách nước vàng, vị chua gắt!',
+          diag: `Ủ quá lâu (${lab.incHours} giờ > 13 giờ) làm pH tụt dưới 3.8 gây tách nước. Chuẩn SGK là 8 – 10 giờ!` };
+      }
+      if (lab.starterTempUsed < 18 || lab.bowlDissolve1 < 75 || lab.bowlDissolve2 < 75 || lab.incTemp < 32 || lab.incHours < 6) {
+        return { code: 'under', ok: false, killed: false, finalPH: 5.85, finalCFU: 45,
+          title: '❌ Sữa lỏng, lợn cợn, chưa đông tụ!',
+          diag: `Do sữa cái còn lạnh (${lab.starterTempUsed}°C), khuấy chưa tan kỹ, hoặc ủ chưa đủ nhiệt/giờ (${lab.incTemp}°C / ${lab.incHours}h). pH vẫn cao (~5.85)!` };
+      }
+      if (anyOverflow || lab.bowlWaterTemp < 45 || lab.bowlWaterTemp > 58 || lab.incTemp < 36 || lab.incTemp > 45 || lab.incHours < 7 || lab.incHours > 11) {
+        return { code: 'almost', ok: false, killed: false, finalPH: 5.0, finalCFU: 260,
+          title: '⚠️ Gần đạt chuẩn nhưng kết cấu chưa tối ưu!',
+          diag: `Hãy tinh chỉnh lại chuẩn SGK: Nước pha 50–55°C (em pha ${lab.bowlWaterTemp}°C), không rót tràn, ủ ~40°C (em ủ ${lab.incTemp}°C) trong 8–10 giờ (em ủ ${lab.incHours}h).` };
+      }
+      return { code: 'perfect', ok: true, killed: false, finalPH: 4.5, finalCFU: 880,
+        title: '🎉 ĐẠT CHUẨN 100%: Sữa chua đặc sánh, trắng mịn!',
+        diag: 'Úp ngược lọ không rơi! Vi khuẩn lactic đã lên men đường thành Lactic acid (pH ~4.5) làm protein (casein) đông tụ mịn màng, thơm dịu!' };
+    }
+
+    // --- Product Inspection Modal (Interactive Jar Tilt) ---
+    let tiltAngle = 0, lastInspectRes = null;
+    const tCanvas = document.getElementById('tilt-canvas'), tCtx = tCanvas.getContext('2d');
+
+    function openInspectModal() {
+      lastInspectRes = evaluateBatch();
+      tiltAngle = 0;
+      document.getElementById('tilt-slider').value = 0;
+      document.getElementById('tilt-deg').textContent = '0°';
+      document.getElementById('insp-title').textContent = lastInspectRes.title;
+      document.getElementById('insp-summary').innerHTML = `<b>Thông số mẻ #${profile.batches}:</b> Nước pha ${lab.bowlWaterTemp}°C • Sữa cái ${lab.starterTempUsed}°C • Ủ ${lab.incTemp}°C trong ${lab.incHours}h • pH cuối: <b>${lastInspectRes.finalPH.toFixed(2)}</b>`;
+      const diagEl = document.getElementById('insp-diagnosis');
+      diagEl.className = 'nb-card ' + (lastInspectRes.ok ? 'bio' : 'warn');
+      diagEl.innerHTML = `<b>Phân tích khoa học:</b> ${lastInspectRes.diag}`;
+
+      const act = document.getElementById('insp-actions');
+      // Mở khóa Giai đoạn 2 sau khi học sinh đã hoàn tất kiểm tra 1 mẻ thực tế (dù đạt hay hỏng)
+      if (!profile.s1Passed) {
+        profile.s1Passed = true;
+        saveProfile();
+      }
+      if (lastInspectRes.ok) {
+        if (profile.batches > 1) { profile.fixedErrors++; saveProfile(); }
+        act.innerHTML = `<button class="btn btn-bio" style="flex:1;" onclick="closeInspectModal(); goStage(2);">🔬 Sang Bàn Kính Hiển Vi (Giai đoạn 2) →</button>`;
+      } else {
+        act.innerHTML = `
+          <button class="btn btn-sky" style="flex:1;" onclick="resetBatch()">↺ Làm lại mẻ mới để sửa lỗi</button>
+          <button class="btn btn-bio" style="flex:1;" onclick="closeInspectModal(); goStage(2);">🔬 Vẫn qua màn Kính hiển vi →</button>
+        `;
+      }
+      document.getElementById('inspect-modal').classList.add('open');
+      setTimeout(resizeTilt, 40);
+    }
+    function closeInspectModal() { document.getElementById('inspect-modal').classList.remove('open'); }
+    function resizeTilt() {
+      const r = tCanvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      tCanvas.width = r.width * dpr; tCanvas.height = r.height * dpr;
+      tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawTiltPreview() {
+      if (!document.getElementById('inspect-modal').classList.contains('open')) return;
+      document.getElementById('tilt-deg').textContent = tiltAngle + '°';
+      const r = tCanvas.parentElement.getBoundingClientRect(), W = r.width, H = r.height;
+      tCtx.clearRect(0, 0, W, H);
+      tCtx.fillStyle = '#0F172A'; tCtx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5, cy = H * 0.48;
+      tCtx.save();
+      tCtx.translate(cx, cy);
+      tCtx.rotate((tiltAngle * Math.PI) / 180);
+
+      // Jar body
+      tCtx.fillStyle = 'rgba(255,255,255,0.1)';
+      tCtx.strokeStyle = '#7DD3FC'; tCtx.lineWidth = 3;
+      tCtx.fillRect(-44, -56, 88, 112);
+
+      const isThick = lastInspectRes && lastInspectRes.ok;
+      const col = !lastInspectRes ? '#FFF' : lastInspectRes.code === 'over' ? '#FEF08A' : lastInspectRes.code === 'dirty' ? '#D9F99D' : '#FFFDF5';
+      tCtx.fillStyle = col;
+      if (isThick) {
+        // Stays firmly inside jar even at 180°!
+        tCtx.fillRect(-41, -34, 82, 88);
+      } else {
+        // Liquid spills out as angle > 35°!
+        const remain = Math.max(0.08, 1 - Math.max(0, tiltAngle - 35) / 85);
+        tCtx.fillRect(-41, 54 - 88 * remain, 82, 88 * remain);
+      }
+      if (lastInspectRes && lastInspectRes.code === 'dirty') {
+        tCtx.fillStyle = '#65A30D';
+        tCtx.beginPath(); tCtx.arc(-14, -20, 7, 0, Math.PI * 2); tCtx.arc(16, -15, 6, 0, Math.PI * 2); tCtx.fill();
+      }
+      tCtx.strokeRect(-44, -56, 88, 112);
+      tCtx.restore();
+
+      // Pouring stream if watery & tilted
+      if (lastInspectRes && !lastInspectRes.ok && tiltAngle > 45) {
+        tCtx.fillStyle = lastInspectRes.code === 'over' ? '#FEF08A' : '#E2E8F0';
+        tCtx.fillRect(cx + 28, cy + 12, 12, H - cy);
+      }
+
+      tCtx.fillStyle = '#E0F2FE'; tCtx.font = '700 11px "Be Vietnam Pro", sans-serif'; tCtx.textAlign = 'center';
+      tCtx.fillText(lastInspectRes && lastInspectRes.ok ? '✨ Úp ngược 180°: Đặc sánh không rơi!' : '💧 Nghiêng lọ: Sữa chảy loãng ra ngoài!', W * 0.5, H - 14);
+    }
+
+    // =========================================================================
+    // 4. STAGE 2: HANDS-ON MICROSCOPE BENCH
+    // =========================================================================
+    const mCanvas = document.getElementById('micro-canvas'), mCtx = mCanvas.getContext('2d');
+    let MW = 800, MH = 560;
+    const micro = {
+      yogurtInTube: false,
+      shakeProg: 0, // 0..100
+      pipetteFull: false,
+      dropOnSlide: false,
+      covered: false,
+      blotted: false,
+      onStage: false,
+      lens: 40,
+      focus: 20, // 0..100 (40x sharp at 72, 100x sharp at 82)
+      focus40Ok: false,
+      focus100Ok: false,
+      objs: {
+        spoon:   { x: 0.10, y: 0.72, hx: 0.10, hy: 0.72, label: 'Thìa sữa chua' },
+        tube:    { x: 0.24, y: 0.70, hx: 0.24, hy: 0.70, label: 'Ống nghiệm 10mL' },
+        pipette: { x: 0.38, y: 0.72, hx: 0.38, hy: 0.72, label: 'Ống hút' },
+        slide:   { x: 0.25, y: 0.34, hx: 0.25, hy: 0.34, label: 'Lam kính' },
+        lamen:   { x: 0.10, y: 0.34, hx: 0.10, hy: 0.34, label: 'Lamen' },
+        paper:   { x: 0.40, y: 0.34, hx: 0.40, hy: 0.34, label: 'Giấy thấm' }
+      }
+    };
+    let mDrag = null, mLastX = 0, mLastY = 0, draggingKnob = false;
+
+    function rotateLens() {
+      if (!micro.onStage) { showToast('Đặt lam kính tiêu bản lên bàn kính hiển vi trước!', true); return; }
+      if (micro.lens === 40 && !micro.focus40Ok) { showToast('Hãy xoay núm ốc chỉnh rõ nét ở vật kính 40× trước khi chuyển sang 100×!', true); return; }
+      micro.lens = micro.lens === 40 ? 100 : 40;
+      micro.focus = 30;
+      document.getElementById('lens-lbl').textContent = micro.lens + '×';
+      beep(580, 880, 0.09);
+    }
+
+    mCanvas.addEventListener('pointerdown', (e) => {
+      const p = getNormPos(mCanvas, e);
+      mLastX = p.x; mLastY = p.y;
+      // Focus knob hit area at (0.91, 0.62)
+      if (micro.onStage && Math.hypot(p.x - 0.91, p.y - 0.62) < 0.065) {
+        draggingKnob = true;
+        mCanvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      const order = ['spoon', 'pipette', 'lamen', 'paper', 'tube', 'slide'];
+      for (const k of order) {
+        const o = micro.objs[k];
+        if (k === 'slide' && micro.onStage) continue;
+        if (Math.hypot(p.x - o.x, p.y - o.y) < 0.065) {
+          mDrag = k;
+          mCanvas.classList.add('grabbing');
+          mCanvas.setPointerCapture(e.pointerId);
+          beep(480, 600, 0.04);
+          return;
+        }
+      }
+    });
+
+    mCanvas.addEventListener('pointermove', (e) => {
+      const p = getNormPos(mCanvas, e);
+      const dx = p.x - mLastX, dy = p.y - mLastY;
+      mLastX = p.x; mLastY = p.y;
+
+      if (draggingKnob) {
+        micro.focus = Math.max(0, Math.min(100, micro.focus - dy * 180));
+        checkMicroFocus();
+        return;
+      }
+      if (!mDrag) return;
+      const o = micro.objs[mDrag];
+      o.x = Math.max(0.04, Math.min(0.96, p.x));
+      o.y = Math.max(0.10, Math.min(0.92, p.y));
+
+      // Shake test tube left-right!
+      if (mDrag === 'tube' && micro.yogurtInTube && micro.shakeProg < 100) {
+        micro.shakeProg = Math.min(100, micro.shakeProg + Math.abs(dx) * 260);
+        if (micro.shakeProg >= 100) {
+          beep(600, 960, 0.12);
+          showToast('✅ Đã lắc pha loãng đều sữa chua trong 10 mL nước cất!');
+        }
+      }
+    });
+
+    mCanvas.addEventListener('pointerup', () => {
+      draggingKnob = false;
+      if (!mDrag) return;
+      const k = mDrag, o = micro.objs[k];
+      mDrag = null;
+      mCanvas.classList.remove('grabbing');
+
+      if (k === 'spoon' && Math.hypot(o.x - micro.objs.tube.x, o.y - micro.objs.tube.y) < 0.09) {
+        micro.yogurtInTube = true; beep(520, 780, 0.1);
+        showToast('🧪 Đã cho 1 thìa sữa chua vào ống nghiệm — Kéo ống nghiệm lắc qua lại!');
+      } else if (k === 'pipette') {
+        if (Math.hypot(o.x - micro.objs.tube.x, o.y - micro.objs.tube.y) < 0.09 && micro.shakeProg >= 100) {
+          micro.pipetteFull = true; beep(560, 820, 0.09);
+          showToast('💧 Đã hút dịch pha loãng — Kéo Ống hút thả 1 giọt lên Lam kính!');
+        } else if (Math.hypot(o.x - micro.objs.slide.x, o.y - micro.objs.slide.y) < 0.09 && micro.pipetteFull) {
+          micro.dropOnSlide = true; micro.pipetteFull = false; beep(600, 900, 0.1);
+          showToast('💧 Đã nhỏ 1 giọt lên Lam kính — Kéo Lamen đậy lên!');
+        }
+      } else if (k === 'lamen' && Math.hypot(o.x - micro.objs.slide.x, o.y - micro.objs.slide.y) < 0.09 && micro.dropOnSlide) {
+        micro.covered = true; beep(600, 920, 0.1);
+        showToast('🔲 Đã đậy Lamen — Kéo Giấy thấm chạm viền lamen thấm nước thừa!');
+      } else if (k === 'paper' && Math.hypot(o.x - micro.objs.slide.x, o.y - micro.objs.slide.y) < 0.09 && micro.covered) {
+        micro.blotted = true; beep(620, 960, 0.1);
+        showToast('🧻 Đã thấm sạch nước thừa — Kéo Lam kính đặt lên Kính hiển vi bên phải!');
+      } else if (k === 'slide' && o.x > 0.52 && micro.blotted) {
+        micro.onStage = true; beep(523, 1046, 0.16);
+        showToast('🔬 Đã đặt tiêu bản lên bàn kính! Kéo núm ốc bên phải (hoặc cuộn chuột) để lấy nét 40×!');
+      }
+      o.x = o.hx; o.y = o.hy;
+    });
+
+    mCanvas.addEventListener('wheel', (e) => {
+      if (!micro.onStage) return;
+      e.preventDefault();
+      micro.focus = Math.max(0, Math.min(100, micro.focus - Math.sign(e.deltaY) * 4));
+      checkMicroFocus();
+    }, { passive: false });
+
+    function checkMicroFocus() {
+      const target = micro.lens === 40 ? 72 : 82;
+      const sharp = Math.max(0, 100 - Math.abs(micro.focus - target) * 3);
+      if (sharp >= 85) {
+        if (micro.lens === 40 && !micro.focus40Ok) {
+          micro.focus40Ok = true; beep(560, 980, 0.14);
+          showToast('✅ Đã lấy nét rõ ở 40×! Bấm "Xoay mâm vật kính" sang 100× để soi rõ tế bào!');
+        } else if (micro.lens === 100 && !micro.focus100Ok) {
+          micro.focus100Ok = true;
+          profile.s2Passed = true;
+          saveProfile();
+          document.getElementById('btn-go-s3').style.display = 'inline-flex';
+          beep(523, 1046, 0.22);
+          showToast('🏆 Soi rõ vi khuẩn lactic ở 100×! Bấm sang Giai đoạn 3: Thu hoạch.');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. STAGE 3: REPORT & GOOGLE SHEET HOOK
+    // =========================================================================
+    const Q5A_KWS = ['đặc sánh', 'mịn', 'vị chua', 'thơm', 'vi khuẩn lactic', 'lactic acid', 'ph giảm', 'protein', 'đông tụ', 'casein'];
+    function gradeQ5a() {
+      const val = document.getElementById('ans-5a').value.trim();
+      const low = val.toLowerCase();
+      const hit = Q5A_KWS.filter(k => low.includes(k)).length;
+      const pct = Math.min(100, Math.round((hit / 5) * 100));
+      profile.q5aScore = pct;
+      saveProfile();
+      document.getElementById('q5a-score').textContent = `🎯 Khớp từ khóa chuẩn: ${pct}%`;
+
+      let safe = val.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      Q5A_KWS.forEach(k => {
+        safe = safe.replace(new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<span class="kw-hl">$1</span>');
+      });
+      const cmp = document.getElementById('cmp-5a');
+      cmp.style.display = 'grid';
+      cmp.innerHTML = `
+        <div class="cmp-col"><b>📝 Bài làm của em (${pct}%):</b><br>${val ? safe : '<i style="color:var(--danger);">Chưa nhập câu trả lời!</i>'}</div>
+        <div class="cmp-col std"><b>✅ Đáp án chuẩn SGK trang 139:</b><br>• <b>Trạng thái, mùi vị:</b> Sữa chua <b>đặc sánh, trắng mịn</b>, <b>mùi thơm</b> dịu, <b>vị chua</b> nhẹ.<br>• <b>Giải thích:</b> <b>Vi khuẩn lactic</b> lên men đường thành <b>lactic acid</b> làm <b>pH giảm</b> (~4.5), khiến <b>protein (casein)</b> trong sữa <b>đông tụ</b>.</div>
+      `;
+      beep(523, 988, 0.16);
+    }
+
+    function setRubric(v, btn) {
+      profile.rubric = v;
+      btn.parentElement.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      saveProfile();
+    }
+    function renderStage3() {
+      document.getElementById('st-name').value = profile.name || '';
+      document.getElementById('st-class').value = profile.cls || '';
+      document.getElementById('stat-batches').textContent = `${profile.batches} mẻ`;
+      document.getElementById('stat-fixes').textContent = `${profile.fixedErrors} lần tự sửa`;
+      document.getElementById('stat-micro').textContent = profile.s2Passed ? 'Đạt chuẩn 40× & 100×' : 'Chưa xong';
+    }
+    async function submitToGoogleSheet(reportData) {
+      const GOOGLE_SCRIPT_URL = ""; // Giáo viên gắn URL Web App Google Apps Script vào đây
+      if (!GOOGLE_SCRIPT_URL) { console.log("[Yogurt Hands-On Report]", reportData); return { ok: true }; }
+      await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(reportData) });
+      return { ok: true };
+    }
+    async function handleSubmitReport() {
+      saveProfile();
+      await submitToGoogleSheet({
+        lesson: 'Sinh học 10 - Bài 23 - Màn hình 1 (Hands-On Sandbox)',
+        timestamp: new Date().toISOString(),
+        studentName: profile.name, studentClass: profile.cls,
+        batchesTried: profile.batches, selfFixedErrors: profile.fixedErrors,
+        microscopeDone: profile.s2Passed, question5aScore: profile.q5aScore, rubric: profile.rubric
+      });
+      beep(523, 1046, 0.2);
+      document.getElementById('submit-msg').textContent = '✅ Đã lưu Hồ sơ Năng lực Tự học vào máy & sẵn sàng gửi Google Sheet!';
+      showToast('🏅 Đã lưu Hồ sơ Thực hành!');
+    }
+    function hardReset() { if (confirm('Xóa dữ liệu và làm lại từ đầu?')) { localStorage.removeItem(STORE_KEY); location.reload(); } }
+
+    // =========================================================================
+    // 6. 60FPS PHYSICS & RENDERING LOOP
+    // =========================================================================
+    let t = 0;
+    function resizeAll() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      if (bCanvas.parentElement && bCanvas.parentElement.clientWidth > 0) {
+        const r = bCanvas.parentElement.getBoundingClientRect();
+        BW = r.width; BH = r.height;
+        bCanvas.width = BW * dpr; bCanvas.height = BH * dpr;
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (mCanvas.parentElement && mCanvas.parentElement.clientWidth > 0) {
+        const r = mCanvas.parentElement.getBoundingClientRect();
+        MW = r.width; MH = r.height;
+        mCanvas.width = MW * dpr; mCanvas.height = MH * dpr;
+        mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+    window.addEventListener('resize', resizeAll);
+
+    // Helper: crisp pill tag for canvas labels
+    function drawPillLabel(g, text, x, y, bg = 'rgba(15, 23, 42, 0.84)', fg = '#F8FAFC') {
+      g.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+      const w = g.measureText(text).width + 14;
+      const h = 19, rx = x - w / 2, ry = y - h / 2;
+      g.fillStyle = bg;
+      g.beginPath(); g.roundRect(rx, ry, w, h, 9); g.fill();
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, x, y + 0.5);
+      g.textBaseline = 'alphabetic';
+    }
+
+    // Helper: pulsing target drop-zone ring when dragging
+    function drawDropPulse(g, x, y, r, col = '#10B981') {
+      const pulse = r + Math.sin(t * 7) * 4;
+      g.save();
+      g.strokeStyle = col; g.lineWidth = 2.5; g.setLineDash([6, 4]);
+      g.beginPath(); g.arc(x, y, pulse, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]);
+      g.restore();
+    }
+
+    function drawStage1Bench() {
+      const W = BW, H = BH, g = bCtx;
+      // Physics ticks: heating pot, rapid cooling in fridge, warming starter, pouring jar, live thermo reading
+      if (lab.potHasWater && lab.potInFridge) {
+        lab.potTemp = Math.max(4, lab.potTemp - 0.22);
+      } else if (lab.potHasWater && lab.stoveLevel > 0) {
+        lab.potTemp = Math.min(100, lab.potTemp + lab.stoveLevel * 0.14);
+      } else if (lab.potHasWater && lab.potTemp > 25) {
+        lab.potTemp = Math.max(25, lab.potTemp - 0.004);
+      }
+      if (lab.bowlWater && lab.bowlInFridge) {
+        lab.bowlWaterTemp = Math.max(4, lab.bowlWaterTemp - 0.22);
+      }
+      const th = lab.items.thermo;
+      if (Math.hypot(th.x - lab.items.pot.x, th.y - lab.items.pot.y) < 0.09 && lab.potHasWater) {
+        th.reading = Math.round(lab.potTemp);
+      } else if (Math.hypot(th.x - lab.items.bowl.x, th.y - lab.items.bowl.y) < 0.09 && lab.bowlWater) {
+        th.reading = Math.round(lab.bowlWaterTemp);
+      } else {
+        th.reading = 25;
+      }
+      if (!lab.items.starter.inFridge && !lab.items.starter.used && lab.items.starter.temp < 25) {
+        lab.items.starter.temp = Math.min(25, lab.items.starter.temp + 0.055);
+        if (lab.items.starter.temp >= 24.8) document.getElementById('btn-wait-warm').style.display = 'none';
+      }
+      if (pouringJar && dragId === 'bowl') {
+        const j = lab.items[pouringJar];
+        j.fill = Math.min(108, j.fill + 0.75);
+        if (j.fill > 96 && !lab.spilledMilk) {
+          lab.spilledMilk = true;
+          beep(200, 130, 0.15, 'sawtooth');
+          addLog('⚠️ Sữa trào ra mặt bàn! Kéo Khăn lau để lau sạch!', 'err');
+          showToast('⚠️ Sữa trào ra bàn! Hãy kéo Khăn lau để lau sạch.', true);
+        }
+      }
+
+      // === LAYER 1: BRIGHT CERAMIC TILED DAIRY LAB WALL ===
+      const wallGrad = g.createLinearGradient(0, 0, 0, H * 0.50);
+      wallGrad.addColorStop(0, '#F8F6F0'); wallGrad.addColorStop(1, '#EDE8DE');
+      g.fillStyle = wallGrad; g.fillRect(0, 0, W, H * 0.50);
+      // Subtle ceramic subway tile grout
+      g.strokeStyle = 'rgba(148, 163, 184, 0.22)'; g.lineWidth = 1;
+      const tileH = 26, tileW = 54;
+      for (let y = 0; y < H * 0.50; y += tileH) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+        const offset = (Math.floor(y / tileH) % 2) * (tileW / 2);
+        for (let x = offset; x < W; x += tileW) {
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x, Math.min(H * 0.50, y + tileH)); g.stroke();
+        }
+      }
+      // Sunlit lab window (upper center-right decor)
+      const winX = W * 0.54, winY = H * 0.08, winW = W * 0.16, winH = H * 0.24;
+      const skyG = g.createLinearGradient(winX, winY, winX, winY + winH);
+      skyG.addColorStop(0, '#BAE6FD'); skyG.addColorStop(1, '#F0F9FF');
+      g.fillStyle = skyG; g.beginPath(); g.roundRect(winX, winY, winW, winH, 8); g.fill();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 5; g.stroke();
+      g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(winX + winW / 2, winY); g.lineTo(winX + winW / 2, winY + winH);
+      g.moveTo(winX, winY + winH / 2); g.lineTo(winX + winW, winY + winH / 2); g.stroke();
+      // Decorative wooden shelf with potted plant
+      g.fillStyle = '#B89060'; g.fillRect(winX - 8, winY + winH + 6, winW + 16, 8);
+      g.fillStyle = '#D97706'; g.fillRect(winX + winW - 22, winY + winH - 12, 16, 18);
+      g.fillStyle = '#10B981';
+      g.beginPath(); g.arc(winX + winW - 14, winY + winH - 18, 9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(winX + winW - 20, winY + winH - 14, 6, 0, Math.PI * 2); g.fill();
+
+      // === LAYER 2: 2.5D WARM OAK WORKBENCH COUNTERTOP ===
+      const topG = g.createLinearGradient(0, H * 0.48, 0, H * 0.92);
+      topG.addColorStop(0, '#E7D5BA'); topG.addColorStop(1, '#D3B68D');
+      g.fillStyle = topG; g.fillRect(0, H * 0.48, W, H * 0.44);
+      // Subtle wood grain lines
+      g.strokeStyle = 'rgba(133, 94, 52, 0.12)'; g.lineWidth = 1.5;
+      for (let y = H * 0.52; y < H * 0.90; y += 18) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+      }
+      // Backsplash shadow & front beveled apron
+      g.fillStyle = 'rgba(15, 23, 42, 0.12)'; g.fillRect(0, H * 0.48, W, 6);
+      g.fillStyle = '#A67C52'; g.fillRect(0, H * 0.92, W, H * 0.08);
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, H * 0.915, W, 3);
+
+      // Ingredient Mat (Bottom-left) & Jar Tray (Center-right)
+      g.fillStyle = 'rgba(255, 253, 249, 0.55)'; g.strokeStyle = '#CBD5E1'; g.lineWidth = 1.5;
+      g.beginPath(); g.roundRect(W * 0.025, H * 0.53, W * 0.20, H * 0.34, 12); g.fill(); g.stroke();
+      g.fillStyle = '#E2E8F0'; g.strokeStyle = '#94A3B8';
+      g.beginPath(); g.roundRect(W * 0.50, H * 0.65, W * 0.19, H * 0.18, 10); g.fill(); g.stroke();
+
+      // === 1. MINI FRIDGE (Retro-modern white lab fridge) ===
+      const fx = W * 0.03, fy = H * 0.13, fw = W * 0.18, fh = H * 0.35;
+      g.fillStyle = 'rgba(15,23,42,0.16)'; g.beginPath(); g.roundRect(fx + 5, fy + 6, fw, fh, 12); g.fill();
+      if (lab.fridgeOpen) {
+        const fIn = g.createLinearGradient(fx, fy, fx, fy + fh);
+        fIn.addColorStop(0, '#E0F2FE'); fIn.addColorStop(1, '#BAE6FD');
+        g.fillStyle = fIn; g.strokeStyle = '#0284C7'; g.lineWidth = 3;
+        g.beginPath(); g.roundRect(fx, fy, fw, fh, 12); g.fill(); g.stroke();
+        // Glass interior shelf
+        g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(fx + 6, fy + fh * 0.56, fw - 12, 4);
+      } else {
+        const fDoor = g.createLinearGradient(fx, fy, fx + fw, fy);
+        fDoor.addColorStop(0, '#FFFFFF'); fDoor.addColorStop(1, '#E2E8F0');
+        g.fillStyle = fDoor; g.strokeStyle = '#94A3B8'; g.lineWidth = 2.5;
+        g.beginPath(); g.roundRect(fx, fy, fw, fh, 12); g.fill(); g.stroke();
+        // Chrome handle
+        g.fillStyle = '#64748B'; g.beginPath(); g.roundRect(fx + fw - 15, fy + fh * 0.30, 6, fh * 0.36, 3); g.fill();
+      }
+      const coolTxt = lab.potInFridge ? `❄️ Làm nguội nồi: ${Math.round(lab.potTemp)}°C`
+        : lab.bowlInFridge ? `❄️ Làm nguội bát: ${Math.round(lab.bowlWaterTemp)}°C`
+        : lab.fridgeOpen ? '❄️ Tủ lạnh (Mở)' : '❄️ Tủ lạnh (Bấm mở)';
+      drawPillLabel(g, coolTxt, fx + fw / 2, fy - 2, (lab.potInFridge || lab.bowlInFridge) ? '#0EA5E9' : lab.fridgeOpen ? '#0284C7' : 'rgba(15,23,42,0.82)');
+
+      // === 2. ELECTRIC INDUCTION STOVE ===
+      const sx = W * 0.27, sy = H * 0.36, sw = W * 0.20, sh = H * 0.11;
+      g.fillStyle = '#1E293B'; g.strokeStyle = '#475569'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(sx, sy, sw, sh, 10); g.fill(); g.stroke();
+      // Glowing induction coil when ON
+      if (lab.stoveLevel > 0) {
+        g.save();
+        g.strokeStyle = `rgba(239, 68, 68, ${0.35 + lab.stoveLevel * 0.2})`;
+        g.shadowColor = '#EF4444'; g.shadowBlur = 10 + lab.stoveLevel * 5;
+        g.lineWidth = 3;
+        g.beginPath(); g.ellipse(W * 0.37, sy + sh * 0.32, 34, 9, 0, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      }
+      // Tactile rotary stove knob
+      g.fillStyle = lab.stoveLevel > 0 ? '#EF4444' : '#64748B';
+      g.beginPath(); g.arc(W * 0.37, H * 0.43, 13, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#F8FAFC'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#fff'; g.font = '700 9.5px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillText(lab.stoveLevel === 0 ? 'OFF' : 'L' + lab.stoveLevel, W * 0.37, H * 0.43 + 3.5);
+
+      // === 3. DIGITAL INCUBATOR BOX (Right) ===
+      const ix = W * 0.74, iy = H * 0.21, iw = W * 0.23, ih = H * 0.65;
+      g.fillStyle = 'rgba(15,23,42,0.18)'; g.beginPath(); g.roundRect(ix + 6, iy + 8, iw, ih, 14); g.fill();
+      const incG = g.createLinearGradient(ix, iy, ix + iw, iy);
+      incG.addColorStop(0, '#F8FAFC'); incG.addColorStop(1, '#E2E8F0');
+      g.fillStyle = incG; g.strokeStyle = lab.incubating ? '#10B981' : '#64748B'; g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect(ix, iy, iw, ih, 14); g.fill(); g.stroke();
+      // Hinged Top Lid
+      g.fillStyle = lab.incOpen ? '#0284C7' : '#334155';
+      g.beginPath(); g.roundRect(ix + 5, iy + 5, iw - 10, H * 0.085, 9); g.fill();
+      g.fillStyle = '#FFFFFF'; g.font = '700 10.5px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+      g.fillText(lab.incOpen ? '📦 Thùng ủ (Bấm đóng)' : '📦 Thùng ủ (Bấm mở)', ix + iw / 2, iy + H * 0.055);
+      // Interior chamber window
+      g.fillStyle = lab.incOpen ? '#DBEAFE' : '#0F172A';
+      g.beginPath(); g.roundRect(ix + 10, iy + H * 0.11, iw - 20, H * 0.36, 9); g.fill();
+      // Digital LED Temp & Time Dials
+      g.fillStyle = '#0F172A';
+      g.beginPath(); g.roundRect(ix + 9, H * 0.71, iw * 0.43, H * 0.11, 8); g.fill();
+      g.beginPath(); g.roundRect(ix + iw * 0.51, H * 0.71, iw * 0.44, H * 0.11, 8); g.fill();
+      g.fillStyle = '#FDE047'; g.font = '700 11px "JetBrains Mono", monospace';
+      g.fillText(`- ${lab.incTemp}°C +`, ix + iw * 0.26, H * 0.775);
+      g.fillStyle = '#38BDF8';
+      g.fillText(`- ${lab.incHours}h +`, ix + iw * 0.74, H * 0.775);
+
+      // Mini pH live curve on Incubator window
+      if (lab.incubating || lab.incFinished) {
+        g.fillStyle = '#020617'; g.beginPath(); g.roundRect(ix + 14, H * 0.34, iw - 28, H * 0.16, 7); g.fill();
+        g.strokeStyle = '#10B981'; g.lineWidth = 2.5; g.beginPath();
+        lab.phHist.forEach((v, idx) => {
+          const px = ix + 18 + (idx / Math.max(1, lab.phHist.length - 1)) * (iw - 36);
+          const py = H * 0.49 - ((v - 3) / 4) * (H * 0.12);
+          if (idx === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        });
+        g.stroke();
+        g.fillStyle = '#6EE7B7'; g.font = '700 10px "JetBrains Mono", monospace';
+        g.fillText(`pH ${lab.livePH.toFixed(2)} • ${Math.round(lab.incProg * lab.incHours)}h`, ix + iw / 2, H * 0.37);
+      }
+
+      // === CONTEXTUAL DROP-ZONE PULSES (Makes sandbox super intuitive!) ===
+      if (dragId === 'water') drawDropPulse(g, lab.items.pot.x * W, lab.items.pot.y * H, 46, '#0EA5E9');
+      if (dragId === 'pot' || dragId === 'milk' || dragId === 'starter' || dragId === 'spoon') {
+        drawDropPulse(g, lab.items.bowl.x * W, lab.items.bowl.y * H, 50, '#10B981');
+      }
+      if (dragId === 'cotton' || dragId === 'bowl' || dragId === 'lid1' || dragId === 'lid2') {
+        ['jar1', 'jar2'].forEach(jk => {
+          const j = lab.items[jk];
+          if (j.loc === 'tray') drawDropPulse(g, j.x * W, j.y * H, 34, '#0EA5E9');
+        });
+      }
+      if ((dragId === 'jar1' || dragId === 'jar2') && lab.incOpen && !lab.incFinished) {
+        drawDropPulse(g, ix + iw / 2, H * 0.50, 48, '#10B981');
+      }
+      if (((dragId === 'jar1' || dragId === 'jar2') && lab.incFinished && lab.fridgeOpen) ||
+          ((dragId === 'pot' || dragId === 'bowl') && lab.fridgeOpen)) {
+        drawDropPulse(g, fx + fw / 2, fy + fh * 0.65, 42, '#0284C7');
+      }
+
+      // Spilled milk puddle
+      if (lab.spilledMilk) {
+        g.fillStyle = 'rgba(255, 253, 245, 0.92)';
+        g.beginPath(); g.ellipse(W * 0.59, H * 0.85, 56, 15, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#E2E8F0'; g.lineWidth = 1.5; g.stroke();
+      }
+
+      // === 4. STAINLESS STEEL POT (Custom 2.5D Vector) ===
+      const pt = lab.items.pot, ptx = pt.x * W, pty = pt.y * H;
+      if (!lab.potInFridge || lab.fridgeOpen) {
+        const potG = g.createLinearGradient(ptx - 38, pty, ptx + 38, pty);
+        potG.addColorStop(0, '#94A3B8'); potG.addColorStop(0.3, '#F8FAFC'); potG.addColorStop(0.65, '#CBD5E1'); potG.addColorStop(1, '#64748B');
+        g.fillStyle = '#334155'; // Side handles
+        g.fillRect(ptx - 46, pty - 14, 10, 7); g.fillRect(ptx + 36, pty - 14, 10, 7);
+        g.fillStyle = potG; g.strokeStyle = '#475569'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(ptx - 38, pty - 24, 76, 48, [4, 4, 10, 10]); g.fill(); g.stroke();
+        if (lab.potHasWater) {
+          g.fillStyle = lab.potTemp > 65 ? 'rgba(239, 68, 68, 0.55)' : 'rgba(56, 189, 248, 0.65)';
+          g.beginPath(); g.ellipse(ptx, pty - 16, 34, 8, 0, 0, Math.PI * 2); g.fill();
+          if (lab.potTemp > 42) {
+            g.strokeStyle = 'rgba(255,255,255,0.68)'; g.lineWidth = 2.2;
+            for (let i = 0; i < 3; i++) {
+              const stY = pty - 28 - ((t * 28 + i * 14) % 26);
+              g.beginPath(); g.moveTo(ptx - 16 + i * 16, stY + 8);
+              g.quadraticCurveTo(ptx - 22 + i * 16 + Math.sin(t * 4 + i) * 5, stY, ptx - 16 + i * 16, stY - 8); g.stroke();
+            }
+          }
+        }
+        drawPillLabel(g, lab.potInFridge ? `Nồi (${Math.round(lab.potTemp)}°C)` : (lab.potHasWater ? 'Nồi nước (Kéo đổ bát / tủ lạnh)' : 'Nồi nước'), ptx, pty + 34);
+      }
+
+      // === 5. CERAMIC MIXING BOWL (Custom 2.5D Vector) ===
+      const bw = lab.items.bowl, bwx = bw.x * W, bwy = bw.y * H;
+      if (!lab.bowlInFridge || lab.fridgeOpen) {
+        g.fillStyle = 'rgba(15,23,42,0.18)'; g.beginPath(); g.ellipse(bwx, bwy + 40, 44, 10, 0, 0, Math.PI * 2); g.fill();
+        const bowlG = g.createLinearGradient(bwx - 44, bwy, bwx + 44, bwy);
+        bowlG.addColorStop(0, '#E2E8F0'); bowlG.addColorStop(0.35, '#FFFFFF'); bowlG.addColorStop(1, '#CBD5E1');
+        g.fillStyle = bowlG; g.strokeStyle = '#0284C7'; g.lineWidth = 2.5;
+        g.beginPath(); g.arc(bwx, bwy, 44, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+        // Bowl opening rim & liquid meniscus
+        g.fillStyle = lab.bowlWater ? (lab.bowlMilk ? '#FFFDF5' : '#BAE6FD') : '#F1F5F9';
+        g.beginPath(); g.ellipse(bwx, bwy, 43, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        if (lab.bowlMilk && (lab.bowlDissolve1 > 0 || lab.bowlDissolve2 > 0)) {
+          g.strokeStyle = 'rgba(14, 165, 233, 0.35)'; g.lineWidth = 1.5;
+          g.beginPath(); g.ellipse(bwx, bwy, 24 + Math.sin(t * 5) * 4, 6, 0, 0, Math.PI * 2); g.stroke();
+        }
+        if (pouringJar && dragId === 'bowl') {
+          g.fillStyle = '#FFFDF5'; g.beginPath(); g.roundRect(bwx - 5, bwy + 30, 10, 48, 5); g.fill();
+        }
+        const dTxt = lab.bowlInFridge ? `Bát (${Math.round(lab.bowlWaterTemp)}°C)` : lab.bowlStarter ? `Tan men: ${Math.round(lab.bowlDissolve2)}%` : lab.bowlMilk ? `Tan sữa: ${Math.round(lab.bowlDissolve1)}%` : 'Bát trộn';
+        drawPillLabel(g, dTxt, bwx, bwy + 54, (lab.bowlDissolve2 >= 100 || (lab.bowlDissolve1 >= 100 && !lab.bowlStarter)) ? '#059669' : 'rgba(15,23,42,0.84)');
+      }
+
+      // === 6. GLASS YOGURT JARS (Custom 2.5D Specular Glass) ===
+      ['jar1', 'jar2'].forEach(jk => {
+        const j = lab.items[jk];
+        if (j.loc === 'inc' && !lab.incOpen) return;
+        if (j.loc === 'fridge' && !lab.fridgeOpen) return;
+        const jx = j.x * W, jy = j.y * H;
+        g.fillStyle = 'rgba(15,23,42,0.16)'; g.beginPath(); g.ellipse(jx, jy + 30, 22, 6, 0, 0, Math.PI * 2); g.fill();
+        // Glass body
+        g.fillStyle = 'rgba(224, 242, 254, 0.35)';
+        g.strokeStyle = j.clean >= 95 ? '#10B981' : '#64748B'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(jx - 22, jy - 28, 44, 56, 8); g.fill();
+        if (j.fill > 0) {
+          const fh2 = Math.min(52, (j.fill / 100) * 50);
+          g.fillStyle = '#FFFDF5';
+          g.beginPath(); g.roundRect(jx - 19, jy + 25 - fh2, 38, fh2, [3, 3, 6, 6]); g.fill();
+        }
+        // Specular glass highlight strip
+        g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        g.fillRect(jx - 16, jy - 22, 5, 42);
+        // Microbe specks when unsterile
+        if (showMicroView && j.clean < 95) {
+          g.fillStyle = `rgba(239, 68, 68, ${(100 - j.clean) / 115})`;
+          for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(jx - 10 + (k % 3) * 10, jy - 10 + Math.floor(k / 3) * 16, 3.2, 0, Math.PI * 2); g.fill(); }
+        }
+        if (j.sealed) {
+          g.fillStyle = '#0284C7'; g.beginPath(); g.roundRect(jx - 24, jy - 35, 48, 9, 4); g.fill();
+        }
+        g.strokeRect(jx - 22, jy - 28, 44, 56);
+        drawPillLabel(g, `${j.label}${j.fill > 0 ? ' ' + Math.round(j.fill) + '%' : (j.clean >= 95 ? ' ✨' : '')}`, jx, jy + 40, j.clean >= 95 ? '#059669' : 'rgba(15,23,42,0.82)');
+      });
+
+      // === 7. CUSTOM VECTOR LAB PROPS (Zero Emojis!) ===
+      const drawProp = (id, fn, sub) => {
+        const o = lab.items[id];
+        if ((id === 'starter' && o.inFridge && !lab.fridgeOpen) || o.used) return;
+        const x = o.x * W, y = o.y * H;
+        const isHeld = dragId === id, isHov = hoverId === id;
+        g.save();
+        // Ground shadow (offset when lifted!)
+        g.fillStyle = isHeld ? 'rgba(15,23,42,0.14)' : 'rgba(15,23,42,0.22)';
+        g.beginPath(); g.ellipse(x, y + (isHeld ? 28 : 20), 20, 6, 0, 0, Math.PI * 2); g.fill();
+        g.translate(x, y);
+        if (isHeld) g.scale(1.08, 1.08);
+        else if (isHov) {
+          g.strokeStyle = '#0EA5E9'; g.lineWidth = 2;
+          g.beginPath(); g.arc(0, 0, 26, 0, Math.PI * 2); g.stroke();
+        }
+        fn(g, o);
+        g.restore();
+        drawPillLabel(g, sub || o.label, x, y + 29, isHeld || isHov ? '#0284C7' : 'rgba(15,23,42,0.82)');
+      };
+
+      // Water Pitcher 1L
+      drawProp('water', (g) => {
+        g.strokeStyle = '#0284C7'; g.lineWidth = 2.5;
+        g.beginPath(); g.arc(14, 0, 9, -1.2, 1.2); g.stroke(); // Handle
+        g.fillStyle = 'rgba(186, 230, 253, 0.72)'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-15, -20, 28, 38, [3, 3, 7, 7]); g.fill(); g.stroke();
+        g.fillStyle = '#38BDF8'; g.fillRect(-13, -6, 24, 22);
+        g.fillStyle = 'rgba(255,255,255,0.65)'; g.fillRect(-10, -16, 4, 28);
+      }, 'Nước 1L');
+
+      // Condensed Milk Can
+      drawProp('milk', (g) => {
+        const cg = g.createLinearGradient(-15, 0, 15, 0);
+        cg.addColorStop(0, '#CBD5E1'); cg.addColorStop(0.4, '#FFFFFF'); cg.addColorStop(1, '#94A3B8');
+        g.fillStyle = cg; g.strokeStyle = '#475569'; g.lineWidth = 1.8;
+        g.beginPath(); g.roundRect(-15, -18, 30, 36, 4); g.fill(); g.stroke();
+        g.fillStyle = '#0284C7'; g.fillRect(-15, -8, 30, 16);
+        g.fillStyle = '#FEF3C7'; g.beginPath(); g.arc(0, 0, 5.5, 0, Math.PI * 2); g.fill();
+      }, 'Sữa đặc');
+
+      // Alcohol Cotton Pad
+      drawProp('cotton', (g) => {
+        g.fillStyle = '#E0F2FE'; g.strokeStyle = '#38BDF8'; g.lineWidth = 2;
+        g.beginPath(); g.arc(-5, 0, 10, 0, Math.PI * 2); g.arc(6, -3, 9, 0, Math.PI * 2); g.arc(4, 6, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#0EA5E9'; g.font = '800 8px sans-serif'; g.textAlign = 'center'; g.fillText('70°', 1, 3);
+      }, 'Bông cồn');
+
+      // Microfiber Cloth
+      drawProp('cloth', (g) => {
+        g.fillStyle = '#38BDF8'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-18, -11, 36, 22, 5); g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.6)'; g.setLineDash([3, 3]); g.strokeRect(-14, -7, 28, 14); g.setLineDash([]);
+      }, 'Khăn lau');
+
+      // Stainless Spoon
+      drawProp('spoon', (g) => {
+        g.rotate(-0.45);
+        g.fillStyle = '#CBD5E1'; g.strokeStyle = '#475569'; g.lineWidth = 1.6;
+        g.fillRect(-2.5, -22, 5, 28); g.strokeRect(-2.5, -22, 5, 28);
+        g.beginPath(); g.ellipse(0, 12, 8, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      }, 'Thìa khuấy');
+
+      // Jar Lids 1 & 2
+      ['lid1', 'lid2'].forEach((lk, idx) => {
+        drawProp(lk, (g) => {
+          g.fillStyle = '#0284C7'; g.strokeStyle = '#0369A1'; g.lineWidth = 2;
+          g.beginPath(); g.ellipse(0, 0, 20, 8, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = '#7DD3FC'; g.beginPath(); g.ellipse(0, -2, 14, 4, 0, 0, Math.PI * 2); g.fill();
+        }, `Nắp ${idx + 1}`);
+      });
+
+      // Yogurt Starter Cup (with frost droplets when cold!)
+      drawProp('starter', (g, o) => {
+        if (o.temp < 15) {
+          g.fillStyle = 'rgba(56, 189, 248, 0.25)';
+          g.beginPath(); g.arc(0, 0, 24, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = '#FFFFFF'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-16, -13); g.lineTo(16, -13); g.lineTo(12, 15); g.lineTo(-12, 15); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#38BDF8'; g.fillRect(-17, -16, 34, 5);
+        if (o.temp < 15) {
+          g.fillStyle = '#0EA5E9';
+          g.beginPath(); g.arc(-7, 2, 2, 0, Math.PI * 2); g.arc(6, -3, 2, 0, Math.PI * 2); g.arc(2, 8, 1.8, 0, Math.PI * 2); g.fill();
+        }
+      }, `Sữa cái ${Math.round(lab.items.starter.temp)}°C`);
+
+      // Digital Probe Thermometer
+      drawProp('thermo', (g, o) => {
+        g.fillStyle = '#94A3B8'; g.fillRect(-1.5, 4, 3, 22); // Metal probe
+        g.fillStyle = '#FFFFFF'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-16, -18, 32, 22, 6); g.fill(); g.stroke();
+        g.fillStyle = '#0F172A'; g.fillRect(-12, -14, 24, 14);
+        g.fillStyle = o.reading > 60 ? '#F87171' : (o.reading >= 50 && o.reading <= 55) ? '#34D399' : '#38BDF8';
+        g.font = '700 9.5px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(`${o.reading}°`, 0, -4);
+      }, `Nhiệt kế ${lab.items.thermo.reading}°C`);
+    }
+
+    function drawStage2Micro() {
+      const W = MW, H = MH, g = mCtx;
+      // Bright Lab Backdrop for Microscope Bench
+      g.fillStyle = '#F4F1EA'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#E2D4BC'; g.fillRect(0, H * 0.56, W * 0.53, H * 0.44);
+      g.fillStyle = '#0F172A'; g.fillRect(W * 0.53, 0, W * 0.47, H);
+
+      // Left bench custom vector tools
+      const drawMVec = (k, fn, extra = '') => {
+        const o = micro.objs[k];
+        if (k === 'slide' && micro.onStage) return;
+        const x = o.x * W, y = o.y * H;
+        g.save();
+        g.fillStyle = 'rgba(15,23,42,0.16)'; g.beginPath(); g.ellipse(x, y + 22, 22, 6, 0, 0, Math.PI * 2); g.fill();
+        g.translate(x, y);
+        if (mDrag === k) g.scale(1.08, 1.08);
+        fn(g);
+        g.restore();
+        drawPillLabel(g, o.label + extra, x, y + 32, mDrag === k ? '#0284C7' : 'rgba(15,23,42,0.84)');
+      };
+
+      drawMVec('spoon', (g) => {
+        g.rotate(-0.4);
+        g.fillStyle = '#CBD5E1'; g.strokeStyle = '#475569'; g.lineWidth = 1.6;
+        g.fillRect(-2.5, -20, 5, 24); g.strokeRect(-2.5, -20, 5, 24);
+        g.beginPath(); g.ellipse(0, 10, 8, 10, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#FFFDF5'; g.beginPath(); g.arc(0, 10, 5, 0, Math.PI * 2); g.fill();
+      });
+      drawMVec('tube', (g) => {
+        g.fillStyle = 'rgba(186,230,253,0.45)'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(-11, -24, 22, 46, [2, 2, 11, 11]); g.fill(); g.stroke();
+        g.fillStyle = micro.yogurtInTube ? '#F8FAFC' : '#BAE6FD';
+        g.beginPath(); g.roundRect(-9, -4, 18, 24, [0, 0, 9, 9]); g.fill();
+      }, micro.yogurtInTube ? ` (${Math.round(micro.shakeProg)}%)` : '');
+      drawMVec('pipette', (g) => {
+        g.fillStyle = '#EF4444'; g.beginPath(); g.arc(0, -18, 7, 0, Math.PI * 2); g.fill();
+        g.fillStyle = micro.pipetteFull ? '#BAE6FD' : 'rgba(255,255,255,0.7)'; g.strokeStyle = '#475569'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(-4, -12); g.lineTo(4, -12); g.lineTo(1.5, 18); g.lineTo(-1.5, 18); g.closePath(); g.fill(); g.stroke();
+      }, micro.pipetteFull ? ' (Đầy)' : '');
+      drawMVec('lamen', (g) => {
+        g.fillStyle = 'rgba(186,230,253,0.55)'; g.strokeStyle = '#0284C7'; g.lineWidth = 1.8;
+        g.fillRect(-14, -14, 28, 28); g.strokeRect(-14, -14, 28, 28);
+      });
+      drawMVec('paper', (g) => {
+        g.fillStyle = '#FFFFFF'; g.strokeStyle = '#94A3B8'; g.lineWidth = 1.6;
+        g.beginPath(); g.roundRect(-18, -11, 36, 22, 3); g.fill(); g.stroke();
+      });
+      drawMVec('slide', (g) => {
+        g.fillStyle = 'rgba(224,242,254,0.75)'; g.strokeStyle = '#0284C7'; g.lineWidth = 2;
+        g.fillRect(-30, -11, 60, 22); g.strokeRect(-30, -11, 60, 22);
+        if (micro.dropOnSlide) { g.fillStyle = '#FFFDF5'; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill(); }
+        if (micro.covered) { g.strokeStyle = micro.blotted ? '#10B981' : '#38BDF8'; g.strokeRect(-10, -10, 20, 20); }
+      }, micro.blotted ? ' ✓ Sẵn sàng' : micro.covered ? ' (Ướt viền)' : micro.dropOnSlide ? ' (Có giọt)' : '');
+
+      // Right: Microscope Field of View
+      const cx = W * 0.72, cy = H * 0.52, R = Math.min(W * 0.20, H * 0.34);
+      g.save();
+      g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+      g.fillStyle = micro.onStage ? '#F0F9FF' : '#1E293B';
+      g.fillRect(cx - R, cy - R, R * 2, R * 2);
+      if (micro.onStage) {
+        const target = micro.lens === 40 ? 72 : 82;
+        const blur = Math.min(11, Math.abs(micro.focus - target) * 0.24);
+        g.filter = `blur(${blur.toFixed(1)}px)`;
+        const sc = micro.lens === 100 ? 1.9 : 0.95;
+        for (let i = 0; i < 24; i++) {
+          const a = (i * 1.4) % (Math.PI * 2), d = (i * 19) % Math.round(R * 0.8);
+          const bx = cx + Math.cos(a) * d + Math.sin(t * 5 + i) * 1.5;
+          const by = cy + Math.sin(a) * d + Math.cos(t * 4 + i) * 1.5;
+          g.fillStyle = i % 3 === 0 ? '#0284C7' : '#7C3AED';
+          if (i % 3 === 0) {
+            for (let c = 0; c < 3; c++) { g.beginPath(); g.arc(bx + c * 5 * sc, by, 2.4 * sc, 0, Math.PI * 2); g.fill(); }
+          } else {
+            g.beginPath(); g.ellipse(bx, by, 7.5 * sc, 2.4 * sc, a, 0, Math.PI * 2); g.fill();
+          }
+        }
+        g.filter = 'none';
+      } else {
+        g.fillStyle = '#94A3B8'; g.font = '700 12px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+        g.fillText('Kéo Lam kính thả vào đây', cx, cy);
+      }
+      g.restore();
+      g.strokeStyle = '#38BDF8'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+
+      // Focus Knob on far right
+      const kx = W * 0.91, ky = H * 0.62;
+      g.fillStyle = '#334155'; g.strokeStyle = '#38BDF8'; g.lineWidth = 3;
+      g.beginPath(); g.arc(kx, ky, 24, 0, Math.PI * 2); g.fill(); g.stroke();
+      const ang = (micro.focus / 100) * Math.PI * 2;
+      g.strokeStyle = '#FDE047'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + Math.cos(ang) * 18, ky + Math.sin(ang) * 18); g.stroke();
+      g.fillStyle = '#E0F2FE'; g.font = '700 10px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center';
+      g.fillText('ỐC TIÊU CỰ', kx, ky + 38);
+      g.fillText(`(${Math.round(micro.focus)})`, kx, ky + 50);
     }
 
     function loop() {
-      ctx.clearRect(0, 0, W, H);
-      if (running) {
-        prog += 0.012;
-        const okTemp = temp >= 32 && temp <= 50 && men > 0;
-        const targetPh = okTemp ? Math.max(3.6, 6.8 - (hrs / 7.5) * 2.3) : (temp < 28 ? 6.4 : 6.8);
-        const targetVis = okTemp ? Math.min(100, (hrs / 6.5) * 100) : (temp < 28 ? 15 : 0);
-        ph = 6.8 + (targetPh - 6.8) * Math.min(1, prog);
-        vis = targetVis * Math.min(1, prog);
-        document.getElementById("hudPh").textContent = ph.toFixed(1);
-        document.getElementById("hudVis").textContent = Math.round(vis) + "%";
-        if (prog >= 1) evaluate();
-      }
-
-      // Draw Glass Yogurt Jar
-      const cx = W / 2, cy = H / 2 + 10, jw = Math.min(W * 0.42, 240), jh = Math.min(H * 0.62, 310);
-      ctx.save();
-      // Heat / cold aura
-      if (temp > 55) {
-        const hg = ctx.createRadialGradient(cx, cy, jw * 0.3, cx, cy, jw * 1.1);
-        hg.addColorStop(0, "rgba(239,68,68,0.28)"); hg.addColorStop(1, "transparent");
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, jw * 1.1, 0, 6.28); ctx.fill();
-      } else if (temp < 25) {
-        const cg = ctx.createRadialGradient(cx, cy, jw * 0.3, cx, cy, jw * 1.1);
-        cg.addColorStop(0, "rgba(56,189,248,0.25)"); cg.addColorStop(1, "transparent");
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, jw * 1.1, 0, 6.28); ctx.fill();
-      }
-
-      // Jar body
-      ctx.fillStyle = "rgba(15, 32, 54, 0.72)"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(cx - jw / 2, cy - jh / 2, jw, jh, 28); ctx.fill(); ctx.stroke();
-
-      // Milk / Yogurt fill
-      const creamAlpha = 0.55 + (vis / 100) * 0.42;
-      ctx.fillStyle = state === "sour" ? `rgba(254, 249, 195, ${creamAlpha})` : `rgba(241, 245, 249, ${creamAlpha})`;
-      ctx.beginPath(); ctx.roundRect(cx - jw / 2 + 7, cy - jh * 0.25, jw - 14, jh * 0.75 - 7, 22); ctx.fill();
-
-      // Whey separation layer if overly sour
-      if (state === "sour") {
-        ctx.fillStyle = "rgba(253, 224, 71, 0.5)";
-        ctx.fillRect(cx - jw / 2 + 9, cy - jh * 0.25, jw - 18, 22);
-      }
-
-      // Lactobacillus rods inside milk
-      const alive = temp <= 55 && men > 0;
-      const moveFactor = !alive ? 0 : (temp < 28 ? 0.15 : 1);
-      const visCount = Math.round((men / 20) * cells.length);
-      for (let i = 0; i < visCount; i++) {
-        const c = cells[i];
-        c.a += (Math.random() - 0.5) * 0.1 * moveFactor;
-        c.x = (c.x + Math.cos(c.a) * 0.004 * moveFactor + 1) % 1;
-        c.y = (c.y + Math.sin(c.a) * 0.004 * moveFactor + 1) % 1;
-        const bx = cx - jw / 2 + 22 + c.x * (jw - 44);
-        const by = cy - jh * 0.2 + c.y * (jh * 0.65);
-        ctx.save(); ctx.translate(bx, by); ctx.rotate(c.a);
-        ctx.fillStyle = alive ? "#10b981" : "#ef4444";
-        ctx.beginPath(); ctx.roundRect(-8, -3, 16, 6, 3); ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
+      t += 0.016;
+      if (profile.stage === 1) { drawStage1Bench(); drawTiltPreview(); }
+      if (profile.stage === 2) drawStage2Micro();
       requestAnimationFrame(loop);
     }
 
-    resize(); syncVals(); loop();
+    syncStageTabs();
+    if (window.innerWidth <= 920) document.getElementById('nb-drawer').classList.add('collapsed');
+    addLog('Chào mừng tới Phòng Lab Thực hành Làm sữa chua!');
+    if (profile.stage > 1) goStage(profile.stage);
+    setTimeout(resizeAll, 60);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
