@@ -3,125 +3,1712 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài 22 — Màn hình 3: Thành tựu hiện đại & Nghề nghiệp VSV</title>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <title>BioCity 2050 — Bài 22 (Màn hình 3): Thành tựu &amp; Triển vọng Công nghệ VSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --glass-bg: rgba(10, 22, 38, 0.75); --glass-border: rgba(56, 189, 248, 0.25); }
+    :root {
+      --bg-app: #F0FDF4;
+      --bg-grad: linear-gradient(160deg, #F0FDF4 0%, #EFF6FF 55%, #F8FAFC 100%);
+      --bg-dark: #0F172A;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --bio: #10B981;
+      --bio-dark: #059669;
+      --bio-soft: #D1FAE5;
+      --sky: #0EA5E9;
+      --sky-dark: #0284C7;
+      --sky-soft: #E0F2FE;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-soft: #FEF3C7;
+      --danger: #EF4444;
+      --danger-soft: #FEE2E2;
+      --purple: #8B5CF6;
+      --radius: 16px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.12);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 20%, #0d253f 0%, #050d18 60%, #02060c 100%); color: #f1f5f9; user-select: none; }
-    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 12px 14px; gap: 10px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { padding: 7px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 13px; font-weight: 800; color: #e0f2fe; }
-    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 13fr 7fr; gap: 12px; }
-    @media (max-width: 860px) { html, body { overflow-y: auto; } .app { height: auto; min-height: 100vh; padding: 10px; } .stage { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
-    .viewport { position: relative; background: radial-gradient(circle at 50% 50%, #0a1f36 0%, #040d18 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; }
-    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-    .banner { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7, 19, 34, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.65); padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #e0f2fe; max-width: 92%; text-align: center; pointer-events: none; }
-    .console { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow-y: auto; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .node-btn { padding: 11px 10px; border-radius: 13px; background: rgba(6,17,31,0.65); border: 1px solid rgba(56,189,248,0.25); color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s; }
-    .node-btn.active { background: linear-gradient(135deg, rgba(14,165,233,0.32), rgba(16,185,129,0.28)); border-color: #38bdf8; color: #fff; box-shadow: 0 0 16px rgba(34,211,238,0.24); }
-    .detail { background: rgba(6,17,31,0.7); border: 1px solid rgba(52,211,153,0.32); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
-    .detail h3 { font-size: 14px; color: #34d399; }
-    .detail p { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
-    .career-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.45); color: #fde68a; font-size: 11.5px; font-weight: 700; align-self: flex-start; }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    i { font-style: italic; }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #0F172A 0%, #064E3B 100%);
+      color: #F8FAFC;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+      z-index: 20;
+    }
+    .left-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #F8FAFC;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: 0.18s;
+      cursor: pointer;
+    }
+    .home-btn:hover { background: var(--bio); border-color: #6EE7B7; color: #fff; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: #A7F3D0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 4-STAGE STEPPER */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(110, 231, 183, 0.28);
+    }
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94A3B8;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+    }
+    .step-btn .num {
+      width: 19px; height: 19px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      display: grid; place-items: center;
+      font-size: 10.5px;
+    }
+    .step-btn.active { background: rgba(16, 185, 129, 0.28); border-color: #34D399; color: #ECFDF5; }
+    .step-btn.active .num { background: var(--bio); color: #fff; }
+    .step-btn.done .num { background: var(--sky); color: #fff; }
+    .step-btn.locked { opacity: 0.45; cursor: not-allowed; }
+
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      color: #E2E8F0;
+      cursor: pointer;
+      display: grid; place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bio); color: #fff; }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+    .stage-view { display: none; height: 100%; flex-direction: column; gap: 10px; }
+    .stage-view.active { display: flex; }
+
+    /* SPLIT 55% / 45% WORKBENCH */
+    .workbench {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      gap: 12px;
+    }
+    .viewport {
+      position: relative;
+      background: var(--bg-dark);
+      border-radius: var(--radius);
+      border: 2px solid #1E293B;
+      overflow: hidden;
+      min-height: 360px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+    .viewport canvas { width: 100%; height: 100%; display: block; }
+
+    .hud-top {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #ECFDF5;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+    .hud-chip.sky { border-color: rgba(56, 189, 248, 0.6); color: #E0F2FE; }
+    .hud-chip.amber { border-color: rgba(251, 191, 36, 0.65); color: #FDE68A; }
+    .hud-chip.err { border-color: rgba(248, 113, 113, 0.75); color: #FECACA; background: rgba(127, 29, 29, 0.9); }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 10px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .hud-banner {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #F0F9FF;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 96%;
+      backdrop-filter: blur(8px);
+    }
+    .hud-banner.ok { border-color: var(--bio); color: #A7F3D0; }
+    .hud-banner.err { border-color: var(--danger); color: #FECACA; background: rgba(69, 10, 10, 0.94); }
+
+    /* RIGHT CONSOLE PANEL */
+    .console {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* CONTROLS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-bio { background: var(--bio); color: #fff; }
+    .btn-bio:hover:not(:disabled) { background: var(--bio-dark); }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-sky:hover:not(:disabled) { background: var(--sky-dark); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-main); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--bio); color: var(--bio-dark); background: #ECFDF5; }
+
+    .subtabs { display: flex; gap: 7px; flex-wrap: wrap; }
+    .subtab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 10px;
+      background: #fff; border: 1.5px solid var(--border);
+      color: var(--text-muted); font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .subtab.active { background: var(--bg-dark); border-color: var(--bio); color: #fff; }
+    .subtab.done { border-color: var(--bio); }
+    .chk-dot {
+      width: 17px; height: 17px; border-radius: 50%;
+      background: #E2E8F0; color: #64748B; font-size: 10.5px;
+      display: grid; place-items: center;
+    }
+    .subtab.done .chk-dot { background: var(--bio); color: #fff; }
+
+    .slider-card {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 1px solid #334155;
+    }
+    .s-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #E2E8F0; }
+    input[type="range"] { width: 100%; accent-color: var(--bio); cursor: pointer; height: 6px; }
+
+    /* TOGGLE SWITCHES */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #E0F2FE;
+      cursor: pointer;
+    }
+    .switch-row input { width: 18px; height: 18px; accent-color: #38BDF8; cursor: pointer; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .kpi-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-val { font-size: 15px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+
+    .notebook {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-left: 4px solid var(--bio);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #065F46;
+    }
+    .notebook.warn { background: #FEF3C7; border-color: #FDE68A; border-left-color: var(--amber); color: #78350F; }
+    .notebook.err { background: #FEF2F2; border-color: #FECACA; border-left-color: var(--danger); color: #991B1B; }
+    .notebook.sky { background: #F0F9FF; border-color: #BAE6FD; border-left-color: var(--sky); color: #0C4A6E; }
+
+    /* STAGE 1 ORDER CARD */
+    .order-card {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: #F8FAFC;
+      border: 2px solid #38BDF8;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: grab;
+    }
+    .order-badge { font-size: 10.5px; font-weight: 800; color: #7DD3FC; letter-spacing: 0.6px; text-transform: uppercase; }
+    .order-name { font-size: 15px; font-weight: 800; color: #FFFFFF; }
+    .order-hint { font-size: 11.5px; color: #CBD5E1; }
+
+    /* STAGE 3 CARDS */
+    .expert-chip {
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      text-align: left;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+      color: var(--text-main);
+      width: 100%;
+    }
+    .expert-chip:hover { border-color: var(--sky); background: #F0F9FF; }
+    .expert-chip.selected { border-color: var(--bio); background: var(--bio-soft); color: #065F46; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
+    .expert-chip.assigned { opacity: 0.55; background: var(--bg-subtle); cursor: default; }
+
+    .bldg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .bldg-slot {
+      padding: 9px;
+      border-radius: 11px;
+      border: 2px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: 0.16s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .bldg-slot:hover { border-color: var(--sky); background: #F0F9FF; }
+    .bldg-slot.filled { border-style: solid; border-color: var(--bio); background: #ECFDF5; }
+
+    /* STAGE 4 REFLECTION */
+    .s4-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: start; }
+    .q-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .q-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    textarea.ans-box {
+      width: 100%; min-height: 76px;
+      border: 1.5px solid var(--border-strong); border-radius: 10px;
+      padding: 8px 10px; font-family: inherit; font-size: 12.5px; resize: vertical;
+    }
+    textarea.ans-box:focus { outline: none; border-color: var(--bio); }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .kw-chip {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-muted);
+      cursor: pointer; font-family: inherit;
+    }
+    .kw-chip:hover { background: var(--bio-soft); border-color: var(--bio); color: #065F46; }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 1.5; }
+    .cmp-col { padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-subtle); }
+    .cmp-col.std { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .hl-kw { background: #A7F3D0; color: #065F46; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+
+    .career-card {
+      background: linear-gradient(135deg, #0F172A 0%, #065F46 100%);
+      color: #F8FAFC;
+      border: 2px solid #34D399;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: var(--shadow-md);
+    }
+    .rubric-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+      display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow-sm);
+    }
+    .rubric-item { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .rubric-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .r-btn {
+      padding: 6px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: #fff; font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; color: var(--text-muted);
+    }
+    .r-btn.active { background: var(--bio); border-color: var(--bio-dark); color: #fff; }
+
+    /* TOAST TOP-RIGHT */
+    .toast {
+      position: fixed;
+      top: 60px; right: 14px;
+      z-index: 90;
+      background: var(--bg-dark);
+      color: #F8FAFC;
+      border: 1.5px solid var(--bio);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+      transform: translateY(-18px);
+      opacity: 0;
+      transition: 0.22s;
+      pointer-events: none;
+      max-width: 360px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.err { border-color: var(--danger); background: #450A0A; color: #FECACA; }
+
+    @media (max-width: 900px) {
+      .workbench, .s4-grid { grid-template-columns: 1fr; }
+      .viewport { min-height: 290px; height: 310px; }
+      .brand-sub { display: none; }
+      .step-btn .lbl { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
+    <!-- TOP BAR -->
     <header class="topbar">
-      <div class="brand">🚀 THÀNH TỰU HIỆN ĐẠI &amp; NGHỀ NGHIỆP CÔNG NGHỆ VI SINH (BÀI 22)</div>
-    </header>
-    <main class="stage">
-      <section class="viewport">
-        <canvas id="c"></canvas>
-        <div class="banner" id="banner">✨ Bấm vào 4 trạm công nghệ vi sinh trên radar hoặc cột phải để khám phá!</div>
-      </section>
-      <aside class="console">
-        <div style="display:flex; flex-direction:column; gap:11px;">
-          <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">4 TRỤ CỘT CÔNG NGHỆ VI SINH HIỆN ĐẠI</div>
-          <div class="grid2">
-            <button class="node-btn active" id="b0" onclick="pick(0)">💉 Y dược tái tổ hợp</button>
-            <button class="node-btn" id="b1" onclick="pick(1)">🌾 Nông nghiệp sinh học</button>
-            <button class="node-btn" id="b2" onclick="pick(2)">♻️ Công nghệ Môi trường</button>
-            <button class="node-btn" id="b3" onclick="pick(3)">🧀 Thực phẩm &amp; Enzyme</button>
+      <div class="left-bar">
+        <a class="home-btn" href="../../index.html" target="_top" title="Quay lại Trang chủ">← Trang chủ</a>
+        <div class="brand">
+          <div style="font-size:20px;">🌆</div>
+          <div>
+            <div class="brand-title">BIOCITY 2050 • KIẾN TRÚC SƯ TRƯỞNG</div>
+            <div class="brand-sub">Bài 22 (Mục III) • Thành tựu, Triển vọng &amp; Nghề nghiệp Công nghệ VSV</div>
           </div>
-          <div class="detail" id="detailBox"></div>
         </div>
-        <div style="font-size:11.5px; color:#94a3b8; background:rgba(15,23,42,0.6); padding:9px 11px; border-radius:11px;">
-          💡 Giáo viên có thể bấm nút <b>Admin</b> trong phòng 3D để thay thế màn hình này bằng <b>Video YouTube</b> giới thiệu nghề nghiệp nếu muốn.
+      </div>
+
+      <nav class="stepper" aria-label="Tiến trình 4 chặng">
+        <button class="step-btn active" id="nav-1" onclick="goStage(1)"><span class="num">1</span><span class="lbl">Phân loại</span></button>
+        <button class="step-btn locked" id="nav-2" onclick="goStage(2)"><span class="num">2</span><span class="lbl">Lab 2050</span></button>
+        <button class="step-btn locked" id="nav-3" onclick="goStage(3)"><span class="num">3</span><span class="lbl">Tuyển dụng</span></button>
+        <button class="step-btn locked" id="nav-4" onclick="goStage(4)"><span class="num">4</span><span class="lbl">Suy ngẫm</span></button>
+      </nav>
+
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()" title="Bật/tắt âm thanh">🔊</button>
+    </header>
+
+    <main class="main">
+      <!-- ==================== CHẶNG 1: NHÀ MÁY PHÂN LOẠI THÀNH TỰU ==================== -->
+      <section class="stage-view active" id="stage1">
+        <div class="workbench">
+          <div class="viewport">
+            <canvas id="c1"></canvas>
+            <div class="hud-top">
+              <div class="hud-chip">🏭 CHẶNG 1: NHÀ MÁY PHÂN LOẠI (HÌNH 22.5)</div>
+              <div class="hud-chip amber">Năng lực SX: <span class="mono" id="s1-score">0%</span> (<span class="mono" id="s1-count">0/7</span>)</div>
+            </div>
+            <div class="hud-bottom">
+              <div class="hud-banner" id="s1-banner">⚙️ Kéo đơn hàng hoặc bấm nút gạt cần chuyển hướng vào đúng dây chuyền Công nghệ lên men / Thu hồi sản phẩm!</div>
+            </div>
+          </div>
+
+          <aside class="console">
+            <div class="pane-head">
+              <span>📦 Điều khiển Băng chuyền Thành tựu</span>
+              <span class="mono" style="font-size:11px; color:var(--bio-dark);" id="s1-acc-lbl">Độ chính xác: 100%</span>
+            </div>
+
+            <div id="s1-active-area" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="order-card" id="s1-order-card" draggable="true">
+                <div class="order-badge" id="s1-order-idx">ĐƠN HÀNG #1 / 7</div>
+                <div class="order-name" id="s1-order-name">Thức ăn chăn nuôi</div>
+                <div class="order-hint" id="s1-order-hint">Sản xuất trực tiếp sinh khối / sản phẩm lên men quy mô lớn</div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="btn btn-amber" onclick="routeOrder('ferment')">⬅ Dây chuyền 1:<br>Công nghệ lên men</button>
+                <button class="btn btn-sky" onclick="routeOrder('recover')">Dây chuyền 2: ➡<br>Công nghệ thu hồi SP</button>
+              </div>
+            </div>
+
+            <div id="s1-done-area" style="display:none; flex-direction:column; gap:10px;">
+              <div class="notebook">
+                🎉 <b>Hoàn thành Chặng 1 (100% năng lực sản xuất)!</b><br>
+                • <b>Công nghệ lên men:</b> Thức ăn chăn nuôi; Bia, rượu, sữa chua.<br>
+                • <b>Công nghệ thu hồi sản phẩm:</b> Thuốc BVTV sinh học (<i>Bacillus thuringiensis</i> - Bt); Thuốc kháng sinh, vaccine; Chế phẩm xử lí chất thải rắn &amp; nước thải; Phân vi sinh; Acid và dung môi hữu cơ.
+              </div>
+              <button class="btn btn-bio" onclick="goStage(2)">🚀 Mở khóa Chặng 2: Phòng Lab Tương lai 2050 →</button>
+            </div>
+
+            <div class="notebook sky" id="s1-feedback">
+              <b>Sổ tay Tự học (Mục III.1):</b> Công nghệ VSV hiện đại dựa trên 2 trụ cột: <b>Công nghệ lên men</b> (tạo sản phẩm trực tiếp từ lên men) và <b>Công nghệ thu hồi sản phẩm</b> (tách chiết tinh thể, hoạt chất, chế phẩm tinh khiết).
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <div style="font-size:11.5px; font-weight:800; color:var(--text-muted);">ĐÃ PHÂN LOẠI THÀNH CÔNG:</div>
+              <div id="s1-log" style="display:flex; flex-wrap:wrap; gap:5px; font-size:11px;"></div>
+            </div>
+          </aside>
         </div>
-      </aside>
+      </section>
+
+      <!-- ==================== CHẶNG 2: PHÒNG LAB TƯƠNG LAI 2050 ==================== -->
+      <section class="stage-view" id="stage2">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div class="subtabs">
+            <button class="subtab active" id="lab-tab-A" onclick="setLabTab('A')">
+              <span class="chk-dot" id="lab-chk-A">A</span> ⚡ Trạm 2A: Phát điện <i>Shewanella oneidensis</i>
+            </button>
+            <button class="subtab" id="lab-tab-B" onclick="setLabTab('B')">
+              <span class="chk-dot" id="lab-chk-B">B</span> 🧱 Trạm 2B: Bê tông tự lành <i>Bacillus</i>
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Lần chỉnh biến số: <span class="mono" id="lab-trials" style="color:var(--sky-dark);">0</span></span>
+            <button class="btn btn-bio" id="btn-to-s3" disabled onclick="goStage(3)" style="padding:7px 12px; font-size:12px;">Tới Chặng 3: Tuyển dụng →</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <div class="viewport">
+            <canvas id="c2"></canvas>
+            <div class="hud-top" id="s2-hud"></div>
+            <div class="hud-bottom">
+              <div class="hud-banner" id="s2-banner">⚡ Điều chỉnh biến số để cấp đủ 100% điện năng cho khu phố BioCity 2050!</div>
+            </div>
+          </div>
+
+          <aside class="console">
+            <!-- TRẠM 2A CONTROLS -->
+            <div id="lab-panel-A" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="pane-head">
+                <span>⚡ Trạm 2A: Pin Vi khuẩn <i>Shewanella oneidensis</i></span>
+                <span class="mono" id="p2a-watt" style="color:var(--bio-dark);">0 W</span>
+              </div>
+
+              <div class="slider-card">
+                <div>
+                  <div class="s-row"><span>1. Mật độ vi khuẩn <i>Shewanella oneidensis</i></span><span class="mono" id="v-shew">20%</span></div>
+                  <input type="range" id="r-shew" min="0" max="100" value="20" oninput="onLab2AChange()" />
+                </div>
+                <div>
+                  <div class="s-row"><span>2. Lượng chất hữu cơ (nguồn thức ăn)</span><span class="mono" id="v-org">20%</span></div>
+                  <input type="range" id="r-org" min="0" max="100" value="20" oninput="onLab2AChange()" />
+                </div>
+                <label class="switch-row">
+                  <span>3a. ⚛️ Công nghệ Nano (điện cực dẫn điện siêu nhỏ)</span>
+                  <input type="checkbox" id="sw-nano" onchange="onLab2AChange()" />
+                </label>
+                <label class="switch-row">
+                  <span>3b. 🤖 Trí tuệ nhân tạo AI &amp; CNTT (tối ưu điều kiện nuôi)</span>
+                  <input type="checkbox" id="sw-ai" onchange="onLab2AChange()" />
+                </label>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-lbl">Hiệu suất điện năng</div><div class="kpi-val mono" id="k-2a-pct" style="color:var(--sky-dark);">0%</div></div>
+                <div class="kpi"><div class="kpi-lbl">Trạng thái khu phố</div><div class="kpi-val" id="k-2a-city" style="font-size:13px;">🌑 Tối om</div></div>
+              </div>
+
+              <div class="notebook sky" id="note-2a">
+                <b>Thử nghiệm biến số:</b> Hãy thử tăng VSV &amp; Chất hữu cơ trước, rồi bật kết hợp <b>Công nghệ Nano + AI &amp; CNTT</b> để xem bước đột phá công suất!
+              </div>
+            </div>
+
+            <!-- TRẠM 2B CONTROLS -->
+            <div id="lab-panel-B" style="display:none; flex-direction:column; gap:10px;">
+              <div class="pane-head">
+                <span>🧱 Trạm 2B: Bê tông tự lành vết nứt (<i>Bacillus</i>)</span>
+                <span class="mono" id="p2b-str" style="color:var(--bio-dark);">100%</span>
+              </div>
+
+              <button class="btn btn-danger" id="btn-crack" onclick="triggerCrack()">💥 Tạo chấn động (Gây nứt bê tông)</button>
+
+              <div class="slider-card">
+                <div>
+                  <div class="s-row"><span>1. Mật độ bào tử vi khuẩn <i>Bacillus</i></span><span class="mono" id="v-bac">0%</span></div>
+                  <input type="range" id="r-bac" min="0" max="100" value="0" oninput="onLab2BChange()" />
+                </div>
+                <div>
+                  <div class="s-row"><span>2. Độ ẩm / Nước mưa thấm vào vết nứt</span><span class="mono" id="v-h2o">0%</span></div>
+                  <input type="range" id="r-h2o" min="0" max="100" value="0" oninput="onLab2BChange()" />
+                </div>
+                <div>
+                  <div class="s-row"><span>3. Chất dinh dưỡng (Canxi lactat)</span><span class="mono" id="v-cal">0%</span></div>
+                  <input type="range" id="r-cal" min="0" max="100" value="0" oninput="onLab2BChange()" />
+                </div>
+              </div>
+
+              <div class="notebook warn" id="note-2b">
+                <b>Bước 1:</b> Bấm nút <b>Tạo chấn động</b> để gây nứt tường bê tông, sau đó điều chỉnh 3 biến số sinh học để kích hoạt kết tủa đá vôi (CaCO₃)!
+              </div>
+
+              <div style="border-top:1px solid var(--border); padding-top:8px;">
+                <div style="font-size:11.5px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">🔭 GÓC KHÁM PHÁ MỞ RỘNG (Bấm mở khóa đủ 2 dự án toàn cầu):</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+                  <button class="btn btn-outline" id="exp-earth" onclick="unlockExplore('earth')" style="font-size:11.5px; padding:8px;">🌍 Hệ VSV Trái Đất</button>
+                  <button class="btn btn-outline" id="exp-human" onclick="unlockExplore('human')" style="font-size:11.5px; padding:8px;">🧬 Hệ VSV Con người</button>
+                </div>
+                <div class="notebook sky" id="explore-detail" style="margin-top:7px; display:none; font-size:11.5px;"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== CHẶNG 3: TUYỂN DỤNG & ĐỊNH HƯỚNG NGHỀ NGHIỆP ==================== -->
+      <section class="stage-view" id="stage3">
+        <div class="workbench">
+          <div class="viewport">
+            <canvas id="c3"></canvas>
+            <div class="hud-top">
+              <div class="hud-chip">🧑‍🔬 CHẶNG 3: TUYỂN DỤNG ĐỘI NGŨ BIOCITY (MỤC III.3)</div>
+              <div class="hud-chip sky">Đã điều phối: <span class="mono" id="s3-count">0/4</span> tòa nhà</div>
+            </div>
+            <div class="hud-bottom">
+              <div class="hud-banner" id="s3-banner">🏢 Chọn 1 thẻ Chuyên gia bên phải rồi bấm vào Tòa nhà lĩnh vực phù hợp để điều phối!</div>
+            </div>
+          </div>
+
+          <aside class="console">
+            <div class="pane-head">
+              <span>🏢 3A. Điều phối Chuyên gia cho 4 Lĩnh vực</span>
+              <span class="mono" style="font-size:11px; color:var(--bio-dark);" id="s3-score-lbl">0/4</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px;" id="expert-list"></div>
+
+            <div style="font-size:11.5px; font-weight:800; color:var(--text-muted); margin-top:2px;">Bấm vào Tòa nhà cần điều phối chuyên gia đang chọn:</div>
+            <div class="bldg-grid" id="bldg-grid"></div>
+
+            <div style="border-top:1px solid var(--border); padding-top:9px; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:13px; font-weight:800;">🧭 3B. Mini-test Định hướng Nghề nghiệp Cá nhân</div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-muted);">1. Em thích làm việc với điều gì nhất?</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button class="btn btn-outline" id="mt1-food" onclick="pickMiniTest(1,'food')" style="font-size:11.5px; padding:7px;">🥖 Sáng tạo món ăn</button>
+                <button class="btn btn-outline" id="mt1-pharma" onclick="pickMiniTest(1,'pharma')" style="font-size:11.5px; padding:7px;">💊 Bào chế thuốc</button>
+                <button class="btn btn-outline" id="mt1-med" onclick="pickMiniTest(1,'med')" style="font-size:11.5px; padding:7px;">🔬 Truy vết mầm bệnh</button>
+                <button class="btn btn-outline" id="mt1-env" onclick="pickMiniTest(1,'env')" style="font-size:11.5px; padding:7px;">🌍 Cứu Trái Đất xanh</button>
+              </div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-muted);">2. Em thích môi trường làm việc nào nhất?</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button class="btn btn-outline" id="mt2-factory" onclick="pickMiniTest(2,'factory')" style="font-size:11.5px; padding:7px;">🏭 Nhà máy công nghệ</button>
+                <button class="btn btn-outline" id="mt2-lab" onclick="pickMiniTest(2,'lab')" style="font-size:11.5px; padding:7px;">🧫 Phòng Lab hiện đại</button>
+              </div>
+              <div id="mini-career-result" class="notebook" style="display:none;"></div>
+              <button class="btn btn-bio" id="btn-to-s4" disabled onclick="goStage(4)">📋 Hoàn thành Chặng 3 → Tới Chặng 4: Suy ngẫm</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== CHẶNG 4: DỪNG LẠI VÀ SUY NGẪM & HỒ SƠ TỰ HỌC ==================== -->
+      <section class="stage-view" id="stage4">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 style="font-size:15.5px; font-weight:800;">📋 CHẶNG 4: DỪNG LẠI VÀ SUY NGẪM &amp; HỒ SƠ TỰ HỌC (SGK TRANG 136)</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Trả lời 2 câu hỏi chuẩn SGK, đối chiếu từ khóa khoa học và lưu Hồ sơ Kiến trúc sư BioCity 2050.</p>
+          </div>
+          <button class="btn btn-outline" onclick="goStage(2)" style="padding:6px 11px; font-size:12px;">← Xem lại Lab 2050</button>
+        </div>
+
+        <div class="s4-grid">
+          <div>
+            <div class="q-card">
+              <div class="q-title">Câu 1 (SGK tr.136): Nêu một số thành tựu hiện đại của công nghệ vi sinh vật.</div>
+              <textarea class="ans-box" id="ans-1" placeholder="Gõ câu trả lời ngắn của em hoặc bấm từ khóa gợi ý bên dưới..."></textarea>
+              <div class="kw-row">
+                <button class="kw-chip" onclick="appendKw('ans-1','công nghệ lên men (thức ăn chăn nuôi, bia, rượu, sữa chua)')">+ công nghệ lên men</button>
+                <button class="kw-chip" onclick="appendKw('ans-1','công nghệ thu hồi sản phẩm (thuốc trừ sâu Bt, kháng sinh, vaccine, phân vi sinh, xử lí chất thải, acid hữu cơ)')">+ công nghệ thu hồi sản phẩm</button>
+                <button class="kw-chip" onclick="appendKw('ans-1','tạo giống vi sinh vật biến đổi gene')">+ giống VSV hiện đại</button>
+              </div>
+              <div class="cmp-grid" id="cmp-1" style="display:none;"></div>
+            </div>
+
+            <div class="q-card">
+              <div class="q-title">Câu 2 (SGK tr.136): Phân tích triển vọng của công nghệ vi sinh vật trong tương lai. Kể tên một số ngành nghề liên quan đến vi sinh vật trong tương lai và triển vọng của các ngành nghề đó.</div>
+              <textarea class="ans-box" id="ans-2" placeholder="Phân tích kết hợp công nghệ nano, CNTT, AI (pin vi khuẩn, bê tông tự lành, hệ VSV Trái Đất/con người) và kể tên các ngành nghề..."></textarea>
+              <div class="kw-row">
+                <button class="kw-chip" onclick="appendKw('ans-2','kết hợp công nghệ nano, CNTT và trí tuệ nhân tạo AI')">+ Nano, CNTT &amp; AI</button>
+                <button class="kw-chip" onclick="appendKw('ans-2','pin vi khuẩn Shewanella oneidensis và bê tông tự lành Bacillus')">+ pin VSV &amp; bê tông tự lành</button>
+                <button class="kw-chip" onclick="appendKw('ans-2','hệ vi sinh vật Trái Đất và hệ vi sinh vật con người')">+ hệ VSV Trái Đất &amp; con người</button>
+                <button class="kw-chip" onclick="appendKw('ans-2','kĩ sư chế biến thực phẩm, dược sĩ, nhân viên xét nghiệm &amp; nhà dịch tễ học, kĩ sư môi trường')">+ 4 ngành nghề triển vọng</button>
+              </div>
+              <div class="cmp-grid" id="cmp-2" style="display:none;"></div>
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+              <button class="btn btn-sky" onclick="gradeStage4()">✅ Đối chiếu đáp án chuẩn</button>
+              <span id="s4-score-txt" style="font-size:13px; font-weight:800; color:var(--bio-dark);"></span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="career-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:10.5px; font-weight:800; color:#6EE7B7; letter-spacing:0.8px;">THẺ NGHỀ NGHIỆP TƯƠNG LAI • BIOCITY 2050</span>
+                <span style="font-size:20px;">🏅</span>
+              </div>
+              <div id="cert-career-title" style="font-size:16px; font-weight:800; margin-top:4px;">Chưa hoàn thành Mini-test</div>
+              <div id="cert-career-desc" style="font-size:11.5px; color:#CBD5E1; margin-top:3px; line-height:1.45;"></div>
+
+              <div style="display:flex; gap:7px; margin-top:10px;">
+                <input type="text" id="st-name" placeholder="Họ tên học sinh..." oninput="saveState()" style="flex:1; padding:7px 9px; border-radius:8px; border:1px solid #34D399; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px;" />
+                <input type="text" id="st-class" placeholder="Lớp..." oninput="saveState()" style="width:80px; padding:7px 9px; border-radius:8px; border:1px solid #34D399; background:rgba(15,23,42,0.7); color:#fff; font-family:inherit; font-size:12px;" />
+              </div>
+
+              <div class="kpi-grid" style="margin-top:10px;">
+                <div style="background:rgba(15,23,42,0.62); border:1px solid rgba(52,211,153,0.3); border-radius:9px; padding:7px 9px;">
+                  <div style="font-size:9.5px; color:#94A3B8; font-weight:700;">CHẶNG 1 (PHÂN LOẠI)</div>
+                  <div class="mono" id="rep-s1" style="font-size:12.5px; font-weight:700; color:#6EE7B7; margin-top:2px;">100%</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.62); border:1px solid rgba(52,211,153,0.3); border-radius:9px; padding:7px 9px;">
+                  <div style="font-size:9.5px; color:#94A3B8; font-weight:700;">CHẶNG 2 (THỬ BIẾN SỐ)</div>
+                  <div class="mono" id="rep-s2" style="font-size:12.5px; font-weight:700; color:#7DD3FC; margin-top:2px;">0 lần</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.62); border:1px solid rgba(52,211,153,0.3); border-radius:9px; padding:7px 9px;">
+                  <div style="font-size:9.5px; color:#94A3B8; font-weight:700;">CHẶNG 3 (ĐIỀU PHỐI)</div>
+                  <div class="mono" id="rep-s3" style="font-size:12.5px; font-weight:700; color:#FDE68A; margin-top:2px;">4/4</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.62); border:1px solid rgba(52,211,153,0.3); border-radius:9px; padding:7px 9px;">
+                  <div style="font-size:9.5px; color:#94A3B8; font-weight:700;">CHẶNG 4 (SUY NGẪM)</div>
+                  <div class="mono" id="rep-s4" style="font-size:12.5px; font-weight:700; color:#6EE7B7; margin-top:2px;">Chưa nộp</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rubric-box">
+              <div style="font-size:13px; font-weight:800;">🧭 Học sinh tự đánh giá (Rubric 3 mức)</div>
+              <div class="rubric-item">
+                <div style="font-size:11.5px; font-weight:700;">1. Phân biệt Công nghệ lên men &amp; Công nghệ thu hồi sản phẩm</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('r1','Chưa hiểu',this)">Chưa hiểu</button>
+                  <button class="r-btn" onclick="setRubric('r1','Hiểu cơ bản',this)">Hiểu cơ bản</button>
+                  <button class="r-btn" onclick="setRubric('r1','Tự tin giải thích cho bạn',this)">Giải thích được</button>
+                </div>
+              </div>
+              <div class="rubric-item">
+                <div style="font-size:11.5px; font-weight:700;">2. Giải thích triển vọng tương lai (Nano/AI, pin VSV, bê tông tự lành)</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('r2','Chưa hiểu',this)">Chưa hiểu</button>
+                  <button class="r-btn" onclick="setRubric('r2','Hiểu cơ bản',this)">Hiểu cơ bản</button>
+                  <button class="r-btn" onclick="setRubric('r2','Tự tin giải thích cho bạn',this)">Giải thích được</button>
+                </div>
+              </div>
+              <div class="rubric-item">
+                <div style="font-size:11.5px; font-weight:700;">3. Nêu được 4 nhóm ngành nghề công nghệ VSV &amp; triển vọng</div>
+                <div class="rubric-opts">
+                  <button class="r-btn" onclick="setRubric('r3','Chưa hiểu',this)">Chưa hiểu</button>
+                  <button class="r-btn" onclick="setRubric('r3','Hiểu cơ bản',this)">Hiểu cơ bản</button>
+                  <button class="r-btn" onclick="setRubric('r3','Tự tin giải thích cho bạn',this)">Giải thích được</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:7px;">
+                <button class="btn btn-bio" style="flex:1;" onclick="submitReport()">📤 Lưu &amp; Gửi báo cáo Tự học</button>
+                <button class="btn btn-outline" onclick="resetAll()" title="Làm lại từ đầu">↺</button>
+              </div>
+              <div id="submit-msg" style="font-size:11.5px; color:var(--bio-dark); font-weight:700;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const DATA = [
-      { icon: "💉", title: "Y dược & Công nghệ Gene", color: "#38bdf8", desc: "Chuyển gene tổng hợp Insulin người vào vi khuẩn E. coli sản xuất thuốc trị tiểu đường giá rẻ, sản xuất vaccine và kháng sinh thế hệ mới.", career: "👩‍⚕️ Nghề nghiệp: Nhà Vi sinh Y học / Dược sĩ sinh học" },
-      { icon: "🌾", title: "Nông nghiệp Sinh học bền vững", color: "#34d399", desc: "Sản xuất phân bón vi sinh cố định đạm (Rhizobium, Azotobacter) và thuốc trừ sâu sinh học Bt (Bacillus thuringiensis) an toàn cho đất.", career: "🌱 Nghề nghiệp: Kĩ sư Nông nghiệp Công nghệ cao" },
-      { icon: "♻️", title: "Xử lí Ô nhiễm & Năng lượng sạch", color: "#fbbf24", desc: "Ứng dụng vi sinh vật phân hủy dầu loang trên biển, xử lí nước thải công nghiệp và tạo khí sinh học Biogas (CH₄), nhiên liệu sinh học.", career: "🌍 Nghề nghiệp: Kĩ sư Công nghệ Môi trường" },
-      { icon: "🧀", title: "Thực phẩm chức năng & Enzyme", color: "#c084fc", desc: "Lên men công nghiệp sản xuất men vi sinh Probiotics, amino acid (mì chính), enzyme amylase/protease ứng dụng trong giặt tẩy và thực phẩm.", career: "🧪 Nghề nghiệp: Kĩ sư Công nghệ Thực phẩm & Kiểm nghiệm" }
+    // =========================================================================
+    // 1. AUDIO & TOAST
+    // =========================================================================
+    let soundOn = true, actx = null;
+    function beep(f1 = 520, f2 = 780, d = 0.08, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), actx.currentTime + d);
+        g.gain.setValueAtTime(0.05, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + d + 0.02);
+      } catch (e) {}
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    }
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    const STORE_KEY = 'biocity2050_bai22_s3_v1';
+    const DEFAULT_STATE = {
+      stage: 1,
+      s1DoneCount: 0,
+      s1Attempts: 0,
+      s1Errors: 0,
+      s1Done: false,
+      labTab: 'A',
+      labTrials: 0,
+      lab2ADone: false,
+      lab2BDone: false,
+      expEarth: false,
+      expHuman: false,
+      s2Done: false,
+      s3Assigned: {},
+      s3Attempts: 0,
+      s3Errors: 0,
+      mt1: '',
+      mt2: '',
+      careerKey: '',
+      s3Done: false,
+      s4Score: null,
+      rubric: { r1: '', r2: '', r3: '' },
+      stName: '',
+      stClass: ''
+    };
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE, ...p,
+            s3Assigned: { ...(p.s3Assigned || {}) },
+            rubric: { ...DEFAULT_STATE.rubric, ...(p.rubric || {}) }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+    function saveState() {
+      const n = document.getElementById('st-name');
+      const c = document.getElementById('st-class');
+      if (n) state.stName = n.value;
+      if (c) state.stClass = c.value;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      syncNav();
+    }
+
+    function goStage(n) {
+      if (n === 2 && !state.s1Done) { beep(220, 160, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành Chặng 1 (7/7 sản phẩm) để mở Phòng Lab 2050!', true); return; }
+      if (n === 3 && !state.s2Done) { beep(220, 160, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành cả Trạm 2A, Trạm 2B và mở khóa 2 dự án toàn cầu trước!', true); return; }
+      if (n === 4 && !state.s3Done) { beep(220, 160, 0.12, 'sawtooth'); showToast('🔒 Hoàn thành điều phối 4 chuyên gia & Mini-test ở Chặng 3 trước!', true); return; }
+      beep(520, 760, 0.06);
+      state.stage = n;
+      document.querySelectorAll('.stage-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('stage' + n).classList.add('active');
+      if (n === 4) renderStage4Report();
+      saveState();
+      resizeAll();
+    }
+
+    function syncNav() {
+      const locks = { 1: false, 2: !state.s1Done, 3: !state.s2Done, 4: !state.s3Done };
+      const dones = { 1: state.s1Done, 2: state.s2Done, 3: state.s3Done, 4: state.s4Score !== null };
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('nav-' + i);
+        el.className = 'step-btn' + (state.stage === i ? ' active' : '') + (locks[i] ? ' locked' : '') + (dones[i] ? ' done' : '');
+      }
+      document.getElementById('lab-tab-A').classList.toggle('done', state.lab2ADone);
+      document.getElementById('lab-chk-A').textContent = state.lab2ADone ? '✓' : 'A';
+      document.getElementById('lab-tab-B').classList.toggle('done', state.lab2BDone && state.expEarth && state.expHuman);
+      document.getElementById('lab-chk-B').textContent = (state.lab2BDone && state.expEarth && state.expHuman) ? '✓' : 'B';
+      document.getElementById('lab-trials').textContent = state.labTrials;
+      document.getElementById('btn-to-s3').disabled = !state.s2Done;
+      document.getElementById('btn-to-s4').disabled = !state.s3Done;
+    }
+
+    // =========================================================================
+    // 3. CHẶNG 1: NHÀ MÁY PHÂN LOẠI THÀNH TỰU (HÌNH 22.5)
+    // =========================================================================
+    const ORDERS = [
+      { name: 'Thức ăn chăn nuôi', hint: 'Ủ lên men phụ phẩm nông nghiệp tăng giá trị dinh dưỡng', cat: 'ferment', err: 'Thức ăn chăn nuôi được tạo trực tiếp qua quá trình ủ lên men → thuộc Công nghệ lên men.' },
+      { name: 'Thuốc bảo vệ thực vật sinh học (Bacillus thuringiensis - Bt)', htmlName: 'Thuốc bảo vệ thực vật sinh học (<i>Bacillus thuringiensis</i> - Bt)', hint: 'Tách chiết tinh thể protein độc tố diệt sâu hại', cat: 'recover', err: 'Thuốc trừ sâu Bt cần tách chiết tinh thể độc tố từ vi khuẩn <i>Bacillus thuringiensis</i> → thuộc Công nghệ thu hồi sản phẩm.' },
+      { name: 'Bia, rượu, sữa chua', hint: 'Lên men đường / sữa tạo đồ uống và thực phẩm lên men', cat: 'ferment', err: 'Bia, rượu, sữa chua là sản phẩm điển hình của Công nghệ lên men.' },
+      { name: 'Thuốc kháng sinh, vaccine', hint: 'Tinh sạch hoạt chất y dược và kháng nguyên từ nuôi cấy VSV', cat: 'recover', err: 'Thuốc kháng sinh và vaccine cần quy trình tách chiết, tinh sạch nghiêm ngặt → thuộc Công nghệ thu hồi sản phẩm.' },
+      { name: 'Chế phẩm xử lí chất thải rắn và nước thải', hint: 'Thu hồi sinh khối & hỗn hợp enzyme chuyên biệt xử lí ô nhiễm', cat: 'recover', err: 'Chế phẩm xử lí chất thải rắn và nước thải được thu hồi, đóng gói thành chế phẩm → thuộc Công nghệ thu hồi sản phẩm.' },
+      { name: 'Phân vi sinh', hint: 'Thu hồi sinh khối VSV cố định đạm / phân giải lân đóng gói', cat: 'recover', err: 'Phân vi sinh cần thu hồi sinh khối VSV có ích để tạo chế phẩm nông nghiệp → thuộc Công nghệ thu hồi sản phẩm.' },
+      { name: 'Acid và dung môi hữu cơ', hint: 'Tách chiết acid citric, ethanol, acetone tinh khiết', cat: 'recover', err: 'Acid và dung môi hữu cơ cần tách chiết, chưng cất tinh sạch → thuộc Công nghệ thu hồi sản phẩm.' }
     ];
-    let cur = 0, t = 0;
-    const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
-    let W = 700, H = 560;
-    function resize() {
-      const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
+    let beltJam = 0; // frames of red jam flash
+    let lastRoutedLane = null; // 'ferment' | 'recover'
+    let beltItemX = 0;
 
-    function pick(i) {
-      cur = i;
-      DATA.forEach((_, k) => document.getElementById("b" + k).classList.toggle("active", k === i));
-      const d = DATA[i];
-      document.getElementById("detailBox").innerHTML = `<h3>${d.icon} ${d.title}</h3><p>${d.desc}</p><span class="career-tag">${d.career}</span>`;
-      document.getElementById("banner").textContent = `${d.icon} ${d.title} — ${d.career}`;
+    function renderStage1UI() {
+      const idx = state.s1DoneCount;
+      const pct = Math.round((idx / ORDERS.length) * 100);
+      document.getElementById('s1-score').textContent = pct + '%';
+      document.getElementById('s1-count').textContent = `${idx}/${ORDERS.length}`;
+      const acc = state.s1Attempts > 0 ? Math.max(0, Math.round(((state.s1Attempts - state.s1Errors) / state.s1Attempts) * 100)) : 100;
+      document.getElementById('s1-acc-lbl').textContent = `Độ chính xác: ${acc}%`;
+
+      if (idx >= ORDERS.length) {
+        state.s1Done = true;
+        document.getElementById('s1-active-area').style.display = 'none';
+        document.getElementById('s1-done-area').style.display = 'flex';
+        document.getElementById('s1-banner').className = 'hud-banner ok';
+        document.getElementById('s1-banner').textContent = '✅ Đã phân loại đúng 7/7 thành tựu! Cổng sang Phòng Lab Tương lai 2050 đã mở!';
+      } else {
+        const cur = ORDERS[idx];
+        document.getElementById('s1-active-area').style.display = 'flex';
+        document.getElementById('s1-done-area').style.display = 'none';
+        document.getElementById('s1-order-idx').textContent = `ĐƠN HÀNG #${idx + 1} / ${ORDERS.length}`;
+        document.getElementById('s1-order-name').innerHTML = cur.htmlName || cur.name;
+        document.getElementById('s1-order-hint').textContent = cur.hint;
+      }
+
+      const log = document.getElementById('s1-log');
+      log.innerHTML = '';
+      for (let i = 0; i < idx; i++) {
+        const o = ORDERS[i];
+        log.innerHTML += `<span style="padding:3px 7px; border-radius:6px; background:${o.cat==='ferment'?'#FEF3C7':'#E0F2FE'}; color:${o.cat==='ferment'?'#92400E':'#075985'}; font-weight:700;">✓ ${o.name.split('(')[0].trim()}</span>`;
+      }
+      saveState();
     }
 
-    canvas.addEventListener("click", (e) => {
-      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.31;
-      DATA.forEach((_, i) => {
-        const a = t * 0.35 + (i * Math.PI) / 2;
-        if (Math.hypot(mx - (cx + Math.cos(a) * rad), my - (cy + Math.sin(a) * rad)) < 46) pick(i);
+    function routeOrder(lane) {
+      if (state.s1DoneCount >= ORDERS.length) return;
+      const cur = ORDERS[state.s1DoneCount];
+      state.s1Attempts++;
+      const fb = document.getElementById('s1-feedback');
+      const ban = document.getElementById('s1-banner');
+      if (cur.cat === lane) {
+        state.s1DoneCount++;
+        lastRoutedLane = lane;
+        beltItemX = 0;
+        beep(520, 920, 0.12);
+        fb.className = 'notebook';
+        fb.innerHTML = `✅ <b>Chính xác!</b> ${cur.htmlName || cur.name} → <b>${lane === 'ferment' ? 'Công nghệ lên men' : 'Công nghệ thu hồi sản phẩm'}</b>.`;
+        ban.className = 'hud-banner ok';
+        ban.textContent = `✅ Dây chuyền sáng xanh! Năng lực sản xuất BioCity đạt ${Math.round((state.s1DoneCount/ORDERS.length)*100)}%!`;
+        if (state.s1DoneCount === ORDERS.length) {
+          state.s1Done = true;
+          showToast('🏆 Hoàn thành Chặng 1! Đã mở khóa Phòng Lab Tương lai 2050!');
+        }
+      } else {
+        state.s1Errors++;
+        beltJam = 45;
+        beep(200, 130, 0.18, 'sawtooth');
+        fb.className = 'notebook err';
+        fb.innerHTML = `⚠️ <b>Băng chuyền bị kẹt!</b> ${cur.err}`;
+        ban.className = 'hud-banner err';
+        ban.textContent = '⚠️ Sai dây chuyền! Đọc gợi ý ở Sổ tay Tự học và gạt lại cần chuyển hướng.';
+      }
+      renderStage1UI();
+    }
+
+    // =========================================================================
+    // 4. CHẶNG 2: PHÒNG LAB TƯƠNG LAI 2050 (TRẠM 2A & TRẠM 2B)
+    // =========================================================================
+    let shewVal = 20, orgVal = 20, nanoOn = false, aiOn = false;
+    let powerPct = 0, powerHistory = Array(42).fill(0);
+
+    let cracked = false, bacVal = 0, h2oVal = 0, calVal = 0;
+    let healPct = 100; // 100 = intact, drops to 20 when cracked, heals back to 100
+
+    function setLabTab(t) {
+      beep(560, 720, 0.05);
+      state.labTab = t;
+      document.getElementById('lab-tab-A').classList.toggle('active', t === 'A');
+      document.getElementById('lab-tab-B').classList.toggle('active', t === 'B');
+      document.getElementById('lab-panel-A').style.display = t === 'A' ? 'flex' : 'none';
+      document.getElementById('lab-panel-B').style.display = t === 'B' ? 'flex' : 'none';
+      updateLabHUD();
+    }
+
+    function onLab2AChange() {
+      shewVal = +document.getElementById('r-shew').value;
+      orgVal = +document.getElementById('r-org').value;
+      nanoOn = document.getElementById('sw-nano').checked;
+      aiOn = document.getElementById('sw-ai').checked;
+      state.labTrials++;
+
+      document.getElementById('v-shew').textContent = shewVal + '%';
+      document.getElementById('v-org').textContent = orgVal + '%';
+
+      if (shewVal === 0 || orgVal === 0) {
+        powerPct = 0;
+      } else {
+        const base = Math.min(shewVal, orgVal) / 100; // 0..1
+        const techMult = 0.4 + (nanoOn ? 0.3 : 0) + (aiOn ? 0.3 : 0); // max 0.4 without 4.0, 1.0 with both
+        powerPct = Math.round(base * techMult * 100);
+      }
+
+      const watts = powerPct * 10;
+      document.getElementById('p2a-watt').textContent = `${watts} W`;
+      document.getElementById('k-2a-pct').textContent = `${powerPct}%`;
+      document.getElementById('k-2a-city').textContent = powerPct === 0 ? '🌑 Tối om' : powerPct < 55 ? '💡 Sáng le lói' : powerPct < 85 ? '🏙️ Đang sáng dần' : '✨ Sáng rực 100%!';
+
+      const note = document.getElementById('note-2a');
+      if (powerPct === 0) {
+        note.className = 'notebook err';
+        note.innerHTML = '⚠️ <b>Không có điện năng (0W):</b> Cần cả vi khuẩn <i>Shewanella oneidensis</i> và chất hữu cơ làm nguồn thức ăn!';
+      } else if (!nanoOn || !aiOn) {
+        note.className = 'notebook warn';
+        note.innerHTML = '💡 <b>Mới đạt tối đa ~40% hiệu suất!</b> Chỉ tăng VSV &amp; chất hữu cơ chưa đủ. Hãy bật kết hợp <b>Công nghệ Nano + AI &amp; CNTT</b> để tạo đột phá!';
+      } else if (powerPct >= 85) {
+        note.className = 'notebook';
+        note.innerHTML = '🎉 <b>Kết luận khoa học:</b> Sự kết hợp giữa công nghệ VSV hiện đại (<i>Shewanella oneidensis</i>) với <b>công nghệ Nano, CNTT và AI</b> tạo ra bước đột phá về hiệu suất năng lượng sạch!';
+        if (!state.lab2ADone) {
+          state.lab2ADone = true;
+          beep(523, 1046, 0.2);
+          showToast('⚡ Hoàn thành Trạm 2A! Chuyển sang Trạm 2B: Bê tông tự lành Bacillus.');
+          checkStage2Done();
+        }
+      } else {
+        note.className = 'notebook sky';
+        note.innerHTML = '📈 Đã bật Công nghệ 4.0! Tiếp tục tăng mật độ <i>Shewanella oneidensis</i> và chất hữu cơ (≥ 85%) để thắp sáng toàn khu phố!';
+      }
+      saveState();
+      updateLabHUD();
+    }
+
+    function triggerCrack() {
+      cracked = true;
+      healPct = 20;
+      beep(150, 70, 0.24, 'sawtooth');
+      document.getElementById('btn-crack').textContent = '💥 Đã tạo vết nứt! Điều chỉnh 3 biến số bên dưới';
+      onLab2BChange();
+    }
+
+    function onLab2BChange() {
+      bacVal = +document.getElementById('r-bac').value;
+      h2oVal = +document.getElementById('r-h2o').value;
+      calVal = +document.getElementById('r-cal').value;
+      state.labTrials++;
+      document.getElementById('v-bac').textContent = bacVal + '%';
+      document.getElementById('v-h2o').textContent = h2oVal + '%';
+      document.getElementById('v-cal').textContent = calVal + '%';
+
+      const note = document.getElementById('note-2b');
+      if (!cracked) {
+        note.className = 'notebook warn';
+        note.innerHTML = '⚠️ Hãy bấm nút <b>Tạo chấn động (Gây nứt bê tông)</b> trước để bắt đầu thử nghiệm tự lành!';
+      } else if (h2oVal === 0) {
+        note.className = 'notebook err';
+        note.innerHTML = '🏜️ <b>Trời khô hạn (Độ ẩm = 0%):</b> Bào tử <i>Bacillus</i> vẫn nằm ngủ yên! <b>Bào tử cần nước để kích hoạt!</b>';
+      } else if (bacVal < 60 || h2oVal < 60 || calVal < 60) {
+        note.className = 'notebook warn';
+        note.innerHTML = '🔬 Đang kích hoạt nhẹ... Cần kéo đủ cả <b>Bào tử <i>Bacillus</i> (≥60%) + Nước (≥60%) + Canxi lactat (≥60%)</b> để kết tủa CaCO₃ lấp kín vết nứt!';
+      } else {
+        note.className = 'notebook';
+        note.innerHTML = '✨ <b>Bào tử <i>Bacillus</i> đã thức tỉnh!</b> Vi khuẩn chuyển hóa Canxi lactat kết tủa tinh thể <b>đá vôi (CaCO₃)</b> trắng sáng lấp đầy vết nứt, hồi phục độ bền 100%!';
+      }
+      saveState();
+      updateLabHUD();
+    }
+
+    function unlockExplore(kind) {
+      beep(580, 860, 0.1);
+      const box = document.getElementById('explore-detail');
+      box.style.display = 'block';
+      if (kind === 'earth') {
+        state.expEarth = true;
+        document.getElementById('exp-earth').className = 'btn btn-bio';
+        box.innerHTML = '🌍 <b>Hệ vi sinh vật Trái Đất (Earth Microbiome Project):</b> Lập bản đồ toàn bộ hệ VSV toàn cầu giúp bảo vệ đa dạng sinh học, dự báo biến đổi khí hậu và khai phá kho enzyme mới.';
+      } else {
+        state.expHuman = true;
+        document.getElementById('exp-human').className = 'btn btn-bio';
+        box.innerHTML = '🧬 <b>Hệ vi sinh vật con người (Human Microbiome Project):</b> Giải mã hàng nghìn tỉ VSV sống cộng sinh trên cơ thể người, mở ra y học cá thể hóa chữa bệnh đường ruột, miễn dịch và chuyển hóa.';
+      }
+      checkStage2Done();
+      saveState();
+    }
+
+    function checkStage2Done() {
+      if (state.lab2ADone && state.lab2BDone && state.expEarth && state.expHuman && !state.s2Done) {
+        state.s2Done = true;
+        beep(523, 1046, 0.22);
+        showToast('🏆 Hoàn thành Chặng 2! Đã mở khóa Chặng 3: Tuyển dụng & Định hướng Nghề nghiệp!');
+        saveState();
+      }
+    }
+
+    function updateLabHUD() {
+      const hud = document.getElementById('s2-hud');
+      const ban = document.getElementById('s2-banner');
+      if (state.labTab === 'A') {
+        hud.innerHTML = `<div class="hud-chip">⚡ Pin Vi khuẩn <i>Shewanella oneidensis</i></div><div class="hud-chip ${powerPct>=85?'':'amber'}">Công suất: ${powerPct*10} W (${powerPct}%)</div>`;
+        ban.className = 'hud-banner' + (state.lab2ADone ? ' ok' : '');
+        ban.textContent = state.lab2ADone
+          ? '✅ Khu phố BioCity sáng rực 100%! Công nghệ VSV + Nano + AI tạo đột phá hiệu suất.'
+          : '⚡ Tăng mật độ Shewanella oneidensis, chất hữu cơ và bật Nano + AI để thắp sáng toàn khu phố!';
+      } else {
+        hud.innerHTML = `<div class="hud-chip">🧱 Bê tông tự lành (Vi khuẩn <i>Bacillus</i>)</div><div class="hud-chip ${healPct>=99?'':'err'}">Độ bền: ${Math.round(healPct)}%</div>`;
+        ban.className = 'hud-banner' + (state.lab2BDone ? ' ok' : (cracked && h2oVal === 0 ? ' err' : ''));
+        ban.textContent = state.lab2BDone
+          ? '✅ Tinh thể đá vôi (CaCO₃) đã lấp kín vết nứt! Đừng quên mở khóa 2 dự án Hệ VSV toàn cầu.'
+          : !cracked ? '💥 Bấm "Tạo chấn động" để gây nứt bê tông, sau đó điều chỉnh 3 biến số tự lành!'
+          : h2oVal === 0 ? '⚠️ Độ ẩm = 0% → Bào tử Bacillus đang ngủ yên! Cần nước để kích hoạt.'
+          : '🔬 Quan sát kính lúp: Vi khuẩn Bacillus kết tủa CaCO₃ lấp dần vết nứt!';
+      }
+    }
+
+    // =========================================================================
+    // 5. CHẶNG 3: TUYỂN DỤNG & ĐỊNH HƯỚNG NGHỀ NGHIỆP (MỤC III.3)
+    // =========================================================================
+    const EXPERTS = [
+      { id: 'food', title: '🥖 Kĩ sư chế biến thực phẩm', desc: 'Nghiên cứu, sản xuất rượu, bia, sản phẩm lên men từ sữa', bldg: 'Công nghiệp thực phẩm', icon: '🏭', outlook: 'Nhu cầu nhân lực cao tại các tập đoàn thực phẩm chức năng, đồ uống lên men và protein thay thế bền vững.' },
+      { id: 'pharma', title: '💊 Dược sĩ', desc: 'Nghiên cứu, sản xuất kháng sinh, kháng thể đơn dòng, vaccine, enzyme', bldg: 'Công nghiệp dược phẩm', icon: '🏥', outlook: 'Ngành mũi nhọn toàn cầu với mức thu nhập cao, dẫn đầu nghiên cứu thuốc sinh học và vaccine thế hệ mới.' },
+      { id: 'med', title: '🔬 Nhân viên xét nghiệm & Nhà dịch tễ học', desc: 'Phòng xét nghiệm vi sinh chẩn đoán bệnh, trung tâm dịch tễ', bldg: 'Lĩnh vực Y tế', icon: '🧫', outlook: 'Vai trò sống còn trong chẩn đoán PCR, phòng chống dịch bệnh mới nổi và y học dự phòng hiện đại.' },
+      { id: 'env', title: '🌍 Kĩ sư môi trường', desc: 'Trung tâm xử lí ô nhiễm môi trường, tái tạo năng lượng', bldg: 'Lĩnh vực Môi trường', icon: '♻️', outlook: 'Triển vọng bùng nổ cùng kinh tế tuần hoàn, xử lí rác thải/nước thải bằng VSV và năng lượng sinh học xanh.' }
+    ];
+    let selectedExpert = null;
+
+    function renderStage3UI() {
+      const eList = document.getElementById('expert-list');
+      eList.innerHTML = '';
+      EXPERTS.forEach(ex => {
+        const assigned = !!state.s3Assigned[ex.id];
+        const btn = document.createElement('button');
+        btn.className = 'expert-chip' + (selectedExpert === ex.id ? ' selected' : '') + (assigned ? ' assigned' : '');
+        btn.innerHTML = `<div>${assigned ? '✅ ' : ''}${ex.title}</div><div style="font-size:11px; font-weight:500; color:var(--text-muted);">${ex.desc}</div>`;
+        btn.onclick = () => {
+          if (assigned) return;
+          beep(560, 680, 0.05);
+          selectedExpert = ex.id;
+          renderStage3UI();
+        };
+        eList.appendChild(btn);
       });
+
+      const bGrid = document.getElementById('bldg-grid');
+      bGrid.innerHTML = '';
+      EXPERTS.forEach(ex => {
+        const filled = !!state.s3Assigned[ex.id];
+        const btn = document.createElement('button');
+        btn.className = 'bldg-slot' + (filled ? ' filled' : '');
+        btn.innerHTML = `
+          <div style="font-size:12px; font-weight:800;">${ex.icon} ${ex.bldg}</div>
+          <div style="font-size:11px; color:${filled ? '#065F46' : 'var(--text-muted)'}; margin-top:3px;">${filled ? '✓ ' + ex.title : 'Bấm để điều phối...'}</div>
+        `;
+        btn.onclick = () => assignToBuilding(ex.id);
+        bGrid.appendChild(btn);
+      });
+
+      const cnt = Object.keys(state.s3Assigned).length;
+      document.getElementById('s3-count').textContent = `${cnt}/4`;
+      document.getElementById('s3-score-lbl').textContent = `${cnt}/4`;
+
+      // Mini-test highlight
+      ['food', 'pharma', 'med', 'env'].forEach(k => {
+        const b = document.getElementById('mt1-' + k);
+        if (b) b.className = 'btn ' + (state.mt1 === k ? 'btn-bio' : 'btn-outline');
+      });
+      ['factory', 'lab'].forEach(k => {
+        const b = document.getElementById('mt2-' + k);
+        if (b) b.className = 'btn ' + (state.mt2 === k ? 'btn-sky' : 'btn-outline');
+      });
+
+      if (state.careerKey) {
+        const ex = EXPERTS.find(x => x.id === state.careerKey);
+        const box = document.getElementById('mini-career-result');
+        box.style.display = 'block';
+        box.innerHTML = `🪪 <b>Thẻ Nghề nghiệp gợi ý: ${ex.title}</b><br><i>Triển vọng:</i> ${ex.outlook}`;
+      }
+      checkStage3Done();
+      saveState();
+    }
+
+    function assignToBuilding(targetId) {
+      if (state.s3Assigned[targetId]) return;
+      if (!selectedExpert) {
+        showToast('Hãy bấm chọn 1 thẻ Chuyên gia ở phía trên trước!', true);
+        return;
+      }
+      state.s3Attempts++;
+      if (selectedExpert === targetId) {
+        state.s3Assigned[targetId] = true;
+        selectedExpert = null;
+        beep(540, 960, 0.12);
+        document.getElementById('s3-banner').className = 'hud-banner ok';
+        document.getElementById('s3-banner').textContent = '✅ Điều phối chính xác! Tòa nhà đã đi vào hoạt động hết công suất.';
+      } else {
+        state.s3Errors++;
+        beep(210, 140, 0.16, 'sawtooth');
+        document.getElementById('s3-banner').className = 'hud-banner err';
+        document.getElementById('s3-banner').textContent = '⚠️ Chưa đúng chuyên môn tòa nhà! Hãy đọc mô tả công việc của chuyên gia và thử lại.';
+      }
+      renderStage3UI();
+    }
+
+    function pickMiniTest(qNum, val) {
+      beep(580, 740, 0.06);
+      if (qNum === 1) state.mt1 = val;
+      if (qNum === 2) state.mt2 = val;
+      if (state.mt1 && state.mt2) {
+        state.careerKey = state.mt1;
+        showToast('🪪 Đã in Thẻ Nghề nghiệp Tương lai cho em!');
+      }
+      renderStage3UI();
+    }
+
+    function checkStage3Done() {
+      if (Object.keys(state.s3Assigned).length === 4 && state.careerKey && !state.s3Done) {
+        state.s3Done = true;
+        beep(523, 1046, 0.2);
+        showToast('🏆 Hoàn thành Chặng 3! Cổng sang Chặng 4: Dừng lại và Suy ngẫm đã mở!');
+      }
+    }
+
+    // =========================================================================
+    // 6. CHẶNG 4: DỪNG LẠI VÀ SUY NGẪM (SGK TRANG 136) & GOOGLE SHEET
+    // =========================================================================
+    const S4_STD = {
+      q1: {
+        kws: ['lên men', 'thu hồi', 'thức ăn chăn nuôi', 'bia', 'rượu', 'sữa chua', 'bt', 'kháng sinh', 'vaccine', 'chất thải', 'phân vi sinh', 'acid'],
+        std: 'Hai nhóm thành tựu hiện đại chính: (1) <b>Công nghệ lên men</b> (thức ăn chăn nuôi; bia, rượu, sữa chua); (2) <b>Công nghệ thu hồi sản phẩm</b> (thuốc BVTV sinh học <i>Bacillus thuringiensis</i> - Bt; thuốc kháng sinh, vaccine; chế phẩm xử lí chất thải rắn &amp; nước thải; phân vi sinh; acid và dung môi hữu cơ).'
+      },
+      q2: {
+        kws: ['nano', 'cntt', 'ai', 'trí tuệ nhân tạo', 'pin', 'shewanella', 'bê tông', 'bacillus', 'trái đất', 'con người', 'thực phẩm', 'dược sĩ', 'xét nghiệm', 'dịch tễ', 'môi trường'],
+        std: '<b>Triển vọng:</b> Kết hợp công nghệ VSV với <b>công nghệ nano, CNTT và AI</b> tạo đột phá (pin vi khuẩn <i>Shewanella oneidensis</i>, bê tông tự lành <i>Bacillus</i>, nghiên cứu hệ VSV Trái Đất &amp; con người).<br><b>Ngành nghề triển vọng:</b> Kĩ sư chế biến thực phẩm, Dược sĩ, Nhân viên xét nghiệm &amp; Nhà dịch tễ học, Kĩ sư môi trường — đều có nhu cầu nhân lực lớn trong phát triển bền vững.'
+      }
+    };
+
+    function appendKw(id, txt) {
+      const el = document.getElementById(id);
+      el.value = el.value.trim() ? el.value.trim() + '; ' + txt : txt;
+      beep(620, 740, 0.04);
+    }
+
+    function highlightKws(text, kws) {
+      let safe = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      kws.forEach(k => {
+        const re = new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        safe = safe.replace(re, '<span class="hl-kw">$1</span>');
+      });
+      return safe;
+    }
+
+    function gradeStage4() {
+      let matchedTotal = 0, targetTotal = 0;
+      [1, 2].forEach(num => {
+        const key = 'q' + num;
+        const val = document.getElementById('ans-' + num).value.trim();
+        const low = val.toLowerCase();
+        const kws = S4_STD[key].kws;
+        const hit = kws.filter(k => low.includes(k)).length;
+        const target = num === 1 ? 4 : 5;
+        matchedTotal += Math.min(target, hit);
+        targetTotal += target;
+
+        const cmp = document.getElementById('cmp-' + num);
+        cmp.style.display = 'grid';
+        cmp.innerHTML = `
+          <div class="cmp-col">
+            <b>📝 Câu trả lời của em (${Math.min(100, Math.round((hit/target)*100))}% ý cốt lõi):</b><br>
+            ${val ? highlightKws(val, kws) : '<i style="color:var(--danger);">Em chưa nhập câu trả lời!</i>'}
+          </div>
+          <div class="cmp-col std">
+            <b>✅ Đáp án chuẩn khoa học:</b><br>${S4_STD[key].std}
+          </div>
+        `;
+      });
+      const pct = Math.round((matchedTotal / targetTotal) * 100);
+      state.s4Score = pct;
+      document.getElementById('s4-score-txt').textContent = `🎯 Độ khớp từ khóa khoa học: ${pct}%`;
+      beep(523, 988, 0.16);
+      saveState();
+      renderStage4Report();
+      showToast(`✅ Đã đối chiếu 2 câu hỏi SGK trang 136 (${pct}%)!`);
+    }
+
+    function setRubric(k, v, btn) {
+      state.rubric[k] = v;
+      btn.parentElement.querySelectorAll('.r-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      beep(580, 740, 0.05);
+      saveState();
+    }
+
+    function renderStage4Report() {
+      document.getElementById('st-name').value = state.stName || '';
+      document.getElementById('st-class').value = state.stClass || '';
+      const ex = EXPERTS.find(x => x.id === state.careerKey);
+      if (ex) {
+        document.getElementById('cert-career-title').textContent = ex.title;
+        document.getElementById('cert-career-desc').textContent = ex.outlook;
+      }
+      const s1Acc = state.s1Attempts > 0 ? Math.max(0, Math.round(((state.s1Attempts - state.s1Errors) / state.s1Attempts) * 100)) : 100;
+      document.getElementById('rep-s1').textContent = `${s1Acc}%`;
+      document.getElementById('rep-s2').textContent = `${state.labTrials} lần`;
+      document.getElementById('rep-s3').textContent = `${Object.keys(state.s3Assigned).length}/4`;
+      document.getElementById('rep-s4').textContent = state.s4Score !== null ? `${state.s4Score}%` : 'Chưa nộp';
+    }
+
+    // Hàm chờ gắn link Google Apps Script thu dữ liệu thực nghiệm
+    async function submitToGoogleSheet(reportData) {
+      const GOOGLE_SCRIPT_URL = ""; // Giáo viên dán URL Web App Google Apps Script vào đây
+      if (!GOOGLE_SCRIPT_URL) {
+        console.log("[BioCity 2050 ReportData]", reportData);
+        return { ok: true, mode: 'local' };
+      }
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(reportData)
+      });
+      return { ok: true, mode: 'remote' };
+    }
+
+    async function submitReport() {
+      saveState();
+      const s1Acc = state.s1Attempts > 0 ? Math.round(((state.s1Attempts - state.s1Errors) / state.s1Attempts) * 100) : 100;
+      const reportData = {
+        lesson: 'Sinh học 10 - Bài 22 - Màn hình 3 (BioCity 2050)',
+        timestamp: new Date().toISOString(),
+        studentName: state.stName || 'Chưa nhập',
+        studentClass: state.stClass || 'Chưa nhập',
+        stage1Accuracy: s1Acc,
+        stage2VariableTrials: state.labTrials,
+        stage3Score: Object.keys(state.s3Assigned).length + '/4',
+        suggestedCareer: (EXPERTS.find(x => x.id === state.careerKey) || {}).title || '',
+        stage4Score: state.s4Score,
+        rubric: state.rubric
+      };
+      await submitToGoogleSheet(reportData);
+      beep(523, 1046, 0.2);
+      document.getElementById('submit-msg').textContent = '✅ Đã lưu Hồ sơ Tự học vào máy & sẵn sàng đồng bộ Google Sheet!';
+      showToast('🏅 Đã lưu Hồ sơ Kiến trúc sư BioCity 2050!');
+    }
+
+    function resetAll() {
+      if (!confirm('Làm lại toàn bộ mô phỏng BioCity 2050 từ Chặng 1?')) return;
+      localStorage.removeItem(STORE_KEY);
+      location.reload();
+    }
+
+    // =========================================================================
+    // 7. 60FPS CANVAS ENGINE (C1, C2, C3)
+    // =========================================================================
+    const c1 = document.getElementById('c1'), g1 = c1.getContext('2d');
+    const c2 = document.getElementById('c2'), g2 = c2.getContext('2d');
+    const c3 = document.getElementById('c3'), g3 = c3.getContext('2d');
+    let dims = { c1: [600, 400], c2: [600, 400], c3: [600, 400] };
+    let tick = 0;
+
+    function resizeOne(cv, ctx, key) {
+      if (!cv || !cv.parentElement || cv.parentElement.clientWidth === 0) return;
+      const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      dims[key] = [r.width, r.height];
+      cv.width = r.width * dpr; cv.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function resizeAll() {
+      resizeOne(c1, g1, 'c1');
+      resizeOne(c2, g2, 'c2');
+      resizeOne(c3, g3, 'c3');
+    }
+    window.addEventListener('resize', resizeAll);
+
+    // Drag-drop support on Stage 1 canvas (left half = ferment, right half = recover)
+    c1.addEventListener('dragover', e => e.preventDefault());
+    c1.addEventListener('drop', e => {
+      e.preventDefault();
+      const rect = c1.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      routeOrder(relX < 0.5 ? 'ferment' : 'recover');
     });
 
+    function drawC1() {
+      const [W, H] = dims.c1;
+      g1.clearRect(0, 0, W, H);
+      g1.fillStyle = beltJam > 0 ? '#2A0A0A' : '#0B1628';
+      g1.fillRect(0, 0, W, H);
+      if (beltJam > 0) beltJam--;
+
+      // Two factory conveyor lanes
+      const lx1 = W * 0.26, lx2 = W * 0.74;
+      const drawLane = (x, label, col, active) => {
+        g1.fillStyle = '#1E293B';
+        g1.strokeStyle = active ? col : '#475569';
+        g1.lineWidth = active ? 3 : 2;
+        g1.fillRect(x - W * 0.18, H * 0.26, W * 0.36, H * 0.52);
+        g1.strokeRect(x - W * 0.18, H * 0.26, W * 0.36, H * 0.52);
+
+        // Animated conveyor rollers
+        g1.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        g1.lineWidth = 2;
+        for (let y = 0; y < H * 0.52; y += 22) {
+          const ry = H * 0.26 + ((y + tick * 40) % (H * 0.52));
+          g1.beginPath(); g1.moveTo(x - W * 0.17, ry); g1.lineTo(x + W * 0.17, ry); g1.stroke();
+        }
+        g1.fillStyle = col;
+        g1.font = '800 12px "Be Vietnam Pro", sans-serif';
+        g1.textAlign = 'center';
+        g1.fillText(label, x, H * 0.22);
+      };
+      drawLane(lx1, '🍺 CÔNG NGHỆ LÊN MEN', '#F59E0B', lastRoutedLane === 'ferment');
+      drawLane(lx2, '🧪 CÔNG NGHỆ THU HỒI SP', '#38BDF8', lastRoutedLane === 'recover');
+
+      // Moving package at center top -> lane
+      if (state.s1DoneCount < ORDERS.length) {
+        const cur = ORDERS[state.s1DoneCount];
+        const bx = W * 0.5, by = H * 0.48 + Math.sin(tick * 4) * 5;
+        g1.fillStyle = '#0F172A';
+        g1.strokeStyle = '#34D399';
+        g1.lineWidth = 2.5;
+        g1.fillRect(bx - 88, by - 28, 176, 56);
+        g1.strokeRect(bx - 88, by - 28, 176, 56);
+        g1.fillStyle = '#F8FAFC';
+        g1.font = '700 11px "Be Vietnam Pro", sans-serif';
+        g1.textAlign = 'center';
+        const shortName = cur.name.length > 26 ? cur.name.slice(0, 25) + '…' : cur.name;
+        g1.fillText('📦 ' + shortName, bx, by + 4);
+      } else {
+        g1.fillStyle = '#34D399';
+        g1.font = '800 18px "Be Vietnam Pro", sans-serif';
+        g1.textAlign = 'center';
+        g1.fillText('🏆 NHÀ MÁY ĐẠT 100% CÔNG SUẤT!', W * 0.5, H * 0.52);
+      }
+    }
+
+    function drawC2() {
+      const [W, H] = dims.c2;
+      g2.clearRect(0, 0, W, H);
+      g2.fillStyle = '#071324';
+      g2.fillRect(0, 0, W, H);
+
+      if (state.labTab === 'A') {
+        // Push power sample every few frames
+        if (Math.floor(tick * 60) % 6 === 0) {
+          powerHistory.push(powerPct);
+          if (powerHistory.length > 42) powerHistory.shift();
+        }
+
+        // Left: Bio-battery tank (Shewanella oneidensis)
+        const tx = W * 0.08, ty = H * 0.24, tw = W * 0.26, th = H * 0.44;
+        g2.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        g2.strokeStyle = nanoOn ? '#38BDF8' : '#64748B';
+        g2.lineWidth = nanoOn ? 3 : 2;
+        g2.fillRect(tx, ty, tw, th);
+        g2.strokeRect(tx, ty, tw, th);
+
+        // Organic nutrient fluid
+        const liqH = (orgVal / 100) * (th - 10);
+        g2.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        g2.fillRect(tx + 3, ty + th - liqH - 3, tw - 6, liqH);
+
+        // Bacteria dots
+        const bCnt = Math.round((shewVal / 100) * 28);
+        for (let i = 0; i < bCnt; i++) {
+          const bx = tx + 14 + ((i * 37) % (tw - 28)) + Math.sin(tick * 3 + i) * 4;
+          const by = ty + th - 14 - ((i * 23) % Math.max(20, th - 28));
+          g2.fillStyle = '#34D399';
+          g2.beginPath(); g2.ellipse(bx, by, 4.5, 2.2, i, 0, Math.PI * 2); g2.fill();
+        }
+
+        // Nano electrodes
+        if (nanoOn) {
+          g2.strokeStyle = '#38BDF8'; g2.lineWidth = 3;
+          g2.beginPath(); g2.moveTo(tx + tw * 0.3, ty + 8); g2.lineTo(tx + tw * 0.3, ty + th - 10); g2.stroke();
+          g2.beginPath(); g2.moveTo(tx + tw * 0.7, ty + 8); g2.lineTo(tx + tw * 0.7, ty + th - 10); g2.stroke();
+        }
+        g2.fillStyle = '#E0F2FE'; g2.font = '700 10.5px "Be Vietnam Pro", sans-serif'; g2.textAlign = 'center';
+        g2.fillText('BỂ PIN VI KHUẨN', tx + tw / 2, ty - 8);
+
+        // Wire with glowing electrons
+        g2.strokeStyle = powerPct > 0 ? '#38BDF8' : '#475569';
+        g2.lineWidth = 3;
+        g2.beginPath(); g2.moveTo(tx + tw, ty + th * 0.4); g2.lineTo(W * 0.56, ty + th * 0.4); g2.stroke();
+        if (powerPct > 0) {
+          const eCnt = Math.max(2, Math.round(powerPct / 12));
+          for (let i = 0; i < eCnt; i++) {
+            const ex = tx + tw + ((tick * (40 + powerPct * 1.4) + i * 32) % (W * 0.56 - (tx + tw)));
+            g2.fillStyle = '#38BDF8';
+            g2.beginPath(); g2.arc(ex, ty + th * 0.4, 4, 0, Math.PI * 2); g2.fill();
+          }
+        }
+
+        // Right: BioCity buildings lighting up by powerPct
+        const bldgs = [
+          { x: W * 0.58, w: 46, h: 115 },
+          { x: W * 0.68, w: 54, h: 150 },
+          { x: W * 0.80, w: 48, h: 100 }
+        ];
+        const totalWindows = 18;
+        const litWindows = Math.round((powerPct / 100) * totalWindows);
+        let wIdx = 0;
+        bldgs.forEach(b => {
+          const by = H * 0.68 - b.h;
+          g2.fillStyle = '#1E293B'; g2.strokeStyle = '#334155'; g2.lineWidth = 1.5;
+          g2.fillRect(b.x, by, b.w, b.h); g2.strokeRect(b.x, by, b.w, b.h);
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 2; c++) {
+              const lit = wIdx < litWindows;
+              g2.fillStyle = lit ? '#FDE047' : '#0F172A';
+              g2.fillRect(b.x + 8 + c * 18, by + 14 + r * 24, 11, 14);
+              wIdx++;
+            }
+          }
+        });
+
+        // Real-time current sparkline at bottom left
+        const gx = W * 0.08, gy = H * 0.72, gw = W * 0.42, gh = H * 0.14;
+        g2.fillStyle = 'rgba(15, 23, 42, 0.85)'; g2.strokeStyle = '#334155';
+        g2.fillRect(gx, gy, gw, gh); g2.strokeRect(gx, gy, gw, gh);
+        g2.strokeStyle = '#10B981'; g2.lineWidth = 2;
+        g2.beginPath();
+        powerHistory.forEach((v, i) => {
+          const px = gx + (i / (powerHistory.length - 1)) * gw;
+          const py = gy + gh - (v / 100) * (gh - 8) - 4;
+          if (i === 0) g2.moveTo(px, py); else g2.lineTo(px, py);
+        });
+        g2.stroke();
+        g2.fillStyle = '#94A3B8'; g2.font = '700 9.5px "JetBrains Mono", monospace'; g2.textAlign = 'left';
+        g2.fillText('ĐỒ THỊ DÒNG ĐIỆN (W)', gx + 6, gy + 12);
+
+      } else {
+        // TRẠM 2B: SELF-HEALING CONCRETE (Bacillus -> CaCO3)
+        if (cracked && bacVal >= 60 && h2oVal >= 60 && calVal >= 60 && healPct < 100) {
+          healPct = Math.min(100, healPct + 0.45);
+          document.getElementById('p2b-str').textContent = Math.round(healPct) + '%';
+          if (healPct >= 100 && !state.lab2BDone) {
+            state.lab2BDone = true;
+            beep(523, 1046, 0.2);
+            showToast('🧱 Tuyệt vời! Tinh thể đá vôi CaCO₃ đã hàn kín 100% vết nứt bê tông!');
+            checkStage2Done();
+            saveState();
+            updateLabHUD();
+          }
+        } else if (cracked) {
+          document.getElementById('p2b-str').textContent = Math.round(healPct) + '%';
+        }
+
+        // Concrete block 2.5D
+        const bx = W * 0.12, by = H * 0.24, bw = W * 0.46, bh = H * 0.52;
+        g2.fillStyle = '#64748B';
+        g2.fillRect(bx, by, bw, bh);
+        g2.fillStyle = '#94A3B8';
+        g2.beginPath(); g2.moveTo(bx, by); g2.lineTo(bx + 18, by - 14); g2.lineTo(bx + bw + 18, by - 14); g2.lineTo(bx + bw, by); g2.closePath(); g2.fill();
+
+        // Crack line & CaCO3 healing fill
+        if (cracked) {
+          const healRatio = (healPct - 20) / 80; // 0..1
+          g2.strokeStyle = '#0F172A';
+          g2.lineWidth = Math.max(1, 7 * (1 - healRatio * 0.9));
+          g2.beginPath();
+          g2.moveTo(bx + bw * 0.48, by);
+          g2.lineTo(bx + bw * 0.42, by + bh * 0.35);
+          g2.lineTo(bx + bw * 0.55, by + bh * 0.65);
+          g2.lineTo(bx + bw * 0.46, by + bh);
+          g2.stroke();
+
+          if (healRatio > 0.05) {
+            g2.strokeStyle = '#F8FAFC';
+            g2.lineWidth = 6 * healRatio;
+            g2.beginPath();
+            g2.moveTo(bx + bw * 0.48, by);
+            g2.lineTo(bx + bw * 0.42, by + bh * 0.35);
+            g2.lineTo(bx + bw * 0.55, by + bh * 0.65);
+            g2.lineTo(bx + bw * 0.46, by + bh);
+            g2.stroke();
+          }
+        }
+
+        // Magnifying lens showing Bacillus + CaCO3 crystals
+        const mx = W * 0.78, my = H * 0.48, mr = Math.min(W, H) * 0.19;
+        g2.fillStyle = '#1E293B';
+        g2.beginPath(); g2.arc(mx, my, mr, 0, Math.PI * 2); g2.fill();
+        g2.strokeStyle = '#38BDF8'; g2.lineWidth = 3; g2.stroke();
+
+        // Water tint inside lens
+        if (h2oVal > 0) {
+          g2.fillStyle = `rgba(14, 165, 233, ${h2oVal / 300})`;
+          g2.beginPath(); g2.arc(mx, my, mr - 2, 0, Math.PI * 2); g2.fill();
+        }
+        // Bacillus rods
+        const rods = Math.round((bacVal / 100) * 14);
+        const awake = cracked && h2oVal > 0 && bacVal > 0;
+        for (let i = 0; i < rods; i++) {
+          const a = i * 0.7 + (awake ? tick * 1.8 : 0);
+          const dist = 12 + (i % 3) * 14;
+          g2.fillStyle = awake ? '#34D399' : '#94A3B8';
+          g2.beginPath();
+          g2.ellipse(mx + Math.cos(a) * dist, my + Math.sin(a) * dist, 6, 2.8, a, 0, Math.PI * 2);
+          g2.fill();
+        }
+        // White CaCO3 crystals precipitating
+        if (cracked && healPct > 25) {
+          const cCnt = Math.round(((healPct - 20) / 80) * 20);
+          for (let i = 0; i < cCnt; i++) {
+            const cx = mx + Math.sin(i * 2.1) * (mr * 0.65);
+            const cy = my + Math.cos(i * 1.7) * (mr * 0.65);
+            g2.fillStyle = '#FFFFFF';
+            g2.fillRect(cx - 3, cy - 3, 6, 6);
+          }
+        }
+        g2.fillStyle = '#E0F2FE'; g2.font = '700 11px "Be Vietnam Pro", sans-serif'; g2.textAlign = 'center';
+        g2.fillText('KÍNH LÚP VẾT NỨT (CaCO₃)', mx, my + mr + 18);
+      }
+    }
+
+    function drawC3() {
+      const [W, H] = dims.c3;
+      g3.clearRect(0, 0, W, H);
+      const sky = g3.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0C4A6E'); sky.addColorStop(1, '#0F172A');
+      g3.fillStyle = sky; g3.fillRect(0, 0, W, H);
+
+      // Ground
+      g3.fillStyle = '#064E3B';
+      g3.fillRect(0, H * 0.72, W, H * 0.28);
+
+      // 4 Futuristic BioCity Buildings
+      EXPERTS.forEach((ex, i) => {
+        const bx = W * (0.08 + i * 0.22);
+        const bw = W * 0.17;
+        const bh = H * (0.34 + (i % 2) * 0.08);
+        const by = H * 0.72 - bh;
+        const active = !!state.s3Assigned[ex.id];
+
+        g3.fillStyle = active ? '#065F46' : '#1E293B';
+        g3.strokeStyle = active ? '#34D399' : '#475569';
+        g3.lineWidth = 2.5;
+        g3.fillRect(bx, by, bw, bh);
+        g3.strokeRect(bx, by, bw, bh);
+
+        g3.font = '24px sans-serif'; g3.textAlign = 'center';
+        g3.fillText(ex.icon, bx + bw / 2, by + 34);
+        g3.fillStyle = active ? '#A7F3D0' : '#CBD5E1';
+        g3.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+        g3.fillText(ex.bldg.replace('Công nghiệp ', '').replace('Lĩnh vực ', ''), bx + bw / 2, by - 10);
+        if (active) {
+          g3.fillStyle = '#FDE047';
+          g3.fillText('✓ ĐÃ TUYỂN', bx + bw / 2, by + bh - 12);
+        }
+      });
+    }
+
     function loop() {
-      t += 0.016;
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.31;
-      // Radar rings
-      [0.45, 0.75, 1.05].forEach(f => {
-        ctx.strokeStyle = "rgba(56,189,248,0.16)"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx, cy, rad * f, 0, 6.28); ctx.stroke();
-      });
-      // Center hub
-      const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 52);
-      cg.addColorStop(0, "#38bdf8"); cg.addColorStop(1, "rgba(14,165,233,0.08)");
-      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, 52, 0, 6.28); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "800 13px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("CÔNG NGHỆ", cx, cy - 4); ctx.fillText("VI SINH 4.0", cx, cy + 14);
-
-      DATA.forEach((d, i) => {
-        const a = t * 0.35 + (i * Math.PI) / 2;
-        const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
-        ctx.strokeStyle = i === cur ? d.color : "rgba(148,163,184,0.22)";
-        ctx.lineWidth = i === cur ? 2.5 : 1.2;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
-
-        ctx.save();
-        ctx.shadowColor = d.color; ctx.shadowBlur = i === cur ? 28 : 10;
-        ctx.fillStyle = i === cur ? d.color : "#0f172a";
-        ctx.strokeStyle = d.color; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(x, y, i === cur ? 42 : 34, 0, 6.28); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(d.icon, x, y + 1);
-        ctx.restore();
-      });
+      tick += 0.016;
+      if (state.stage === 1) drawC1();
+      if (state.stage === 2) drawC2();
+      if (state.stage === 3) drawC3();
       requestAnimationFrame(loop);
     }
-    resize(); pick(0); loop();
+
+    // =========================================================================
+    // 8. INIT
+    // =========================================================================
+    renderStage1UI();
+    renderStage3UI();
+    onLab2AChange();
+    setLabTab(state.labTab || 'A');
+    syncNav();
+    if (state.stage > 1) goStage(state.stage);
+    setTimeout(resizeAll, 60);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
